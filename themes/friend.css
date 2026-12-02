@@ -1,0 +1,31 @@
+/* Guest edition: a pair of colorful ticket-stub shapes, with the same content. */
+.friend{background:#e0e6d8}
+.friend{--paper:#faf6e9;--cream:#f1ebd7;--ink:#19362b;--dim:#455b4b;--line:#a7ad98;--accent:#426743;font-family:var(--sans)}
+.friend .shell{box-shadow:0 0 65px #25453618}
+.friend .hero{padding:76px 37px 64px;background:radial-gradient(circle at 80% 17%,#f8da8d 0 65px,transparent 66px),radial-gradient(circle at 17% 89%,#f4cb9b 0 76px,transparent 77px),#abcaa9}
+.friend .hero::before{inset:27px;border:2px solid #224a37;border-radius:28px;background:#fcf4dd;box-shadow:6px 6px 0 #254835}
+.friend .hero::after{inset:37px;border:1px dashed #69836d;border-radius:20px;z-index:-1}
+.friend .eyebrow,.friend .kicker{font-family:var(--sans);font-weight:750;color:#2d593d}
+.friend .hero .eyebrow{padding:7px 13px;border:1px solid #557258;background:#ebdfad;border-radius:100px;margin-bottom:22px;font-size:10px}
+.friend .hero h1{font:800 clamp(37px,8vw,56px)/1.06 var(--sans);letter-spacing:-.09em}
+.friend .hero h1 span:first-child{transform:rotate(-5deg)}
+.friend .hero h1 span:last-child{transform:rotate(4deg)}
+.friend .hero em{color:#86532f;font-size:31px;margin:0 0 3px}
+.friend .sprig{display:none}
+.friend .hero .names{font-family:var(--sans);font-weight:650;font-size:15px;margin:24px 0}
+.friend .hero .date{border-style:dashed;color:#234d35}
+.friend .down{background:#e4eccf;border-color:#557258}
+.friend .jump{background:#d7e4ce}
+.friend .section h2{font:750 clamp(22px,6vw,30px)/1.4 var(--sans);letter-spacing:-.05em}
+.friend .verse,.friend .family{font-family:var(--sans)}
+.friend .date-section{background:#e7ecd9}
+.friend .notes{background:#eee4c9}
+.friend .footer{background:#d7e4ce}
+.friend .calendar strong,.friend .btn.solid{background:#2e583d;border-color:#2e583d}
+.friend .calendar strong,.friend .btn.solid{color:white}
+.friend .btn,.friend .guest input,.friend .guest textarea{border-color:#81947b;border-radius:12px}
+.friend .route-card{border-radius:18px}
+.friend .station,.friend .destination{border-radius:11px}
+.friend .destination{background:#e1ebd6}
+.friend .signed{color:#426743}
+@media(max-width:355px){.friend .hero{padding-inline:25px}.friend .hero::before{inset:18px}.friend .hero::after{inset:27px}}
