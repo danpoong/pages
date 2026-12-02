@@ -9,5 +9,11 @@
       "destination": "/main",
       "permanent": false
     }
+  ],
+  "rewrites": [
+    {
+      "source": "/guestbook-admin",
+      "destination": "/api/guestbook-admin"
+    }
   ]
 }
