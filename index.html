@@ -24,7 +24,7 @@
 <dl class="traffic"><div><dt>지하철</dt><dd>7호선·수인분당선 강남구청역 2번 출구<br>7호선 학동역 1번 출구</dd></div><div><dt>셔틀</dt><dd>강남구청역 2번 출구에서 약 20m 직진, 버스 승강장 옆. 예식 당일 운행 여부와 시간은 확인 후 안내해 드릴게요.</dd></div><div><dt>버스</dt><dd><details><summary>인근 노선 보기</summary>지선 2011, 3219, 3412, 3414, 3422, 4412, 6411<br>간선 141, 147, 240, 241A, 241B, 301, 401, 472, 640<br>마을 강남08</details></dd></div><div><dt>자가용</dt><dd>내비게이션에서 ‘빌라드지디 논현’ 또는 위 주소를 검색해 주세요. 하객 주차 위치와 이용 시간은 예식장에 확인해 주세요.</dd></div></dl>
 <a class="origin" href="https://www.nonhyeonvilladegd.com/Location" target="_blank" rel="noopener noreferrer">예식장 교통 안내 ↗</a></section>
 <section class="section notes" id="guestbook"><p class="kicker">GUESTBOOK</p><h2>두 사람에게 남기는 말</h2><p>저희의 시작에 따뜻한 한마디를 남겨 주세요.</p>
-<form class="guest" id="guest" aria-describedby="guest-help"><label for="guest-name">이름</label><input id="guest-name" name="name" autocomplete="name" maxlength="40" required placeholder="이름 또는 별명"><label for="msg">덕담</label><textarea id="msg" name="message" required maxlength="500" placeholder="축하의 마음을 적어 주세요"></textarea><button class="btn solid" type="submit">덕담 복사하기</button><small id="guest-help">아직 온라인 접수 전입니다. 복사한 글을 카카오톡 등에서 두 사람에게 직접 보내 주세요. 이 페이지는 입력 내용을 저장하지 않습니다.</small><p class="result" id="guest-status" role="status"></p></form></section>
+<form class="guest" id="guest" method="post" action="/api/guestbook" aria-describedby="guest-help"><label for="guest-name">이름</label><input id="guest-name" name="name" autocomplete="name" maxlength="40" required placeholder="이름 또는 별명"><label for="msg">덕담</label><textarea id="msg" name="message" required maxlength="500" placeholder="축하의 마음을 적어 주세요"></textarea><div hidden aria-hidden="true"><label for="guest-website">웹사이트 (비워 주세요)</label><input id="guest-website" name="website" tabindex="-1" autocomplete="off"></div><button class="btn solid" type="submit" id="guest-submit">덕담 남기기</button><small id="guest-help">보내신 이름과 덕담은 두 사람에게만 전달되며, 다른 하객에게는 공개되지 않아요.</small><p class="result" id="guest-status" role="status"></p></form></section>
 <footer class="footer"><p class="kicker">WITH LOVE</p><p class="signed">Ji Hong &amp; Yoojin</p><p class="muted">함께해 주셔서 감사합니다.</p><a class="btn" href="#top">맨 위로 ↑</a></footer></main>
 <script>
 "use strict";
@@ -35,11 +35,32 @@ async function copy(value,output,label){
   catch {output.textContent="길게 눌러 아래 내용을 복사해 주세요.\n"+value;}
 }
 q("#address").addEventListener("click",()=>copy(address,q("#map-status"),"주소를 복사했어요."));
-q("#guest").addEventListener("submit",e=>{
+let pendingGuest;
+q("#guest").addEventListener("submit",async e=>{
   e.preventDefault();
+  const form=e.currentTarget, button=q("#guest-submit"), status=q("#guest-status");
+  if(button.disabled)return;
   const name=q("#guest-name").value.trim(), message=q("#msg").value.trim();
-  if(!name||!message){q("#guest-status").textContent="이름과 덕담을 모두 적어 주세요.";return;}
-  copy("안지홍 · 황유진 두 분께\n"+message+"\n"+name+" 드림",q("#guest-status"),"복사했어요. 카카오톡 등에서 붙여넣어 보내 주세요.");
+  if(!name||!message){status.textContent="이름과 덕담을 모두 적어 주세요.";return;}
+  const edition=location.pathname.startsWith("/friend")?"friend":"main";
+  if(!pendingGuest||pendingGuest.name!==name||pendingGuest.message!==message){
+    pendingGuest={name,message,edition,id:crypto.randomUUID()};
+  }
+  button.disabled=true;
+  status.textContent="덕담을 보내고 있어요…";
+  try{
+    const res=await fetch("/api/guestbook",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...pendingGuest,website:q("#guest-website").value}),signal:AbortSignal.timeout(15000)});
+    if(res.status===429){status.textContent="잠시 후 다시 시도해 주세요. 적은 글은 그대로 남아 있어요.";return;}
+    const data=await res.json();
+    if(!res.ok||data.saved!==true)throw Error("save");
+    if(q("#guest-name").value.trim()===name&&q("#msg").value.trim()===message)form.reset();
+    pendingGuest=null;
+    status.textContent="덕담을 잘 받았어요. 따뜻한 마음 고맙습니다!";
+  }catch{
+    status.textContent="아직 저장을 확인하지 못했어요. 적은 글은 그대로 있으니 다시 눌러 주세요.";
+  }finally{
+    button.disabled=false;
+  }
 });
 q("#calendar").addEventListener("click",()=>{
   const stamp=new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d{3}Z$/,"Z");
