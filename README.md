@@ -1,4 +1,5 @@
-# Multilanguage README 
-[![en](https://img.shields.io/badge/lang-en-red.svg)](https://github.com/danpoong/pages/blob/main/README.md)
-[![kr](https://img.shields.io/badge/lang-kr-red.svg)](https://github.com/danpoong/pages/blob/main/README.kr.md)
-this is default readme.
+# 모바일 청첩장
+
+`index.html`은 빌드 과정 없이 브라우저에서 열 수 있습니다.
+
+덕담 입력은 현재 텍스트 복사만 지원합니다. 서버로 전송하거나 저장하지 않습니다. 손님에게 공유하는 주소와 별개로 이 저장소는 공개입니다. 비공개 정보, API 비밀키, 덕담 응답을 커밋하지 마세요.
