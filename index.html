@@ -35,6 +35,14 @@ async function copy(value,output,label){
   catch {output.textContent="길게 눌러 아래 내용을 복사해 주세요.\n"+value;}
 }
 q("#address").addEventListener("click",()=>copy(address,q("#map-status"),"주소를 복사했어요."));
+function guestId(){
+  if(typeof crypto.randomUUID==="function")return crypto.randomUUID();
+  const bytes=crypto.getRandomValues(new Uint8Array(16));
+  bytes[6]=(bytes[6]&15)|64;
+  bytes[8]=(bytes[8]&63)|128;
+  const hex=Array.from(bytes,byte=>("0"+byte.toString(16)).slice(-2)).join("");
+  return [hex.slice(0,8),hex.slice(8,12),hex.slice(12,16),hex.slice(16,20),hex.slice(20)].join("-");
+}
 let pendingGuest;
 q("#guest").addEventListener("submit",async e=>{
   e.preventDefault();
@@ -43,13 +51,16 @@ q("#guest").addEventListener("submit",async e=>{
   const name=q("#guest-name").value.trim(), message=q("#msg").value.trim();
   if(!name||!message){status.textContent="이름과 덕담을 모두 적어 주세요.";return;}
   const edition=location.pathname.startsWith("/friend")?"friend":"main";
-  if(!pendingGuest||pendingGuest.name!==name||pendingGuest.message!==message){
-    pendingGuest={name,message,edition,id:crypto.randomUUID()};
-  }
+  let timeout;
   button.disabled=true;
   status.textContent="덕담을 보내고 있어요…";
   try{
-    const res=await fetch("/api/guestbook",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...pendingGuest,website:q("#guest-website").value}),signal:AbortSignal.timeout(15000)});
+    if(!pendingGuest||pendingGuest.name!==name||pendingGuest.message!==message||pendingGuest.edition!==edition){
+      pendingGuest={name,message,edition,id:guestId()};
+    }
+    const controller=new AbortController();
+    timeout=setTimeout(()=>controller.abort(),15000);
+    const res=await fetch("/api/guestbook",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...pendingGuest,website:q("#guest-website").value}),signal:controller.signal});
     if(res.status===429){status.textContent="잠시 후 다시 시도해 주세요. 적은 글은 그대로 남아 있어요.";return;}
     const data=await res.json();
     if(!res.ok||data.saved!==true)throw Error("save");
@@ -59,6 +70,7 @@ q("#guest").addEventListener("submit",async e=>{
   }catch{
     status.textContent="아직 저장을 확인하지 못했어요. 적은 글은 그대로 있으니 다시 눌러 주세요.";
   }finally{
+    if(timeout!==undefined)clearTimeout(timeout);
     button.disabled=false;
   }
 });
