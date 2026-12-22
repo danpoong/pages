@@ -16,52 +16,46 @@
   if(!still){
     root.classList.add("ready");
 
-    var photo=$(".scene-photo"), groom=$(".groom"), bride=$(".bride"), when=$(".when");
+    // 첫 사진은 글보다 조금 늦게 올라간다
+    var firstImg=$(".open-photo img");
     track(open,function(r,h){
-      var p=clamp(-r.top/Math.max(1,r.height-h));
-      photo.style.transform="scale("+(1+.5*ease(p))+")";
-      var t=clamp(p/.72), o=1-ease(t), d=60*ease(t);
-      groom.style.transform="translate3d("+(-d)+"%,0,0)";
-      bride.style.transform="translate3d("+d+"%,0,0)";
-      groom.style.opacity=bride.style.opacity=o;
-      when.style.opacity=1-ease(clamp(p/.45));
+      firstImg.style.transform="translate3d(0,"+(Math.min(h,Math.max(0,-r.top))*.1).toFixed(1)+"px,0)";
     });
 
-    // 초대글: 읽는 줄까지 먹이 오른다
-    [].forEach.call(document.querySelectorAll(".poem span"),function(line){
-      track(line,function(r,h){
-        line.style.opacity=.16+.84*ease(clamp((h*.92-r.top)/(h*.24)));
-      });
+    // 13일에서 내려온 선이 예식 시각과 장소를 잇는다
+    var dayText=$(".day-text"), thread=$(".thread");
+    track(dayText,function(r,h){
+      thread.style.transform="scaleY("+clamp((h*.8-r.top)/(r.height*1.05)).toFixed(4)+")";
     });
 
-    // 창에서 두 사람에게로 시선이 내려온다
-    var gaze=$(".gaze"), gazeImg=$(".gaze img");
-    track(gaze,function(r,h){
-      var p=ease(clamp((h*.8-r.top)/(h*.72)));
-      var room=Math.max(0,gazeImg.offsetHeight-r.height);
-      gazeImg.style.transform="translate3d(0,"+room*(1-p)+"px,0)";
+    // 흰 여백 속 작은 창이 도시 전체로 열린다
+    var city=$(".city"), view=$(".city-view"), cityImg=$(".city-view img");
+    track(city,function(r,h){
+      var p=ease(clamp((h*.25-r.top)/(r.height-h*.9))), q=1-p;
+      var c="inset("+(27*q).toFixed(2)+"% "+(20*q).toFixed(2)+"% "+(9*q).toFixed(2)+"% "+(20*q).toFixed(2)+"%)";
+      view.style.webkitClipPath=c; view.style.clipPath=c;
+      cityImg.style.transform="scale("+(1+.14*q).toFixed(4)+")";
     });
 
-    // 살롱: 두 짝 문이 좌우로 열린다
-    var salon=$(".w-salon"), l=document.createElement("span"), rr=document.createElement("span");
-    l.className="door l"; rr.className="door r";
-    salon.appendChild(l); salon.appendChild(rr);
-    track(salon,function(r,h){
-      var p=ease(clamp((h*.94-r.top)/(h*.62)));
-      l.style.transform=rr.style.transform="scaleX("+(.86*(1-p)).toFixed(4)+")";
+    // 마지막 사진은 거꾸로, 화면 전체에서 작은 한 장으로 돌아간다
+    var last=$(".last"), lastView=$(".last-view"), lastImg=$(".last-view img"), lastText=$(".last-text");
+    track(last,function(r,h){
+      var t=clamp(-r.top/Math.max(1,r.height-h)), p=ease(clamp(t/.86));
+      var wide=window.innerWidth>h, side=(wide?29:14)*p, foot=(wide?27:33)*p;
+      var c="inset("+(12*p).toFixed(2)+"% "+side.toFixed(2)+"% "+foot.toFixed(2)+"% "+side.toFixed(2)+"%)";
+      lastView.style.webkitClipPath=c; lastView.style.clipPath=c;
+      lastImg.style.transform="translate3d(0,"+(h*.12*p).toFixed(1)+"px,0) scale("+(1-.3*p).toFixed(4)+")";
+      lastText.style.opacity=ease(clamp((t-.55)/.35));
     });
   }
 
-  var month=$(".month"), walk=$(".walk");
   if("IntersectionObserver" in window){
     var seen=new IntersectionObserver(function(list){
       list.forEach(function(e){
-        if(!e.isIntersecting)return;
-        e.target.classList.add(e.target===month?"marked":"go");
-        seen.unobserve(e.target);
+        if(e.isIntersecting){e.target.classList.add("seen");seen.unobserve(e.target)}
       });
-    },{rootMargin:"0px 0px -22% 0px",threshold:.5});
-    seen.observe(month); seen.observe(walk);
+    },{rootMargin:"0px 0px -18% 0px",threshold:.2});
+    [$(".poem"),$(".week"),$(".walk.first")].forEach(function(el){seen.observe(el)});
 
     var near=new IntersectionObserver(function(list){
       list.forEach(function(e){
@@ -70,7 +64,7 @@
       queue();
     },{rootMargin:"30% 0px"});
     tracks.forEach(function(t){near.observe(t.el)});
-  }else{month.classList.add("marked");walk.classList.add("go")}
+  }else{$(".poem").classList.add("seen");$(".week").classList.add("seen");$(".walk.first").classList.add("seen")}
 
   var queued=false, viewH=window.innerHeight, viewW=window.innerWidth;
   function frame(){
@@ -95,11 +89,22 @@
   window.addEventListener("load",queue);
   frame();
 
+  /* ---------- 앨범: 넘긴 만큼 따라가는 선 ---------- */
+  var roll=$("#album"), mark=$(".album-line i");
+  function drawMark(){
+    var w=roll.clientWidth/roll.scrollWidth, x=roll.scrollLeft/roll.scrollWidth;
+    mark.style.transform="translateX("+(x*100).toFixed(2)+"%) scaleX("+Math.min(1,w).toFixed(4)+")";
+  }
+  roll.addEventListener("scroll",function(){requestAnimationFrame(drawMark)},{passive:true});
+  window.addEventListener("resize",drawMark);
+  window.addEventListener("load",drawMark);
+  drawMark();
+
   /* ---------- 사진 크게 보기 ---------- */
   var P="/assets/photos/";
-  var album=[["salon",[640,1080,1600,2352],1568],["lap",[640,1080,1568],2352],["garden",[640,1080,1568],2352],["shades",[640,1080,1600,2352],1568],["night",[640,1080,1600,2324],1594]];
+  var album=[["garden",[640,1080,1568],2352],["salon",[640,1080,1600,2352],1568],["lap",[640,1080,1568],2352],["shades",[640,1080,1600,2352],1568],["night",[640,1080,1600,2324],1594]];
   var viewer=$("#viewer"), reel=$("#reel"), count=$("#v-count"), prev=$("#v-prev"), next=$("#v-next");
-  var behind=[$("main"),$(".end"),bar], at=0, opener=null, built=false;
+  var behind=[$("main"),$(".last"),bar], at=0, opener=null, built=false;
 
   function build(){
     built=true;
@@ -107,7 +112,7 @@
       var widths=a[1], big=widths[widths.length-1];
       var fig=document.createElement("figure"), img=document.createElement("img");
       var ratio=big/a[2];
-      img.alt=$(".wall [data-photo="+a[0]+"] img").alt;
+      img.alt=$(".album [data-photo="+a[0]+"] img").alt;
       img.width=big; img.height=a[2]; img.decoding="async"; img.draggable=false;
       img.dataset.sizes="min(100vw, "+(ratio*84).toFixed(0)+"vh)";
       img.dataset.srcset=widths.map(function(w){return P+a[0]+"-"+w+".webp "+w+"w"}).join(", ");

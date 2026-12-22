@@ -1,12 +1,10 @@
-sans-500.woff2 and sans-700.woff2 are subsets of SUIT Medium and SUIT Bold,
-renamed "Invite Sans" as the Reserved Font Name clause requires.
-
-Copyright (c) 2022, SUNN (http://sun.fo/suit),
-with Reserved Font Name SUIT.
+© NAVER Corp. © NAVER Cultural Foundation Corp. (MaruBuri / 마루 부리)
+maru-light.woff2 and maru-regular.woff2 are subsets of MaruBuri Light and Regular,
+renamed "Invite Maru".
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
-https://scripts.sil.org/OFL
+http://scripts.sil.org/OFL
 
 
 -----------------------------------------------------------
