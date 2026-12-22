@@ -207,14 +207,14 @@ function frame(t) {
 }
 function kick() { held = 0; seen = -1; if (!raf && !document.hidden) raf = requestAnimationFrame(frame); }
 function onScroll() { var s = scroll(); words(s); if (s < END || now < END || s > tail - .1 || now > END) { held = 0; if (!raf) raf = requestAnimationFrame(frame); } if (s > .3) pic('salon'); if (s > 1.2) pic('lap'); }
-function measure() { size(); unit = $('#unit').offsetHeight || VH; tail = ($('#end').getBoundingClientRect().top + window.pageYOffset) / unit - .62; words(scroll()); seen = -1; if (rs && now !== null) { draw(where()); } kick(); }
+function measure() { size(); unit = $('#unit').offsetHeight || VH; tail = ($('#end').getBoundingClientRect().top + window.pageYOffset) / unit - .3; words(scroll()); seen = -1; if (rs && now !== null) { draw(where()); } kick(); }
 addEventListener('scroll', onScroll, { passive: true });
 var rw = 0; addEventListener('resize', function () { if (document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName) && innerWidth === rw) return; rw = innerWidth; measure(); });
 document.addEventListener('visibilitychange', function () { if (!document.hidden) kick(); });
 canvas.addEventListener('webglcontextlost', function (e) { e.preventDefault(); page(); });
 rw = innerWidth; measure(); onScroll(); setTimeout(fetchVeil, 4000);
 addEventListener('load', function () { measure(); setTimeout(function () { pic('salon'); pic('lap'); }, 4500); });
-if (window.ResizeObserver) new ResizeObserver(function () { tail = ($('#end').getBoundingClientRect().top + window.pageYOffset) / unit - .62; }).observe($('#cloth'));
+if (window.ResizeObserver) new ResizeObserver(function () { tail = ($('#end').getBoundingClientRect().top + window.pageYOffset) / unit - .3; }).observe($('#cloth'));
 
 function page() { root.classList.remove('live', 'ready', 'day'); root.classList.add('page'); [$('#hero'), $('#cloth')].concat($$('.line')).forEach(function (e) { e.removeAttribute('style'); }); removeEventListener('scroll', onScroll); measure = function () {}; cancelAnimationFrame(raf); raf = -1; }
 
