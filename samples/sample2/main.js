@@ -479,7 +479,10 @@ function draw(T, dt) {
   var soft = clamp(1 - T.G / 14, 0, 1);
   gl.uniform4fv(U.Aa, Af); gl.uniform4fv(U.Bb, Bf); gl.uniform4fv(U.C, Cf); gl.uniform1fv(U.Z, Zf);
   gl.uniform2f(U.S, Wd, canvas.height / ratio); gl.uniform1f(U.R, ratio); gl.uniform1f(U.G, T.G); gl.uniform1f(U.soft, full_ ? -1 : soft); gl.uniform1f(U.W, T.W); gl.uniform1f(U.M, M);
-  gl.uniform3fv(U.bgA, L.bg); gl.uniform3fv(U.bgB, Hh.bg);
+  var ga = L.bg, gb = Hh.bg, part = function (s) { return s.big && (s.f[0] > 1 || s.f[3] < V - 1); }, mixc = function (t) { return L.bg.map(function (v, i) { return lerp(v, Hh.bg[i], t); }); };
+  if (part(L)) ga = gb = mixc(seg(st.q, .04, .4)); // 사진이 화면을 다 덮지 않는 장면은 어느 쪽에서 들어와도 제 바탕색으로 멈춘다
+  else if (part(Hh) && !L.big) ga = gb = mixc(seg(st.q, .5, .85));
+  gl.uniform3fv(U.bgA, ga); gl.uniform3fv(U.bgB, gb);
   gl.uniform4fv(U.MA, ma); gl.uniform4fv(U.MB, mb); gl.uniform4fv(U.RA, a ? a.r : [0, 0, 1, 1]); gl.uniform4fv(U.RB, b ? b.r : [0, 0, 1, 1]); gl.uniform4fv(U.F, f);
   gl.uniform2f(U.night, L.lights || !L.ph && Hh.lights ? 1 : 0, Hh.lights ? 1 : 0); gl.uniform1f(U.On, lights);
   bind(0, a); bind(1, b);
