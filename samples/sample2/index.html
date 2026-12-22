@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko">
+<html lang="ko" class="page">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -17,12 +17,13 @@
 <meta property="og:image" content="https://jihong-yoojin-wedding.vercel.app/assets/sample2/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="베일이 걷히며 드러나는 두 사람">
+<meta property="og:image:alt" content="야경 앞에서 포옹한 두 사람">
 <link rel="icon" href="data:,">
 <link rel="preload" href="/assets/sample2/fonts/gothic-300.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/sample2/style.css">
-<script>document.documentElement.className='page'</script>
-<script src="/assets/sample2/main.js" defer></script>
+<script>(function(d){var c=matchMedia('(prefers-reduced-motion:reduce)').matches||/[?&]plain\b/.test(location.search);d.className=c?'page':'live';if(!c)setTimeout(function(){if(!window.veilReady)d.className='page'},9000)})(document.documentElement)</script>
+<link rel="preload" href="/assets/sample2/night-tall.webp" as="image" media="(max-aspect-ratio:1/1) and (prefers-reduced-motion:no-preference)" fetchpriority="high">
+<script src="/assets/sample2/main.js" defer onerror="document.documentElement.className='page'"></script>
 </head>
 <body>
 <canvas id="veil" aria-hidden="true"></canvas>
@@ -35,7 +36,7 @@
     <header id="hero">
       <h1>안지홍 · 황유진의 결혼식</h1>
       <p class="when"><time datetime="2027-03-13T15:00:00+09:00"><span>2027년 3월 13일</span> <span>토요일 오후 3시</span></time></p>
-      <p class="where">빌라드지디 논현 1층 웨딩홀</p>
+      <p class="where">빌라드지디 논현<br>1층 웨딩홀</p>
     </header>
     <p class="line" id="l1">서로를 마주보다가</p>
     <img class="still" src="/assets/photos/night-640.webp" srcset="/assets/photos/night-640.webp 640w,/assets/photos/night-1080.webp 1080w" sizes="(max-width:640px) 100vw,640px" width="1080" height="741" loading="lazy" alt="">
@@ -58,59 +59,56 @@
 
 <section id="date">
   <h2>예식 안내</h2>
-  <p class="big">2027년 3월 13일<br>토요일 오후 3시</p>
-  <p>빌라드지디 논현 1층 웨딩홀</p>
-  <p class="act"><a class="btn" href="/assets/sample2/wedding.ics" type="text/calendar">캘린더에 추가</a></p>
+  <p class="day-of"><span class="y">2027년</span> <span class="d">3월 13일</span> <span class="t">토요일 오후 3시</span></p>
+  <p class="hall"><b>빌라드지디 논현</b> 1층 웨딩홀</p>
+  <p><a class="text" href="/assets/sample2/wedding.ics" type="text/calendar">캘린더에 추가</a></p>
 </section>
 
 <section id="place">
   <h2>오시는 길</h2>
-  <p class="big">빌라드지디 논현</p>
-  <p id="addr">서울특별시 강남구 언주로126길 23</p>
-  <p class="act three">
+  <p id="addr">서울특별시 강남구 <span>언주로126길 23</span></p>
+  <p class="maps">
     <a class="btn" href="https://map.naver.com/p/entry/place/1867298336" target="_blank" rel="noopener noreferrer">네이버지도</a>
     <a class="btn" href="https://map.kakao.com/link/to/%EB%B9%8C%EB%9D%BC%EB%93%9C%EC%A7%80%EB%94%94%20%EB%85%BC%ED%98%84,37.5140775104945,127.037294911971" target="_blank" rel="noopener noreferrer">카카오맵</a>
-    <button class="btn line-btn" type="button" id="copy">주소 복사</button>
+  </p>
+  <p class="more">
+    <button class="text" type="button" id="copy">주소 복사</button>
+    <a class="text" href="https://www.nonhyeonvilladegd.com/download.cm?tk=YToyOntpOjA7czoxMzoiODRmZjJkZGFkNWI1OCI7aToxO3M6MjI6ImYyMDI1MDMxNzk5ZGI1YmNmZmExMjQiO30%3D" target="_blank" rel="noopener noreferrer">공식 약도</a>
+    <a class="text" href="https://www.nonhyeonvilladegd.com/Location" target="_blank" rel="noopener noreferrer">교통 안내</a>
   </p>
   <p id="copied" class="say" role="status"></p>
-  <div class="ways">
-      <div class="way"><h3>지하철</h3><p><b>강남구청역 2번 출구</b>, 도보 약 7분<br>7호선 · 수인분당선</p><p><b>학동역 1번 출구</b>, 도보 약 10분<br>7호선</p></div>
-      <div class="way"><h3>셔틀</h3><p><b>강남구청역 2번 출구</b>에서 약 20m 직진, 버스 승강장 옆.<br>예식 당일 운행 여부와 시간은 확인 후 안내해 드릴게요.</p></div>
-      <div class="way"><h3>버스</h3><p><b>지선</b> 2011, 3219, 3412, 3414, 3422, 4412, 6411<br><b>간선</b> 141, 147, 240, 241, 301, 401, 472, 640<br><b>마을</b> 강남08</p></div>
-      <div class="way"><h3>자가용</h3><p>내비게이션에서 <b>‘빌라드지디 논현’</b> 또는 위 주소를 검색해 주세요. 하객 주차 위치와 이용 시간은 예식장에 확인해 주세요.</p></div>
-    </div>
-    <p class="official">
-      <a href="https://www.nonhyeonvilladegd.com/download.cm?tk=YToyOntpOjA7czoxMzoiODRmZjJkZGFkNWI1OCI7aToxO3M6MjI6ImYyMDI1MDMxNzk5ZGI1YmNmZmExMjQiO30%3D" target="_blank" rel="noopener noreferrer">예식장 공식 약도</a>
-      <a href="https://www.nonhyeonvilladegd.com/Location" target="_blank" rel="noopener noreferrer">예식장 교통 안내</a>
-    </p>
-  
+  <div class="way"><h3>지하철</h3><p><b>강남구청역 2번 출구</b> <span>도보 약 7분</span><br>7호선 · 수인분당선</p><p><b>학동역 1번 출구</b> <span>도보 약 10분</span><br>7호선</p></div>
+  <div class="way"><h3>셔틀</h3><p><b>강남구청역 2번 출구</b>에서 <span>약 20m</span> 직진, 버스 승강장 옆.<br>예식 당일 운행 여부와 시간은 확인 후 안내해 드릴게요.</p></div>
+  <div class="way"><h3>버스</h3><p><b>지선</b> 2011, 3219, 3412, 3414, 3422, 4412, 6411<br><b>간선</b> 141, 147, 240, 241, 301, 401, 472, 640<br><b>마을</b> 강남08</p></div>
+  <div class="way"><h3>자가용</h3><p>내비게이션에서 <b>‘빌라드지디 논현’</b> 또는 위 주소를 검색해 주세요. 하객 주차 위치와 이용 시간은 예식장에 확인해 주세요.</p></div>
 </section>
 
 <section id="album">
   <h2>사진</h2>
   <div class="pics">
-    <a data-photo="0" href="/assets/photos/night-2324.webp"><img src="/assets/photos/night-1080.webp" srcset="/assets/photos/night-640.webp 640w,/assets/photos/night-1080.webp 1080w" sizes="(max-width:900px) 100vw,860px" width="1080" height="741" loading="lazy" alt="밤의 옥상, 도심 야경 앞에서 포옹한 두 사람"></a>
-    <a data-photo="1" href="/assets/photos/lap-1568.webp"><img src="/assets/photos/lap-1080.webp" srcset="/assets/photos/lap-640.webp 640w,/assets/photos/lap-1080.webp 1080w" sizes="(max-width:900px) 100vw,860px" width="1080" height="1620" loading="lazy" alt="신부의 무릎을 베고 누운 신랑과 내려다보며 웃는 신부"></a>
-    <a data-photo="2" href="/assets/photos/garden-1568.webp"><img src="/assets/photos/garden-1080.webp" srcset="/assets/photos/garden-640.webp 640w,/assets/photos/garden-1080.webp 1080w" sizes="(max-width:900px) 100vw,860px" width="1080" height="1620" loading="lazy" alt="분홍 꽃과 분수 앞에 분홍 드레스를 입고 앉은 신부"></a>
-    <a data-photo="3" href="/assets/photos/salon-2352.webp"><img src="/assets/photos/salon-1080.webp" srcset="/assets/photos/salon-640.webp 640w,/assets/photos/salon-1080.webp 1080w" sizes="(max-width:900px) 100vw,860px" width="1080" height="720" loading="lazy" alt="소파에 앉은 신부와 그 뒤에 선 신랑"></a>
-    <a data-photo="4" href="/assets/photos/shades-2352.webp"><img src="/assets/photos/shades-1080.webp" srcset="/assets/photos/shades-640.webp 640w,/assets/photos/shades-1080.webp 1080w" sizes="(max-width:900px) 100vw,860px" width="1080" height="720" loading="lazy" alt="소파에 나란히 앉아 선글라스를 내려 쓴 두 사람"></a>
+    <a class="p1" data-photo="0" href="/assets/photos/garden-1568.webp"><img src="/assets/photos/garden-1080.webp" srcset="/assets/photos/garden-640.webp 640w,/assets/photos/garden-1080.webp 1080w" sizes="(max-width:900px) 84vw,560px" width="1080" height="1620" loading="lazy" alt="분홍 꽃과 분수 앞에 분홍 드레스를 입고 앉은 신부"></a>
+    <a class="p2" data-photo="1" href="/assets/photos/lap-1568.webp"><img src="/assets/photos/lap-1080.webp" srcset="/assets/photos/lap-640.webp 640w,/assets/photos/lap-1080.webp 1080w" sizes="(max-width:900px) 34vw,240px" width="1080" height="1620" loading="lazy" alt="신부의 무릎을 베고 누운 신랑과 내려다보며 웃는 신부"></a>
+    <a class="p3" data-photo="2" href="/assets/photos/night-2324.webp"><img src="/assets/photos/night-1080.webp" srcset="/assets/photos/night-640.webp 640w,/assets/photos/night-1080.webp 1080w" sizes="(max-width:900px) 50vw,360px" width="1080" height="741" loading="lazy" alt="밤의 옥상, 도심 야경 앞에서 포옹한 두 사람"></a>
+    <a class="p4" data-photo="3" href="/assets/photos/shades-2352.webp"><img src="/assets/photos/shades-1080.webp" srcset="/assets/photos/shades-640.webp 640w,/assets/photos/shades-1080.webp 1080w" sizes="(max-width:900px) 100vw,860px" width="1080" height="720" loading="lazy" alt="소파에 나란히 앉아 선글라스를 내려 쓴 두 사람"></a>
+    <a class="p5" data-photo="4" href="/assets/photos/salon-2352.webp"><img src="/assets/photos/salon-1080.webp" srcset="/assets/photos/salon-640.webp 640w,/assets/photos/salon-1080.webp 1080w" sizes="(max-width:900px) 58vw,400px" width="1080" height="720" loading="lazy" alt="소파에 앉은 신부와 그 뒤에 선 신랑"></a>
   </div>
 </section>
 
 <section id="guest">
   <h2>두 사람에게 남기는 말</h2>
-    <form id="form" method="post" action="/api/guestbook" aria-describedby="help">
-      <label for="gname">이름</label>
-      <input id="gname" name="name" autocomplete="name" maxlength="40" required enterkeyhint="next">
-      <label for="gmsg">덕담</label>
-      <textarea id="gmsg" name="message" required maxlength="500" rows="4"></textarea>
-      <div hidden aria-hidden="true"><label for="gweb">웹사이트 (비워 주세요)</label><input id="gweb" name="website" tabindex="-1" autocomplete="off"></div>
-      <button class="btn" type="submit" id="send">덕담 남기기</button>
-      <p id="help">보내신 이름과 덕담은 두 사람에게만 전달되며, 다른 하객에게는 공개되지 않아요.</p>
-      <p id="sent" class="say" role="status"></p>
-    </form>
+  <form id="form" method="post" action="/api/guestbook" aria-describedby="help">
+    <label for="gname">이름</label>
+    <input id="gname" name="name" autocomplete="name" maxlength="40" required enterkeyhint="next">
+    <label for="gmsg">덕담</label>
+    <textarea id="gmsg" name="message" required maxlength="500" rows="2"></textarea>
+    <div hidden aria-hidden="true"><label for="gweb">웹사이트 (비워 주세요)</label><input id="gweb" name="website" tabindex="-1" autocomplete="off"></div>
+    <p id="help">보내신 이름과 덕담은 두 사람에게만 전달되며, 다른 하객에게는 공개되지 않아요.</p>
+    <button class="btn" type="submit" id="send">덕담 남기기</button>
+    <p id="sent" class="say" role="status"></p>
+  </form>
 </section>
 </div>
+<div id="end"><img class="still" src="/assets/photos/night-640.webp" srcset="/assets/photos/night-640.webp 640w,/assets/photos/night-1080.webp 1080w" sizes="(max-width:640px) 100vw,640px" width="1080" height="741" loading="lazy" alt=""></div>
 </main>
 
 <div id="view" role="dialog" aria-modal="true" aria-label="사진 크게 보기" hidden>
