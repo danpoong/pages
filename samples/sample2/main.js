@@ -126,13 +126,13 @@ var bx = function (x0, y0, x1, y1, t, o) { return pc((x0 + x1) / 2, (y0 + y1) / 
 /* 음절 상자 안에 낱자를 앉힌다 */
 function syl(kind, X, Y, W, H_, T, out) {
   var b = function (i, x0, y0, x1, y1, t) { out[i] = bx(X + x0 * W, Y + y0 * H_, X + x1 * W, Y + y1 * H_, t || T); };
-  var th = Math.min(T, H_ * .19);
-  if (kind === '안') { b(O1, 0, 0, .63, .62); b(A, .73, 0, 1, .68); b(N, .05, .72, .98, 1); }
+  var th = Math.min(T, H_ * .19), tt = Math.min(th * .84, H_ * .1); // 획이 많은 홍·황은 받침 ㅇ의 구멍이 막히지 않게 가늘게
+  if (kind === '안') { b(O1, 0, 0, .63, .60); b(A, .73, 0, 1, .65); b(N, .05, .685, .98, 1); }
   if (kind === '지') { b(J, 0, .02, .74, 1); out[I] = bx(X + W * .985 - T, Y, X + W * .985, Y + H_, T); }
-  if (kind === '홍') { b(H, .1, 0, .9, .50, th * .82); b(O, 0, .535, 1, .72, th * .82); b(O2, .16, .755, .84, 1, th * .82); }
-  if (kind === '황') { b(H, .02, 0, .66, .47, th * .86); b(O, 0, .51, .68, .70, th * .86); b(A, .745, 0, 1, .70, T); b(O2, .1, .735, .9, 1, th * .86); }
+  if (kind === '홍') { b(H, .1, 0, .9, .475, tt); b(O, 0, .505, 1, .685, tt); b(O2, .14, .715, .86, 1, tt); }
+  if (kind === '황') { b(H, .02, 0, .66, .455, tt); b(O, 0, .485, .68, .665, tt); b(A, .745, 0, 1, .665, Math.min(T, tt * 1.2)); b(O2, .1, .70, .9, 1, tt); }
   if (kind === '유') { b(O1, .17, 0, .83, .53, th); b(UU, 0, .60, 1, 1, th); }
-  if (kind === '진') { b(J, 0, .0, .74, .66); out[I] = bx(X + W * .985 - T, Y, X + W * .985, Y + H_ * .68, T); b(N, .05, .73, .985, 1); }
+  if (kind === '진') { b(J, 0, .0, .74, .65); out[I] = bx(X + W * .985 - T, Y, X + W * .985, Y + H_ * .65, T); b(N, .05, .69, .985, 1); }
 }
 function name(which) {
   var out = [], s = which ? ['황', '유', '진'] : ['안', '지', '홍'];
@@ -140,7 +140,7 @@ function name(which) {
     var w = Math.min(Wd * .27, V * .58), g = w * .17, h = Math.min(V * .66, w * 1.16), x = (Wd - w * 3 - g * 2) / 2, y = (V - h) / 2 + 26;
     s.forEach(function (k, i) { syl(k, x + i * (w + g), y, w, h, w * .125, out); });
   } else {
-    var top = nameTop(), full = V - top - Math.max(14, V * .025), gg = Math.max(12, V * .026), wt = which ? [1.16, .93, .96] : [1, .84, 1.22], sum = wt[0] + wt[1] + wt[2];
+    var top = nameTop(), full = V - top - Math.max(14, V * .025), gg = Math.max(12, V * .026), wt = which ? [1.26, .89, .94] : [.95, .80, 1.32], sum = wt[0] + wt[1] + wt[2];
     var W = Math.min(Wd - 2 * Math.max(18, Wd * .06), full * .56), u = (full - gg * 2) / sum, yy = top;
     s.forEach(function (k, i) { syl(k, (Wd - W) / 2, yy, W, u * wt[i], Math.min(W * .118, u * .2), out); yy += u * wt[i] + gg; });
   }
