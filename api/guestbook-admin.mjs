@@ -2,6 +2,7 @@ import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypt
 import { get, list } from '@vercel/blob';
 
 const PAGE = '/guestbook-admin', COOKIE = '__Host-wedding-notes', AGE = 8*60*60;
+const EDITIONS = {main:'기본판',friend:'친구용',sample1:'샘플 1',sample2:'샘플 2'};
 const FILE = /^messages\/[a-f0-9]{64}\.json$/;
 const escape = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const equal = (left,right) => timingSafeEqual(...[left,right].map(s=>createHash('sha256').update(s).digest()));
@@ -71,10 +72,10 @@ async function messages(listFiles,readFile){
 const filters=`const q=document.getElementById('search'), f=document.getElementById('edition'), n=document.getElementById('count'), z=document.getElementById('empty-filter'), rows=[...document.querySelectorAll('article')];function update(){let k=0;const term=q.value.trim().toLocaleLowerCase('ko');for(const r of rows){r.hidden=!!((f.value!=='all'&&f.value!==r.dataset.edition)||(term&&!r.textContent.toLocaleLowerCase('ko').includes(term)));if(!r.hidden)k++;}n.textContent=k+'건';z.hidden=k!==0||rows.length===0;}q.addEventListener('input',update);f.addEventListener('change',update);`;
 function dashboard({rows,failed,hasMore}){
   const body=rows.map(row=>{
-    const kind=row.edition==='friend'?'friend':'main', label=kind==='friend'?'친구용':'기본판';
+    const kind=Object.hasOwn(EDITIONS,row.edition)?row.edition:'main', label=EDITIONS[kind];
     return `<article data-edition="${kind}"><div class="meta"><h2>${escape(row.name)}</h2><span class="sub"><time datetime="${escape(row.receivedAt)}">${stamp.format(new Date(row.receivedAt))}</time><span class="tag">${label}</span></span></div><p class="message">${escape(row.message)}</p></article>`;
   }).join('');
-  return page(`<div class="toolbar"><p class="sub">받은 덕담 <strong id="count" role="status">${rows.length}건</strong> · 최신순</p><form method="post" action="${PAGE}"><input type="hidden" name="action" value="logout"><button>로그아웃</button></form></div><div class="toolbar filters"><input id="search" type="search" aria-label="이름이나 내용 검색" placeholder="이름이나 내용 검색"><select id="edition" aria-label="청첩장 버전"><option value="all">모든 버전</option><option value="main">기본판</option><option value="friend">친구용</option></select></div>${failed||hasMore?'<p class="sub">일부 덕담을 불러오지 못했거나 표시 한도에 도달했어요. 잠시 후 새로고침하거나 Vercel 저장소에서 확인해 주세요.</p>':''}${body||'<p class="empty">'+(failed?'덕담을 불러오지 못했어요.':'아직 도착한 덕담이 없어요.')+'</p>'}<p id="empty-filter" class="empty" hidden>검색 조건에 맞는 덕담이 없어요.</p>`,{script:filters});
+  return page(`<div class="toolbar"><p class="sub">받은 덕담 <strong id="count" role="status">${rows.length}건</strong> · 최신순</p><form method="post" action="${PAGE}"><input type="hidden" name="action" value="logout"><button>로그아웃</button></form></div><div class="toolbar filters"><input id="search" type="search" aria-label="이름이나 내용 검색" placeholder="이름이나 내용 검색"><select id="edition" aria-label="청첩장 버전"><option value="all">모든 버전</option>${Object.entries(EDITIONS).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></div>${failed||hasMore?'<p class="sub">일부 덕담을 불러오지 못했거나 표시 한도에 도달했어요. 잠시 후 새로고침하거나 Vercel 저장소에서 확인해 주세요.</p>':''}${body||'<p class="empty">'+(failed?'덕담을 불러오지 못했어요.':'아직 도착한 덕담이 없어요.')+'</p>'}<p id="empty-filter" class="empty" hidden>검색 조건에 맞는 덕담이 없어요.</p>`,{script:filters});
 }
 export function makeAdmin({secret=()=>process.env.GUESTBOOK_ADMIN_PASSWORD,listFiles=list,readFile=get}={}){
   return async request=>{

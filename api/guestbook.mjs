@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { head, put } from '@vercel/blob';
 
 const MAX_BYTES = 4096;
+const EDITIONS = ['main', 'friend', 'sample1', 'sample2'];
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const reply = (status, body, extra = {}) => Response.json(body, {
   status, headers: { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', ...extra },
@@ -44,7 +45,7 @@ export function makeHandler({ write = put, lookup = head } = {}) {
     const { edition, id, website } = input;
     if (!name || name.length > 40 || /[\x00-\x1f\x7f]/.test(name) ||
         !message || message.length > 500 || /[\x00-\x08\x0b-\x1f\x7f]/.test(message) ||
-        !['main', 'friend'].includes(edition) || typeof id !== 'string' || !UUID.test(id) ||
+        !EDITIONS.includes(edition) || typeof id !== 'string' || !UUID.test(id) ||
         typeof website !== 'string' || website !== '') {
       return reply(400, { saved: false });
     }

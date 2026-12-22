@@ -1,4 +1,4 @@
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { cp, mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { domainToASCII } from 'node:url';
 
 const here = (path) => new URL(path, import.meta.url);
@@ -30,4 +30,17 @@ await Promise.all([
   write('index.html', '<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta http-equiv="refresh" content="0;url=./main"><title>모바일 청첩장</title><a href="./main">청첩장 열기</a></html>\n'),
   write('404.html', '<!doctype html><html lang="ko"><meta charset="utf-8"><title>청첩장을 찾을 수 없어요</title><p>주소를 다시 확인해 주세요.</p><a href="/main">청첩장으로</a></html>\n'),
 ]);
-console.log('Built /main and /friend for ' + basename);
+
+// samples/<name>/index.html is served at /<name>. Everything else in that
+// folder goes to /assets/<name>/, and the shared photos to /assets/photos/.
+await cp(here('./photos/'), here(out + 'assets/photos/'), { recursive: true });
+const samples = (await readdir(here('./samples/'), { withFileTypes: true })).filter(d => d.isDirectory()).map(d => d.name);
+for (const name of samples) {
+  const source = here('./samples/' + name + '/');
+  await write(name + '.html', await readFile(new URL('index.html', source), 'utf8'));
+  await cp(source, here(out + 'assets/' + name + '/'), {
+    recursive: true,
+    filter: path => !path.endsWith('index.html'),
+  });
+}
+console.log('Built ' + ['main', 'friend', ...samples].map(name => '/' + name).join(', ') + ' for ' + basename);
