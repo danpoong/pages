@@ -19,7 +19,9 @@
 <meta property="og:image:alt" content="창가에서 신부의 무릎을 베고 누운 신랑과 내려다보며 웃는 신부">
 <link rel="icon" href="data:,">
 <link rel="preload" href="/assets/sample1/maru-light.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/sample1/num-light.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/sample1/style.css">
+<script>document.documentElement.className="js"</script>
 <script src="/assets/sample1/app.js" defer></script>
 </head>
 <body>
@@ -60,15 +62,14 @@
 
 <section class="photos" id="photos" aria-labelledby="photos-title">
   <h2 id="photos-title">사진</h2>
-  <a class="p-salon" data-photo="salon" href="/assets/photos/salon-2352.webp"><img src="/assets/photos/salon-1080.webp" srcset="/assets/photos/salon-640.webp 640w, /assets/photos/salon-1080.webp 1080w, /assets/photos/salon-1600.webp 1600w, /assets/photos/salon-2352.webp 2352w" sizes="(min-width: 900px) 62vw, 100vw" width="2352" height="1568" loading="lazy" decoding="async" alt="살롱의 소파에 앉은 신부와 그 뒤에 선 신랑"></a>
-  <a class="p-garden" data-photo="garden" href="/assets/photos/garden-1568.webp"><img src="/assets/photos/garden-1080.webp" srcset="/assets/photos/garden-640.webp 640w, /assets/photos/garden-1080.webp 1080w, /assets/photos/garden-1568.webp 1568w" sizes="(min-width: 900px) 30vw, 64vw" width="1568" height="2352" loading="lazy" decoding="async" alt="꽃과 분수 앞에 앉은 분홍 드레스의 신부"></a>
-  <div class="strip">
-    <a class="s-salon" data-photo="salon" href="/assets/photos/salon-2352.webp"><img src="/assets/photos/salon-640.webp" srcset="/assets/photos/salon-640.webp 640w, /assets/photos/salon-1080.webp 1080w, /assets/photos/salon-1600.webp 1600w, /assets/photos/salon-2352.webp 2352w" sizes="200px" width="2352" height="1568" loading="lazy" decoding="async" alt="살롱의 소파에 앉은 신부와 그 뒤에 선 신랑"></a>
-    <a class="s-lap" data-photo="lap" href="/assets/photos/lap-1568.webp"><img src="/assets/photos/lap-640.webp" srcset="/assets/photos/lap-640.webp 640w, /assets/photos/lap-1080.webp 1080w, /assets/photos/lap-1568.webp 1568w" sizes="200px" width="1568" height="2352" loading="lazy" decoding="async" alt="창가에서 무릎을 베고 누운 신랑과 내려다보며 웃는 신부"></a>
-    <a class="s-garden" data-photo="garden" href="/assets/photos/garden-1568.webp"><img src="/assets/photos/garden-640.webp" srcset="/assets/photos/garden-640.webp 640w, /assets/photos/garden-1080.webp 1080w, /assets/photos/garden-1568.webp 1568w" sizes="200px" width="1568" height="2352" loading="lazy" decoding="async" alt="꽃과 분수 앞에 앉은 분홍 드레스의 신부"></a>
-    <a class="s-shades" data-photo="shades" href="/assets/photos/shades-2352.webp"><img src="/assets/photos/shades-640.webp" srcset="/assets/photos/shades-640.webp 640w, /assets/photos/shades-1080.webp 1080w, /assets/photos/shades-1600.webp 1600w, /assets/photos/shades-2352.webp 2352w" sizes="200px" width="2352" height="1568" loading="lazy" decoding="async" alt="소파에 앉아 선글라스를 살짝 내린 신랑과 신부"></a>
-    <a class="s-night" data-photo="night" href="/assets/photos/night-2324.webp"><img src="/assets/photos/night-640.webp" srcset="/assets/photos/night-640.webp 640w, /assets/photos/night-1080.webp 1080w, /assets/photos/night-1600.webp 1600w, /assets/photos/night-2324.webp 2324w" sizes="200px" width="2324" height="1594" loading="lazy" decoding="async" alt="도심 야경 앞 옥상에서 포옹한 신랑과 신부"></a>
+  <div class="album" id="album">
+    <a class="a-garden" data-photo="garden" href="/assets/photos/garden-1568.webp"><img src="/assets/photos/garden-1080.webp" srcset="/assets/photos/garden-640.webp 640w, /assets/photos/garden-1080.webp 1080w, /assets/photos/garden-1568.webp 1568w" sizes="(min-width: 900px) 40vw, 90vw" width="1568" height="2352" loading="lazy" decoding="async" alt="꽃과 분수 앞에 앉은 분홍 드레스의 신부"></a>
+    <a class="a-salon" data-photo="salon" href="/assets/photos/salon-2352.webp"><img src="/assets/photos/salon-1080.webp" srcset="/assets/photos/salon-640.webp 640w, /assets/photos/salon-1080.webp 1080w, /assets/photos/salon-1600.webp 1600w, /assets/photos/salon-2352.webp 2352w" sizes="(min-width: 900px) 40vw, 90vw" width="2352" height="1568" loading="lazy" decoding="async" alt="살롱의 소파에 앉은 신부와 그 뒤에 선 신랑"></a>
+    <a class="a-lap" data-photo="lap" href="/assets/photos/lap-1568.webp"><img src="/assets/photos/lap-1080.webp" srcset="/assets/photos/lap-640.webp 640w, /assets/photos/lap-1080.webp 1080w, /assets/photos/lap-1568.webp 1568w" sizes="(min-width: 900px) 40vw, 90vw" width="1568" height="2352" loading="lazy" decoding="async" alt="창가에서 무릎을 베고 누운 신랑과 내려다보며 웃는 신부"></a>
+    <a class="a-shades" data-photo="shades" href="/assets/photos/shades-2352.webp"><img src="/assets/photos/shades-1080.webp" srcset="/assets/photos/shades-640.webp 640w, /assets/photos/shades-1080.webp 1080w, /assets/photos/shades-1600.webp 1600w, /assets/photos/shades-2352.webp 2352w" sizes="(min-width: 900px) 40vw, 90vw" width="2352" height="1568" loading="lazy" decoding="async" alt="소파에 앉아 선글라스를 살짝 내린 신랑과 신부"></a>
+    <a class="a-night" data-photo="night" href="/assets/photos/night-2324.webp"><img src="/assets/photos/night-1080.webp" srcset="/assets/photos/night-640.webp 640w, /assets/photos/night-1080.webp 1080w, /assets/photos/night-1600.webp 1600w, /assets/photos/night-2324.webp 2324w" sizes="(min-width: 900px) 40vw, 90vw" width="2324" height="1594" loading="lazy" decoding="async" alt="도심 야경 앞 옥상에서 포옹한 신랑과 신부"></a>
   </div>
+  <i class="album-line" aria-hidden="true"><i></i></i>
 </section>
 
 <section class="way" id="way" aria-labelledby="way-title">
@@ -76,21 +77,23 @@
   <div class="place">
     <p class="hall">빌라드지디 논현 1층 웨딩홀</p>
     <p id="addr">서울특별시 강남구 <span class="nb">언주로126길 23</span></p>
+    <p class="maps"><a href="https://map.naver.com/p/entry/place/1867298336" target="_blank" rel="noopener noreferrer">네이버지도<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 9.5l7-7M4 2.5h5.5V8"/></svg></a><a href="https://map.kakao.com/link/to/%EB%B9%8C%EB%9D%BC%EB%93%9C%EC%A7%80%EB%94%94%20%EB%85%BC%ED%98%84,37.5140775104945,127.037294911971" target="_blank" rel="noopener noreferrer">카카오맵<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 9.5l7-7M4 2.5h5.5V8"/></svg></a></p>
+    <p class="also"><a class="link" href="https://www.nonhyeonvilladegd.com/download.cm?tk=YToyOntpOjA7czoxMzoiODRmZjJkZGFkNWI1OCI7aToxO3M6MjI6ImYyMDI1MDMxNzk5ZGI1YmNmZmExMjQiO30%3D" target="_blank" rel="noopener noreferrer">예식장 약도</a><button class="link" type="button" id="copy" hidden>주소 복사</button></p>
     <p class="note" id="copy-status" role="status"></p>
-    <p class="maps"><a href="https://map.naver.com/p/entry/place/1867298336" target="_blank" rel="noopener noreferrer">네이버지도</a><a href="https://map.kakao.com/link/to/%EB%B9%8C%EB%9D%BC%EB%93%9C%EC%A7%80%EB%94%94%20%EB%85%BC%ED%98%84,37.5140775104945,127.037294911971" target="_blank" rel="noopener noreferrer">카카오맵</a><a href="https://www.nonhyeonvilladegd.com/download.cm?tk=YToyOntpOjA7czoxMzoiODRmZjJkZGFkNWI1OCI7aToxO3M6MjI6ImYyMDI1MDMxNzk5ZGI1YmNmZmExMjQiO30%3D" target="_blank" rel="noopener noreferrer">예식장 약도</a><button type="button" id="copy" hidden>주소 복사</button></p>
   </div>
-  <dl class="rides">
-    <div><dt>지하철</dt><dd>
-      <p class="walk"><span>강남구청역 2번 출구</span><i aria-hidden="true"></i><span>도보 약 7분</span></p><p class="sub">7호선 · 수인분당선</p>
-      <p class="walk"><span>학동역 1번 출구</span><i aria-hidden="true"></i><span>도보 약 10분</span></p><p class="sub">7호선</p></dd></div>
-    <div><dt>셔틀</dt><dd>강남구청역 2번 출구에서 약 20m 직진, 버스 승강장 옆. 예식 당일 운행 여부와 시간은 확인 후 안내해 드릴게요.</dd></div>
-    <div><dt>버스</dt><dd><p class="bus"><span>지선</span>2011, 3219, 3412, 3414, 3422, 4412, 6411</p><p class="bus"><span>간선</span>141, 147, 240, 241, 301, 401, 472, 640</p><p class="bus"><span>마을</span>강남08</p></dd></div>
-    <div><dt>자가용</dt><dd>내비게이션에서 ‘빌라드지디 논현’ 또는 위 주소를 검색해 주세요. 하객 주차 위치와 이용 시간은 예식장에 확인해 주세요.</dd></div>
-  </dl>
+  <div class="routes">
+    <h3>지하철</h3>
+    <div class="walk first"><p><strong>강남구청역 2번 출구</strong><span>7호선 · 수인분당선</span></p><i aria-hidden="true"></i><p class="min">도보 약 7분</p></div>
+    <div class="walk"><p><strong>학동역 1번 출구</strong><span>7호선</span></p><i aria-hidden="true"></i><p class="min">도보 약 10분</p></div>
+    <dl class="rides">
+      <div><dt>셔틀</dt><dd>강남구청역 2번 출구에서 약 20m 직진, 버스 승강장 옆. 예식 당일 운행 여부와 시간은 확인 후 안내해 드릴게요.</dd></div>
+      <div><dt>버스</dt><dd><div class="bus"><span>지선</span><p><span>2011</span> <span>3219</span> <span>3412</span> <span>3414</span> <span>3422</span> <span>4412</span> <span>6411</span></p></div><div class="bus"><span>간선</span><p><span>141</span> <span>147</span> <span>240</span> <span>241</span> <span>301</span> <span>401</span> <span>472</span> <span>640</span></p></div><div class="bus"><span>마을</span><p><span>강남08</span></p></div></dd></div>
+      <div><dt>자가용</dt><dd>내비게이션에서 ‘빌라드지디 논현’ 또는 위 주소를 검색해 주세요. 하객 주차 위치와 이용 시간은 예식장에 확인해 주세요.</dd></div>
+    </dl>
+  </div>
 </section>
 
 <section class="words" id="words" aria-labelledby="words-title">
-  <a class="words-photo" data-photo="shades" href="/assets/photos/shades-2352.webp"><img src="/assets/photos/shades-1080.webp" srcset="/assets/photos/shades-640.webp 640w, /assets/photos/shades-1080.webp 1080w, /assets/photos/shades-1600.webp 1600w, /assets/photos/shades-2352.webp 2352w" sizes="(min-width: 900px) 42vw, 62vw" width="2352" height="1568" loading="lazy" decoding="async" alt="소파에 앉아 선글라스를 살짝 내린 신랑과 신부"></a>
   <div class="words-body">
     <h2 id="words-title">덕담 남기기</h2>
     <p id="guest-help">보내신 이름과 덕담은 두 사람에게만 전달되며, 다른 하객에게는 공개되지 않아요.</p>
@@ -107,9 +110,14 @@
 </section>
 </main>
 
-<footer class="end">
-  <p>2027년 3월 13일 토요일 오후 3시<br>빌라드지디 논현 1층 웨딩홀</p>
-  <a class="link" href="#top">맨 위로</a>
+<footer class="last">
+  <div class="last-pin">
+    <a class="last-view" data-photo="shades" href="/assets/photos/shades-2352.webp"><img src="/assets/photos/shades-1080.webp" srcset="/assets/photos/shades-640.webp 640w, /assets/photos/shades-1080.webp 1080w, /assets/photos/shades-1600.webp 1600w, /assets/photos/shades-2352.webp 2352w" sizes="(min-aspect-ratio: 27/20) 112vw, 151vh" width="2352" height="1568" loading="lazy" decoding="async" alt="소파에 앉아 선글라스를 살짝 내린 신랑과 신부"></a>
+    <div class="last-text">
+      <p>2027년 3월 13일 <span class="nb">토요일 오후 3시</span><br>빌라드지디 논현 <span class="nb">1층 웨딩홀</span></p>
+      <a class="link" href="#top">맨 위로</a>
+    </div>
+  </div>
 </footer>
 
 <div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-label="사진 크게 보기" hidden>

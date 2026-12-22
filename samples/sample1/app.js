@@ -36,6 +36,17 @@
       view.style.webkitClipPath=c; view.style.clipPath=c;
       cityImg.style.transform="scale("+(1+.14*q).toFixed(4)+")";
     });
+
+    // 마지막 사진은 거꾸로, 화면 전체에서 작은 한 장으로 돌아간다
+    var last=$(".last"), lastView=$(".last-view"), lastImg=$(".last-view img"), lastText=$(".last-text");
+    track(last,function(r,h){
+      var t=clamp(-r.top/Math.max(1,r.height-h)), p=ease(clamp(t/.86));
+      var wide=window.innerWidth>h, side=(wide?29:14)*p, foot=(wide?27:33)*p;
+      var c="inset("+(12*p).toFixed(2)+"% "+side.toFixed(2)+"% "+foot.toFixed(2)+"% "+side.toFixed(2)+"%)";
+      lastView.style.webkitClipPath=c; lastView.style.clipPath=c;
+      lastImg.style.transform="translate3d(0,"+(h*.12*p).toFixed(1)+"px,0) scale("+(1-.3*p).toFixed(4)+")";
+      lastText.style.opacity=ease(clamp((t-.55)/.35));
+    });
   }
 
   if("IntersectionObserver" in window){
@@ -44,7 +55,7 @@
         if(e.isIntersecting){e.target.classList.add("seen");seen.unobserve(e.target)}
       });
     },{rootMargin:"0px 0px -18% 0px",threshold:.2});
-    [$(".poem"),$(".week")].forEach(function(el){seen.observe(el)});
+    [$(".poem"),$(".week"),$(".walk.first")].forEach(function(el){seen.observe(el)});
 
     var near=new IntersectionObserver(function(list){
       list.forEach(function(e){
@@ -53,7 +64,7 @@
       queue();
     },{rootMargin:"30% 0px"});
     tracks.forEach(function(t){near.observe(t.el)});
-  }else{$(".poem").classList.add("seen");$(".week").classList.add("seen")}
+  }else{$(".poem").classList.add("seen");$(".week").classList.add("seen");$(".walk.first").classList.add("seen")}
 
   var queued=false, viewH=window.innerHeight, viewW=window.innerWidth;
   function frame(){
@@ -78,11 +89,22 @@
   window.addEventListener("load",queue);
   frame();
 
+  /* ---------- 앨범: 넘긴 만큼 따라가는 선 ---------- */
+  var roll=$("#album"), mark=$(".album-line i");
+  function drawMark(){
+    var w=roll.clientWidth/roll.scrollWidth, x=roll.scrollLeft/roll.scrollWidth;
+    mark.style.transform="translateX("+(x*100).toFixed(2)+"%) scaleX("+Math.min(1,w).toFixed(4)+")";
+  }
+  roll.addEventListener("scroll",function(){requestAnimationFrame(drawMark)},{passive:true});
+  window.addEventListener("resize",drawMark);
+  window.addEventListener("load",drawMark);
+  drawMark();
+
   /* ---------- 사진 크게 보기 ---------- */
   var P="/assets/photos/";
-  var album=[["salon",[640,1080,1600,2352],1568],["lap",[640,1080,1568],2352],["garden",[640,1080,1568],2352],["shades",[640,1080,1600,2352],1568],["night",[640,1080,1600,2324],1594]];
+  var album=[["garden",[640,1080,1568],2352],["salon",[640,1080,1600,2352],1568],["lap",[640,1080,1568],2352],["shades",[640,1080,1600,2352],1568],["night",[640,1080,1600,2324],1594]];
   var viewer=$("#viewer"), reel=$("#reel"), count=$("#v-count"), prev=$("#v-prev"), next=$("#v-next");
-  var behind=[$("main"),$(".end"),bar], at=0, opener=null, built=false;
+  var behind=[$("main"),$(".last"),bar], at=0, opener=null, built=false;
 
   function build(){
     built=true;
@@ -90,7 +112,7 @@
       var widths=a[1], big=widths[widths.length-1];
       var fig=document.createElement("figure"), img=document.createElement("img");
       var ratio=big/a[2];
-      img.alt=$(".strip [data-photo="+a[0]+"] img").alt;
+      img.alt=$(".album [data-photo="+a[0]+"] img").alt;
       img.width=big; img.height=a[2]; img.decoding="async"; img.draggable=false;
       img.dataset.sizes="min(100vw, "+(ratio*84).toFixed(0)+"vh)";
       img.dataset.srcset=widths.map(function(w){return P+a[0]+"-"+w+".webp "+w+"w"}).join(", ");
