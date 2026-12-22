@@ -1,4 +1,6 @@
-Copyright 2018 The SongMyung Project Authors
+© NAVER Corp. © NAVER Cultural Foundation Corp. (MaruBuri / 마루 부리)
+maru-light.woff2 and maru-regular.woff2 are subsets of MaruBuri Light and Regular,
+renamed "Invite Maru".
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
