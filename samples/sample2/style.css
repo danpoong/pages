@@ -62,9 +62,9 @@ h2{font-size:16px;font-weight:500;color:var(--soft);margin-bottom:22px}
 #date,#place{scroll-margin-top:24px}
 #addr span{white-space:nowrap}
 #addr{font-size:clamp(20px,5.400vw,26px);line-height:1.5;letter-spacing:-.03em}
-.maps{display:flex;margin-top:22px}
+.maps{display:flex;gap:clamp(24px,8.500vw,36px);margin-top:18px}.maps a{display:flex;align-items:center;min-height:64px;font-weight:500;font-size:17px;text-decoration:none;white-space:nowrap}.maps img{flex:none;width:48px;height:48px;margin-right:13px;border-radius:11px}.maps a:first-child img{box-shadow:0 0 0 1px #ddd8da}
 .btn{flex:1;display:flex;align-items:center;justify-content:center;min-height:54px;padding:0 6px;border:1px solid #75696f;background:rgba(255,255,255,.62);color:var(--ink);font-weight:500;font-size:17px;text-decoration:none;white-space:nowrap}
-.btn+.btn{margin-left:10px}.btn:active{background:#fff}
+.btn:active{background:#fff}
 .more{display:flex;flex-wrap:wrap;margin-top:8px}.more .text{margin-right:24px}
 .say{font-weight:500;font-size:16px;min-height:28px}
 #sent:not(:empty){margin-top:14px}
@@ -114,5 +114,5 @@ h2{font-size:16px;font-weight:500;color:var(--soft);margin-bottom:22px}
 #cl{right:0;top:env(safe-area-inset-top,0);padding:0 22px}
 #num{position:absolute;left:0;top:env(safe-area-inset-top,0);height:52px;line-height:52px;padding:0 22px;background:rgba(22,20,26,.72)}
 #pv{right:52px;bottom:env(safe-area-inset-bottom,0)}#nx{right:0;bottom:env(safe-area-inset-bottom,0)}
-@media (max-width:350px){.way h3{flex-basis:56px;font-size:16px}.way p{flex-basis:150px;font-size:16px}.way p+p{margin-left:56px;flex-basis:calc(100% - 56px)}.more .text{margin-right:18px}}
+@media (max-width:350px){.maps{gap:19px}.maps img{width:42px;height:42px;margin-right:9px;border-radius:10px}.way h3{flex-basis:56px;font-size:16px}.way p{flex-basis:150px;font-size:16px}.way p+p{margin-left:56px;flex-basis:calc(100% - 56px)}.more .text{margin-right:18px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
