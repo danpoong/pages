@@ -49,7 +49,7 @@ main{position:relative;z-index:1}
 .live #cloth{margin-top:calc(var(--h) * -.36)}
 #cloth section{padding:0 var(--pad);max-width:720px;margin:0 auto}
 h2{font-size:16px;font-weight:500;color:var(--soft);margin-bottom:22px}
-#date,#place,#album,#guest{padding-top:60px!important}
+#date,#place,#rsvp,#album,#guest{padding-top:60px!important}
 /* 예식 일시 */
 .day-of{display:flex;flex-direction:column;letter-spacing:-.04em;margin-left:-2px}
 .day-of .y{font-size:clamp(22px,6.200vw,32px);line-height:1.3;margin-left:3px}
@@ -63,14 +63,30 @@ h2{font-size:16px;font-weight:500;color:var(--soft);margin-bottom:22px}
 #addr span{white-space:nowrap}
 #addr{font-size:clamp(20px,5.400vw,26px);line-height:1.5;letter-spacing:-.03em}
 .maps{display:flex;gap:clamp(24px,8.500vw,36px);margin-top:18px}.maps a{display:flex;align-items:center;min-height:64px;font-weight:500;font-size:17px;text-decoration:none;white-space:nowrap}.maps img{flex:none;width:48px;height:48px;margin-right:13px;border-radius:11px}.maps a:first-child img{box-shadow:0 0 0 1px #ddd8da}
-.btn{flex:1;display:flex;align-items:center;justify-content:center;min-height:54px;padding:0 6px;border:1px solid #75696f;background:rgba(255,255,255,.62);color:var(--ink);font-weight:500;font-size:17px;text-decoration:none;white-space:nowrap}
-.btn:active{background:#fff}
+.btn{flex:1;display:flex;align-items:center;justify-content:center;min-height:54px;padding:0 6px;border:1px solid var(--ink);background:var(--ink);color:#fff;font-weight:500;font-size:17px;text-decoration:none;white-space:nowrap}
+.btn:active{background:#51464d}
 .more{display:flex;flex-wrap:wrap;margin-top:8px}.more .text{margin-right:24px}
 .say{font-weight:500;font-size:16px;min-height:28px}
 #sent:not(:empty){margin-top:14px}
 .way{display:flex;flex-wrap:wrap;margin-top:22px}
 .way h3{flex:0 0 68px;font-weight:500;color:var(--soft)}.way p{flex:1 1 200px;min-width:0}.way span{white-space:nowrap}
 .way p+p{margin:6px 0 0 68px;flex-basis:calc(100% - 68px)}
+/* 참석 여부 */
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pick.four{grid-template-columns:repeat(4,1fr);gap:8px}
+.pick label{position:relative;font-weight:500;white-space:nowrap;cursor:pointer}
+.pick input{position:absolute;left:0;top:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.pick span{display:flex;align-items:center;justify-content:center;height:54px;border:1px solid #a89da2;background:rgba(255,255,255,.62);transition:border-color .3s,box-shadow .3s}
+.pick input:checked+span{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);background:#fff}
+.pick input:focus-visible+span{outline:2px solid var(--ink);outline-offset:3px}
+.rsvp-more{padding:26px 0 0}
+.people{display:flex;align-items:center;margin-bottom:20px}.people p{flex:1}
+.people small{font-size:15px;color:var(--soft);margin-left:6px}
+.people button{width:48px;height:48px;padding:0;border:1px solid #a89da2;background:rgba(255,255,255,.62);display:flex;align-items:center;justify-content:center;color:var(--ink)}.people button:disabled{opacity:.4}
+.people svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.500}
+.people output{width:66px;text-align:center;font-size:19px;font-weight:500}
+#ride-label{margin-bottom:10px}
+#rsvp .btn{width:100%;margin-top:18px}#rsvp .btn:disabled{opacity:.55}#rsvp .say:not(:empty){margin-top:14px}
 /* 사진 */
 .pics{margin:0 calc(var(--pad) * -1);display:grid;grid-template-columns:repeat(50,1fr)}
 .pics a{display:block}
@@ -114,5 +130,5 @@ h2{font-size:16px;font-weight:500;color:var(--soft);margin-bottom:22px}
 #cl{right:0;top:env(safe-area-inset-top,0);padding:0 22px}
 #num{position:absolute;left:0;top:env(safe-area-inset-top,0);height:52px;line-height:52px;padding:0 22px;background:rgba(22,20,26,.72)}
 #pv{right:52px;bottom:env(safe-area-inset-bottom,0)}#nx{right:0;bottom:env(safe-area-inset-bottom,0)}
-@media (max-width:350px){.maps{gap:19px}.maps img{width:42px;height:42px;margin-right:9px;border-radius:10px}.way h3{flex-basis:56px;font-size:16px}.way p{flex-basis:150px;font-size:16px}.way p+p{margin-left:56px;flex-basis:calc(100% - 56px)}.more .text{margin-right:18px}}
+@media (max-width:350px){.pick label{font-size:16px}.people output{width:52px}.people button{width:44px}.people small{margin-left:4px}.maps{gap:19px}.maps img{width:42px;height:42px;margin-right:9px;border-radius:10px}.way h3{flex-basis:56px;font-size:16px}.way p{flex-basis:150px;font-size:16px}.way p+p{margin-left:56px;flex-basis:calc(100% - 56px)}.more .text{margin-right:18px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}

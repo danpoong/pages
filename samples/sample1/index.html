@@ -23,6 +23,7 @@
 <link rel="stylesheet" href="/assets/sample1/style.css">
 <script>document.documentElement.className="js"</script>
 <script src="/assets/sample1/app.js" defer></script>
+<script src="/assets/rsvp.js" defer></script>
 </head>
 <body>
 
@@ -91,6 +92,35 @@
       <div><dt>버스</dt><dd><div class="bus"><span>지선</span><p><span>2011</span> <span>3219</span> <span>3412</span> <span>3414</span> <span>3422</span> <span>4412</span> <span>6411</span></p></div><div class="bus"><span>간선</span><p><span>141</span> <span>147</span> <span>240</span> <span>241</span> <span>301</span> <span>401</span> <span>472</span> <span>640</span></p></div><div class="bus"><span>마을</span><p><span>강남08</span></p></div></dd></div>
       <div><dt>자가용</dt><dd>내비게이션에서 ‘빌라드지디 논현’ 또는 위 주소를 검색해 주세요. 하객 주차 위치와 이용 시간은 예식장에 확인해 주세요.</dd></div>
     </dl>
+  </div>
+</section>
+
+<section class="rsvp" id="rsvp" data-edition="sample1" aria-labelledby="rsvp-title" hidden>
+  <div class="rsvp-body">
+    <h2 id="rsvp-title">참석 여부</h2>
+    <form>
+      <div class="pick" role="radiogroup" aria-labelledby="rsvp-title">
+        <label><input type="radio" name="attend" value="yes"><span>참석할게요</span></label>
+        <label><input type="radio" name="attend" value="no"><span>참석이 어려워요</span></label>
+      </div>
+      <div class="rsvp-more" hidden>
+        <div class="people" role="group" aria-label="인원, 본인 포함">
+          <p>인원 <small>본인 포함</small></p>
+          <button type="button" data-step="-1" aria-label="한 명 줄이기"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h12"/></svg></button>
+          <output aria-live="polite">1명</output>
+          <button type="button" data-step="1" aria-label="한 명 늘리기"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h12M8 2v12"/></svg></button>
+        </div>
+        <p id="ride-label">오시는 방법</p>
+        <div class="pick four" role="radiogroup" aria-labelledby="ride-label">
+          <label><input type="radio" name="ride" value="subway"><span>지하철</span></label>
+          <label><input type="radio" name="ride" value="bus"><span>버스</span></label>
+          <label><input type="radio" name="ride" value="car"><span>자가용</span></label>
+          <label><input type="radio" name="ride" value="taxi"><span>택시</span></label>
+        </div>
+      </div>
+      <button class="send" type="submit" hidden>보내기</button>
+      <p class="note" role="status"></p>
+    </form>
   </div>
 </section>
 

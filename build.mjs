@@ -32,8 +32,10 @@ await Promise.all([
 ]);
 
 // samples/<name>/index.html is served at /<name>. Everything else in that
-// folder goes to /assets/<name>/, and the shared photos to /assets/photos/.
+// folder goes to /assets/<name>/, the shared photos to /assets/photos/ and
+// the shared attendance form script to /assets/rsvp.js.
 await cp(here('./photos/'), here(out + 'assets/photos/'), { recursive: true });
+await cp(here('./samples/rsvp.js'), here(out + 'assets/rsvp.js'));
 const samples = (await readdir(here('./samples/'), { withFileTypes: true })).filter(d => d.isDirectory()).map(d => d.name);
 for (const name of samples) {
   const source = here('./samples/' + name + '/');

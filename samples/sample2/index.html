@@ -24,6 +24,7 @@
 <script>(function(d){var c=matchMedia('(prefers-reduced-motion:reduce)').matches||/[?&]plain\b/.test(location.search);d.className=c?'page':'live';if(!c)setTimeout(function(){if(!window.veilReady)d.className='page'},9000)})(document.documentElement)</script>
 <link rel="preload" href="/assets/sample2/night-tall.webp" as="image" media="(max-aspect-ratio:1/1) and (prefers-reduced-motion:no-preference)" fetchpriority="high">
 <script src="/assets/sample2/main.js" defer onerror="document.documentElement.className='page'"></script>
+<script src="/assets/rsvp.js" defer></script>
 </head>
 <body>
 <canvas id="veil" aria-hidden="true"></canvas>
@@ -74,6 +75,35 @@
   <div class="way"><h3>셔틀</h3><p><b>강남구청역 2번 출구</b>에서 <span>약 20m</span> 직진, 버스 승강장 옆.<br>예식 당일 운행 여부와 시간은 확인 후 안내해 드릴게요.</p></div>
   <div class="way"><h3>버스</h3><p><b>지선</b> 2011, 3219, 3412, 3414, 3422, 4412, 6411<br><b>간선</b> 141, 147, 240, 241, 301, 401, 472, 640<br><b>마을</b> 강남08</p></div>
   <div class="way"><h3>자가용</h3><p>내비게이션에서 <b>‘빌라드지디 논현’</b> 또는 위 주소를 검색해 주세요. 하객 주차 위치와 이용 시간은 예식장에 확인해 주세요.</p></div>
+</section>
+
+<section class="rsvp" id="rsvp" data-edition="sample2" aria-labelledby="rsvp-title" hidden>
+  <div class="rsvp-body">
+    <h2 id="rsvp-title">참석 여부</h2>
+    <form>
+      <div class="pick" role="radiogroup" aria-labelledby="rsvp-title">
+        <label><input type="radio" name="attend" value="yes"><span>참석할게요</span></label>
+        <label><input type="radio" name="attend" value="no"><span>참석이 어려워요</span></label>
+      </div>
+      <div class="rsvp-more" hidden>
+        <div class="people" role="group" aria-label="인원, 본인 포함">
+          <p>인원 <small>본인 포함</small></p>
+          <button type="button" data-step="-1" aria-label="한 명 줄이기"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h12"/></svg></button>
+          <output aria-live="polite">1명</output>
+          <button type="button" data-step="1" aria-label="한 명 늘리기"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h12M8 2v12"/></svg></button>
+        </div>
+        <p id="ride-label">오시는 방법</p>
+        <div class="pick four" role="radiogroup" aria-labelledby="ride-label">
+          <label><input type="radio" name="ride" value="subway"><span>지하철</span></label>
+          <label><input type="radio" name="ride" value="bus"><span>버스</span></label>
+          <label><input type="radio" name="ride" value="car"><span>자가용</span></label>
+          <label><input type="radio" name="ride" value="taxi"><span>택시</span></label>
+        </div>
+      </div>
+      <button class="btn" type="submit" hidden>보내기</button>
+      <p class="say" role="status"></p>
+    </form>
+  </div>
 </section>
 
 <section id="album">
