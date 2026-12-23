@@ -32,32 +32,37 @@ var DRAPE = 'float fold(vec2 u){float a=n(vec2(u.x*2.6+4.,u.y*.55)),b=n(vec2(u.x
   'float near(vec2 w,vec3 f){vec2 d=(w-f.xy)*vec2(asp,1.)/f.z;return exp(-dot(d,d));}';
 /* 얇은 천은 비스듬히 볼수록 실이 겹쳐 진해진다. 겹친 두께를 그대로 더해 나간다. */
 var cloth = program(
-  'uniform highp sampler2D T;uniform float A,up,t,sway;out vec3 N,X;out vec2 st;out float mv;' +
+  'uniform highp sampler2D T;uniform highp sampler2D F;uniform float A,up,t,sway;out vec3 N,X;out vec2 st,on;out float mv;' +
   'vec4 g(ivec2 i){return texelFetch(T,clamp(i,ivec2(0),ivec2(' + (W - 1) + ',' + (H - 1) + ')),0);}' +
   'vec4 cr(float t){float a=t*t,b=a*t;return vec4(-.5*b+a-.5*t,1.5*b-2.5*a+1.,-1.5*b+2.*a+.5*t,.5*b-.5*a);}' +
   'vec4 dr(float t){float a=t*t;return vec4(-1.5*a+2.*t-.5,4.5*a-5.*t,-4.5*a+4.*t+.5,1.5*a-t);}' +
   'void main(){ivec2 q=ivec2(gl_VertexID%' + GW + ',gl_VertexID/' + GW + ');vec2 u=vec2(q)/' + SUB + '.;ivec2 i=ivec2(u);vec2 f=fract(u);vec4 cx=cr(f.x),cy=cr(f.y),dx=dr(f.x),dy=dr(f.y);vec4 p=vec4(0),a=p,b=p;' +
   'for(int j=0;j<4;j++){vec4 r=vec4(0),d=r;for(int m=0;m<4;m++){vec4 s=g(i+ivec2(m-1,j-1));r+=s*cx[m];d+=s*dx[m];}p+=r*cy[j];a+=d*cy[j];b+=r*dy[j];}' +
   'st=u/vec2(' + (W - 1) + '.,' + (H - 1) + '.);float k=sway*st.y*st.y;p.x+=k*.016*sin(t*.55+st.y*2.6+st.x*2.);p.z+=k*.05*sin(t*.42+st.x*5.+st.y*1.7);a.z+=k*.05*cos(t*.42+st.x*5.+st.y*1.7)*5./96.;' +
-  'N=normalize(cross(a.xyz,b.xyz)+vec3(0,0,1e-7));mv=clamp(p.w,0.,1.);X=p.xyz;float w=3.6/(3.6-p.z);p.y+=up;gl_Position=vec4(p.xy*w*2.*vec2(1.,A),0.,1.);}',
-  'in vec3 N,X;in vec2 st;in float mv;out vec4 o;uniform vec3 L;uniform float K,asp;uniform vec2 px;uniform vec3 F1,F2;uniform float hush,turn;' + HASH + DRAPE +
+  'N=normalize(cross(a.xyz,b.xyz)+vec3(0,0,1e-7));mv=clamp(p.w,0.,1.);X=p.xyz;float w=3.6/(3.6-p.z);int e=min(i.y+1,' + (H - 1) + ');vec4 c=mix(texelFetch(F,ivec2(0,i.y),0),texelFetch(F,ivec2(0,e),0),f.y);on=vec2(mix(c.x,c.y,st.x)+.5,.5-c.z*A);p.y+=up;gl_Position=vec4(p.xy*w*2.*vec2(1.,A),0.,1.);}',
+  'in vec3 N,X;in vec2 st,on;in float mv;out vec4 o;uniform sampler2D I;uniform vec2 ir;uniform float ink;uniform vec3 L;uniform float K,asp;uniform vec2 px;uniform vec3 F1,F2;uniform float hush,turn;' + HASH + DRAPE +
   'void main(){vec2 w=gl_FragCoord.xy/px;w.y=1.-w.y;float f=max(near(w,F1),near(w,F2))*(1.-turn),k=1.-.9*f;k*=1.-.75*hush*(1.-smoothstep(.56,.80,w.x))*(1.-smoothstep(.27,.40,w.y));' +
   'vec2 d=drape(X.xy);float e=.40+k*.62*d.x,l=.70+k*d.y;e*=1.-.42*f;float g1=n(st*vec2(820.,46.))*.5+n(st*vec2(58.,980.))*.5;' +
   'if(mv>0.){float a=st.x+.012*sin(st.y*5.+st.x*9.),g=(.6+.4*sin(st.x*23.+1.))*(.55+.45*st.y);vec3 m=normalize(normalize(N)+vec3(g*(.34*cos(a*71.+2.1*sin(a*19.))+.2*cos(a*133.+1.7*sin(a*31.))),0.,0.)),V=normalize(vec3(-X.xy,3.6-X.z));m*=sign(dot(m,V)+1e-5);float c=abs(dot(m,V));' +
   'float d=dot(m,L),q=.44+.50*max(d,0.)+.20*max(-d,0.)+.10*(1.-c)+.28*pow(max(dot(reflect(-L,m),V),0.),14.);e=mix(e,.36/sqrt(c*c+.05),mv);l=mix(l,q,mv);}' +
-  'e+=smoothstep(.9885,.9915,st.y)*.30*mv;e*=.9+.2*g1;o=vec4(e*K,e*l*K,0.,1.);}');
+  'e+=smoothstep(.9885,.9915,st.y)*.30*mv;e*=.9+.2*g1;float y=(on.y-ir.x)/ir.y,i=ink>0.&&y>0.&&y<1.?texture(I,vec2(on.x,1.-y)).r*ink:0.;o=vec4(e*K,e*l*K,i*K,1.);}');
 var mix_ = program(QUAD,
-  'in vec2 v;out vec4 o;uniform sampler2D C,TA,TB,SA,SB;uniform vec4 MA,MB;uniform vec2 px;uniform float K,D,none,dim,lum,day;uniform vec3 tint;uniform float asp,mx,mist,bare;' + HASH + DRAPE +
+  'in vec2 v;out vec4 o;uniform sampler2D C,TA,TB,SA,SB;uniform vec4 MA,MB;uniform vec2 px;uniform float K,D,none,dim,lum,day;uniform vec3 tint;uniform float asp,mx,mist,bare,sheet,lift;' + HASH + DRAPE +
   'vec3 sf(sampler2D t,vec2 u){vec2 s=1.15/vec2(textureSize(t,0));vec3 c=texture(t,u).rgb*.25;c+=(texture(t,u+vec2(s.x,0)).rgb+texture(t,u-vec2(s.x,0)).rgb+texture(t,u+vec2(0,s.y)).rgb+texture(t,u-vec2(0,s.y)).rgb)*.125;c+=(texture(t,u+s).rgb+texture(t,u-s).rgb+texture(t,u+vec2(s.x,-s.y)).rgb+texture(t,u-vec2(s.x,-s.y)).rgb)*.0625;return c;}' +
   'vec3 far(sampler2D t,vec2 u,float L){vec2 s=exp2(L)*1.1/vec2(textureSize(t,0));vec3 c=textureLod(t,u,L).rgb*.2;for(int i=0;i<8;i++){float a=float(i)*.785;c+=textureLod(t,u+s*vec2(cos(a),sin(a))*(i%2==0?1.:1.7),L).rgb*.1;}return c;}' +
   'void main(){vec4 q=texture(C,v);float e=q.r/K,l=q.g/max(q.r,1e-4);float a=1.-exp(-e*D);vec2 w=vec2(v.x,1.-v.y);vec2 ua=w*MA.zw+MA.xy,ub=w*MB.zw+MB.xy;' +
   'float on=smoothstep(.04,.16,e)*(1.-bare);vec3 A=texture(TA,ua).rgb;vec3 b=A;if(on>0.){vec3 S=mix(mx<.5?sf(SA,ua):sf(SB,ub),tint*.82,none);vec3 B=mix(mx<.5?A:texture(TB,ub).rgb,S,mix(.46,1.,none));if(mist>0.){float L=mix(3.6,7.4,mist);vec3 F=mix(far(TA,ua,L),far(TB,ub,L),smoothstep(.34,.66,mx));float k=smoothstep(0.,.3,mist);S=mix(S,F,k);B=mix(B,F,k);}b=mix(A,mix(B,S,smoothstep(.3,1.1,e)),on);' +
   // 천의 흰빛에 뒤쪽 색이 스민다
   'vec3 f=tint*mix(mix(.52,.80,none),mix(1.16,1.08,none),smoothstep(.36,1.06,l))*lum;f=mix(f,f*(.45+S*1.05),.55*(1.-none));b=mix(b*(1.-.12*a),f,a*mix(.80,.97,none));}' +
+  // 초대글을 쓰는 흰 천. 걷힐 때는 천이 있는 자리만 희다
+  'if(sheet>0.){vec3 q3=vec3(.978,.974,.970)*(1.+mix(.085,.46,lift)*(l-.70))+vec3(.012,.008,.002)*(v.y-.3);b=mix(b,min(q3,1.),sheet*smoothstep(.05,.3,e)*(1.-.1*lift));b=mix(b,vec3(.150,.122,.146),clamp(q.b/K,0.,1.)*smoothstep(0.,.5,sheet));}' +
   // 글을 읽는 동안에는 빛만 남은 천
   'if(day>0.){vec2 D2=drape(vec2(v.x-.5,(v.y-.5)/max(asp,.47)));vec3 q2=vec3(.978,.974,.970)*(1.+.085*D2.y-.020*D2.x)+vec3(.012,.008,.002)*(v.y-.3);b=mix(b,q2,day);}' +
   'b*=1.-dim*smoothstep(.52,.88,v.y);b+=(h(gl_FragCoord.xy)-.5)/100.;o=vec4(b,1.);}');
-if (!cloth || !mix_) return page();
+/* 펜: 획의 한 토막을 양 끝 굵기가 다른 둥근 선으로 그린다 */
+var pen = program('in vec4 s;in vec2 r;uniform vec2 sz;out vec2 p;flat out vec4 S;flat out vec2 R;void main(){vec2 d=s.zw-s.xy,u=length(d)>1e-3?normalize(d):vec2(1,0),n=vec2(-u.y,u.x);float w=max(r.x,r.y)+1.5,a=float(gl_VertexID&1),b=float(gl_VertexID>>1)*2.-1.;p=mix(s.xy-u*w,s.zw+u*w,a)+n*w*b;S=s;R=r;gl_Position=vec4(p.x/sz.x*2.-1.,1.-p.y/sz.y*2.,0.,1.);}',
+  'in vec2 p;flat in vec4 S;flat in vec2 R;out vec4 o;void main(){vec2 d=S.zw-S.xy,a=p-S.xy;float t=clamp(dot(a,d)/max(dot(d,d),1e-4),0.,1.);o=vec4(clamp(.5+mix(R.x,R.y,t)-length(a-t*d),0.,1.),0.,0.,1.);}');
+if (!cloth || !mix_ || !pen) return page();
 
 /* ── 사진 ── */
 var PIC = { night: { a: 2324 / 1594, r: [.28, .80], fx: .47, fy: .5, f: [[.525, .645], [.56, .64]] }, salon: { a: 1.5, r: [.22, .88], fx: .545, fy: .5, f: [[.61, .30], [.51, .50]] }, lap: { a: 2 / 3, fx: .52, fy: .5, f: [[.57, .50], [.59, .68]] } };
@@ -109,9 +114,12 @@ function fetchVeil() {
         rows.forEach(function (t, r) { for (y = 0; y < H; y++) { var a = MH[r * H + y], n = (y * W) * 3 + c; for (x = 0; x < W; x++, n += 3) f[n] += a * t[x]; } });
       }
       if (at < parts.length) return setTimeout(step, 0);
+      if (raf < 0) return;
       flat = new Float32Array(W * H * 3); var m = d.b[0]; // 주름을 편 자리. 주름은 셰이더가 그린다
       for (y = 0; y < H; y++) { var L = y * W * 3, R = L + (W - 1) * 3, my = 0; for (x = 0; x < W; x++) my += m[L + x * 3 + 1] / W; for (x = 0; x < W; x++) { flat[L + x * 3] = m[L] + (m[R] - m[L]) * x / (W - 1); flat[L + x * 3 + 1] = my; } }
-      veil = d; intro = scroll() < .5 ? 1 : 0; root.classList.add('ready'); kick();
+      var F = new Float32Array(H * 4); for (y = 0; y < H; y++) { F[y * 4] = flat[y * W * 3]; F[y * 4 + 1] = flat[(y * W + W - 1) * 3]; F[y * 4 + 2] = flat[y * W * 3 + 1]; }
+      var ft = gl.createTexture(); gl.activeTexture(gl.TEXTURE8); gl.bindTexture(gl.TEXTURE_2D, ft); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA32F, 1, H); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 1, H, gl.RGBA, gl.FLOAT, F);
+      veil = d; intro = scroll() < .5 ? 1 : 0; root.classList.add('ready'); words(scroll()); kick();
     }; step();
   }).catch(function () { page(); });
 }
@@ -150,73 +158,129 @@ function size() {
 }
 
 /* ── 순서: [시작, 끝, 걷힘(1)·드리움(0), 천의 결, 맨사진, 천 너머] 단위는 화면 높이 ── */
-var ACTS = [[0.027, 0.612, 1, 0, 'night'], [0.756, 1.116, 0, 1, 'night'], [1.386, 2.016, 1, 1, 'salon'], [2.178, 2.538, 0, 0, 'salon'], [2.808, 3.438, 1, 0, 'lap'], [3.618, 3.978, 0, 1, 'lap']];
+var ACTS = [[0.027, 0.52, 1, 0, 'night'], [0.62, 0.92, 0, 1, 'night'], [1.45, 2.01, 1, 1, 'salon'], [2.11, 2.41, 0, 0, 'salon'], [2.67, 3.21, 1, 0, 'lap'], [3.29, 3.57, 0, 1, 'lap']];
+/* 흰 천에 초대글을 쓰는 구간. 천이 희어지고, 쓰기 시작하고, 뒤의 사진이 바뀌고, 글과 함께 걷힌다 */
+var NOTE = { a: 0.74, b: 0.88, go: 0.84, turn: 1.16, c: 1.62, d: 1.9 };
 /* 천이 다 내려온 뒤에만 사진이 바뀐다. 초점이 풀렸다가 다음 장면에 맞는다. */
-var TURN = [[1.116, 1.386, 'night', 'salon'], [2.538, 2.808, 'salon', 'lap']];
-var DAY = [3.71, 4.12], END = 4.42; // 흰 천이 되는 구간. END 뒤로는 마지막 장면
-var LINES = [['#l1', 0.342, 0.468, 0.756, 0.882], ['#l2', 1.278, 1.395, 1.602, 1.764], ['#l3', 2.7, 2.817, 3.024, 3.186]];
-var lines = LINES.map(function (l) { return $(l[0]); }), hero = $('#hero'), top_ = $('#top');
+var TURN = [[2.41, 2.67, 'salon', 'lap']];
+var DAY = [3.35, 3.63], END = 3.91; // 흰 천이 되는 구간. END 뒤로는 마지막 장면
+var WHO = [2.29, 2.33, 2.66, 2.7];
+var who = $('#who'), hero = $('#hero'), cue = $('#cue');
 function state(s) {
   if (s > END) return { t: soft(seg(s, END + .27, END + .74)), k: 0, A: 'night', B: 'night', x: 0, m: 0, end: 0 };
   var a = ACTS[0], i; for (i = 0; i < ACTS.length; i++) if (s >= ACTS[i][0]) a = ACTS[i];
-  var u = seg(s, a[0], a[1]), q = { t: a[2] ? u : 1 - u, k: a[3], A: a[4], B: a[4], x: 0, m: 0, end: seg(s, DAY[0] - .1, DAY[1]) };
+  var u = seg(s, a[0], a[1]), n = s > NOTE.turn && s < ACTS[2][0] ? 'salon' : a[4], q = { t: a[2] ? u : 1 - u, k: a[3], A: n, B: n, x: 0, m: 0, end: seg(s, DAY[0] - .1, DAY[1]) };
   TURN.forEach(function (c) { if (s > c[0] && s < c[1]) { var v = seg(s, c[0], c[1]); q.A = c[2]; q.B = c[3]; q.x = v; q.m = Math.sin(Math.PI * v); q.t = 0; } }); return q;
 }
+function sheet(s) { return soft(seg(s, NOTE.a, NOTE.b)) * (1 - soft(seg(s, NOTE.c, NOTE.d))); }
+
+/* ── 써 내려가기: 획 순서대로, 획마다 조금씩 다른 빠르기로 ── */
+var ink = null, strokes = [], pens = 0, WRITE = 12.5, box = { y: 0, h: 1 }, pbuf = gl.createBuffer(), pvao = gl.createVertexArray(), pfb = gl.createFramebuffer(), ptex = null, segs = new Float32Array(6 * 3000);
+gl.bindVertexArray(pvao); gl.bindBuffer(gl.ARRAY_BUFFER, pbuf); gl.bufferData(gl.ARRAY_BUFFER, segs.byteLength, gl.DYNAMIC_DRAW);
+[['s', 4, 0], ['r', 2, 16]].forEach(function (a) { var l = gl.getAttribLocation(pen, a[0]); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, a[1], gl.FLOAT, false, 24, a[2]); gl.vertexAttribDivisor(l, 1); });
+gl.bindVertexArray(null);
+function fetchInk() {
+  fetch('/assets/sample2/ink.txt').then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) {
+    var t = 0, seed = 7, rnd = function () { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }, lx = 0, ly = 0;
+    $('#letter').innerHTML.split(/<br\s*\/?>/).forEach(function (line, row) {
+      var x = 0; t += row ? .30 : 0; lx = 0; ly = 0;
+      line.split('').forEach(function (c) {
+        if (c === ' ') { x += d.sp / 1000; t += .05; return; } var g = d.g[c]; if (!g) throw 0;
+        g[1].forEach(function (q) {
+          var p = [], a = 0, b = 0, w = 0, len = 0, i; for (i = 0; i < q.length; i += 3) { a += q[i]; b += q[i + 1]; w += q[i + 2]; var px = a / 1000 + x, py = b / 1000; if (p.length) { var l = p[p.length - 1]; len += Math.hypot(px - l[0], py - l[1]); } p.push([px, py, w / 1000 * .9 + .0125, len]); }
+          t += .012 + .030 * Math.min(1.4, Math.hypot(p[0][0] - lx, p[0][1] - ly)); // 손이 옮겨 가는 틈
+          var dur = (.030 + .072 * Math.pow(len, .7)) * (.78 + .5 * rnd()); strokes.push({ p: p, t: t, d: dur, n: len, row: row }); t += dur; lx = p[p.length - 1][0]; ly = p[p.length - 1][1];
+        }); x += g[0] / 1000; t += .022 + .03 * rnd();
+      });
+    });
+    var k = WRITE / t; strokes.forEach(function (q) { q.t *= k; q.d *= k; }); if (raf < 0) return; ink = true; ruled(); kick();
+  }).catch(function () { page(); });
+}
+function ruled() { // 쓸 자리를 재고, 지금까지 쓴 만큼 다시 쓴다
+  if (!ink) return; var e = $('#letter'), f = e.parentNode.getBoundingClientRect(), b = e.getBoundingClientRect(), m = parseFloat(getComputedStyle(e).fontSize), pad = m * .2;
+  box.x = b.left - f.left; box.y = b.top - f.top - pad; box.pad = pad; box.m = m; box.h = b.height + pad * 2; var w = canvas.width, h = Math.round(box.h * canvas.width / VW); box.w = w; box.H = h;
+  if (ptex) gl.deleteTexture(ptex); ptex = gl.createTexture(); gl.activeTexture(gl.TEXTURE6); gl.bindTexture(gl.TEXTURE_2D, ptex); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.R8, w, h); [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach(function (p) { gl.texParameteri(gl.TEXTURE_2D, p[0], p[1]); });
+  gl.bindFramebuffer(gl.FRAMEBUFFER, pfb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, ptex, 0); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  var to = pens; pens = 0; if (to > 0) write(to);
+}
+function write(to) { // pens초부터 to초까지 새로 그어진 만큼만 더한다
+  var n = 0, k = canvas.width / VW, m = box.m * k, x0 = box.x * k, put = function (a, b) { var i = n++ * 6; segs[i] = a[0]; segs[i + 1] = a[1]; segs[i + 2] = b[0]; segs[i + 3] = b[1]; segs[i + 4] = a[2]; segs[i + 5] = b[2]; };
+  strokes.forEach(function (q) {
+    if (to <= q.t || pens > q.t + q.d) return; var go = function (t) { t = clamp((t - q.t) / q.d, 0, 1); return q.n * (.35 * t + .65 * soft(t)); }, a = go(pens), b = go(to), top = box.pad * k + (q.row * 2.06 + .455) * m, at = function (p) { return [x0 + p[0] * m, top + p[1] * m, Math.max(.55, p[2] * m)]; };
+    for (var i = 1; i < q.p.length; i++) { var u = q.p[i - 1], v = q.p[i]; if (v[3] < a || u[3] > b) continue; var f = v[3] > b ? (b - u[3]) / Math.max(v[3] - u[3], 1e-6) : 1; put(at(u), at(f < 1 ? [u[0] + (v[0] - u[0]) * f, u[1] + (v[1] - u[1]) * f, u[2] + (v[2] - u[2]) * f] : v)); }
+  });
+  pens = to; if (!n) return;
+  gl.bindFramebuffer(gl.FRAMEBUFFER, pfb); gl.viewport(0, 0, box.w, box.H); gl.useProgram(pen); gl.uniform2f(pen.u.sz, box.w, box.H); gl.bindVertexArray(pvao); gl.bindBuffer(gl.ARRAY_BUFFER, pbuf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, segs.subarray(0, n * 6));
+  gl.enable(gl.BLEND); gl.blendEquation(gl.MAX); gl.blendFunc(gl.ONE, gl.ONE); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n); gl.blendEquation(gl.FUNC_ADD); gl.disable(gl.BLEND);
+  gl.bindVertexArray(null); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, canvas.width, canvas.height);
+}
+function writing(dt, s) { // 닿으면 쓰기 시작한다. 지나치거나 누르면 바로 다 쓴다
+  if (!ink || !veil || pens >= WRITE) return false; if (pens === 0 && s < NOTE.go) return false;
+  if (late || s > ACTS[2][0] || s < NOTE.a || scroll() > ACTS[2][0] + .04) { write(WRITE); return true; }
+  write(Math.min(WRITE, pens + dt)); return true;
+}
+var late = false; $('#story').addEventListener('click', function () { if (pens > 0 && pens < WRITE) { write(WRITE); kick(); } });
+
 var lit = 0, paper = $('#cloth'), good = null;
 var now = null, seen = -1, raf = 0, prev = 0, clock = 0, awake = 0, held = false, slow = 0, cnt = 0, unit = 1;
-var tail = 99, intro = 0, sheer = 0;
+var tail = 99, intro = 0, hem = 0, rest = 0;
 function scroll() { return (window.pageYOffset || root.scrollTop || 0) / unit; }
 function where() { var s = scroll(); return s < END ? s : END + Math.max(0, s - tail); }
 function white(v) { return soft(seg(v, DAY[0], DAY[1])) * (1 - soft(seg(v, END, END + .28))); }
-function say(s) { return LINES.reduce(function (m, l) { return Math.max(m, soft(Math.min(seg(s, l[1], l[2]), 1 - seg(s, l[3], l[4])))); }, 0); }
+function say(s) { return soft(Math.min(seg(s, WHO[0], WHO[1]), 1 - seg(s, WHO[2], WHO[3]))); }
 function words(s) {
-  lines.forEach(function (e, i) { var l = LINES[i], o = Math.min(seg(s, l[1], l[2]), 1 - seg(s, l[3], l[4])); e.style.opacity = soft(o).toFixed(3); e.style.visibility = o > 0 ? 'visible' : 'hidden'; });
-  var h = 1 - seg(s, .1, .42); hero.style.opacity = soft(h).toFixed(3); hero.style.visibility = h > 0 ? 'visible' : 'hidden'; hero.style.transform = 'translate3d(0,' + (-s * 26).toFixed(2) + 'vh,0)';
-  root.classList.toggle('day', s > DAY[0] + .13 && s < tail + .14);
+  if (raf < 0) return; // 정적인 화면으로 바뀐 뒤
+  var o = say(s), h = 1 - seg(s, .12, .22); who.style.opacity = o.toFixed(3); who.style.visibility = o > 0 ? 'visible' : 'hidden';
+  hero.style.opacity = soft(h).toFixed(3); hero.style.visibility = h > 0 ? 'visible' : 'hidden'; hero.style.transform = 'translate3d(0,' + (-s * 26).toFixed(2) + 'vh,0)';
+  cue.classList.toggle('on', !!veil && !intro && s < .03);
+  var on = s > NOTE.b - .04 && s < NOTE.c + .12, early = on && !(veil && ink); if (early) late = true; root.classList.toggle('early', early);
+  root.classList.toggle('day', on || s > DAY[0] + .11 && s < tail + .14);
 }
 function draw(s) {
   var q = state(s), A = pic(q.A), B = pic(q.B); if (!A.ok || !B.ok) { if (!lit || !good) return false; A = B = good; } good = q.x > .5 ? B : A;
-  var e = Math.max(q.t, s < .75 ? 1 - soft(1 - intro) : 0), u, f = faces(q.x > .5 ? B : A); if (!veil) e = 1; else if (e < .995) pose(q.k, e);
+  var e = Math.max(q.t, s < .6 ? 1 - soft(1 - intro) : 0, s < .06 ? hem : 0), u, f = faces(q.x > .5 ? B : A); if (!veil) e = 1; else if (e < .995) pose(q.k, e);
   var up = Math.pow(seg(e, .42, 1), 2) * 1.95 * Math.max(1, .47 / (VW / VH));
   gl.bindFramebuffer(gl.FRAMEBUFFER, ms); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
   if (e < .995) {
-    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.useProgram(cloth); u = cloth.u; var z = seg(s, 0, END), x = -.78 + z * .5, y = .34 + z * .32, l = Math.sqrt(x * x + y * y + .3);
-    gl.uniform1i(u.T, 0); gl.uniform1f(u.A, Math.max(VW / VH, .47)); gl.uniform1f(u.up, up); gl.uniform1f(u.t, clock); gl.uniform1f(u.sway, soft(awake)); gl.uniform3f(u.L, x / l, y / l, .5477 / l); gl.uniform1f(u.K, SC); gl.uniform1f(u.asp, VW / VH); gl.uniform2f(u.px, canvas.width, canvas.height); gl.uniform3fv(u.F1, f[0]); gl.uniform3fv(u.F2, f[1]); gl.uniform1f(u.turn, Math.min(1, q.m * 2.5)); gl.uniform1f(u.hush, Math.max(1 - seg(s, .1, .5), say(s)) * (s < END ? 1 : 0));
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.useProgram(cloth); u = cloth.u; gl.uniform1i(u.F, 8); gl.uniform1i(u.I, 6); gl.uniform2f(u.ir, box.y / VH, box.h / VH); gl.uniform1f(u.ink, pens > 0 ? sheet(s) > 0 ? 1 : 0 : 0); var z = seg(s, 0, END), x = -.78 + z * .5, y = .34 + z * .32, l = Math.sqrt(x * x + y * y + .3);
+    gl.uniform1i(u.T, 0); gl.uniform1f(u.A, Math.max(VW / VH, .47)); gl.uniform1f(u.up, up); gl.uniform1f(u.t, clock); gl.uniform1f(u.sway, soft(awake)); gl.uniform3f(u.L, x / l, y / l, .5477 / l); gl.uniform1f(u.K, SC); gl.uniform1f(u.asp, VW / VH); gl.uniform2f(u.px, canvas.width, canvas.height); gl.uniform3fv(u.F1, f[0]); gl.uniform3fv(u.F2, f[1]); gl.uniform1f(u.turn, Math.max(Math.min(1, q.m * 2.5), s < END ? sheet(s) : 0)); gl.uniform1f(u.hush, Math.max(1 - seg(s, .1, .4), say(s)) * (s < END ? 1 : 0));
     gl.drawElements(gl.TRIANGLES, ix.length, gl.UNSIGNED_INT, 0); gl.disable(gl.BLEND);
   }
   gl.bindFramebuffer(gl.READ_FRAMEBUFFER, ms); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, rs); gl.blitFramebuffer(0, 0, canvas.width, canvas.height, 0, 0, canvas.width, canvas.height, gl.COLOR_BUFFER_BIT, gl.NEAREST);
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.useProgram(mix_); u = mix_.u; if (e >= .995) { gl.uniform1f(u.bare, 1); } else gl.uniform1f(u.bare, 0);
   [rs.t, A.t, B.t, A.s, B.s].forEach(function (t, i) { gl.activeTexture(gl.TEXTURE1 + i); gl.bindTexture(gl.TEXTURE_2D, t); });
   gl.uniform1i(u.C, 1); gl.uniform1i(u.TA, 2); gl.uniform1i(u.TB, 3); gl.uniform1i(u.SA, 4); gl.uniform1i(u.SB, 5); gl.uniform4fv(u.MA, map(A)); gl.uniform4fv(u.MB, map(B));
-  gl.uniform1f(u.mx, q.x); gl.uniform1f(u.mist, q.m); gl.uniform1f(u.K, SC); gl.uniform1f(u.D, 1 + 1.2 * soft(q.end)); gl.uniform1f(u.none, .35 * soft(q.end)); gl.uniform1f(u.dim, (.34 + .34 * say(s)) * (1 - q.end) * (1 - lit)); gl.uniform1f(u.day, lit); gl.uniform1f(u.asp, VW / VH); gl.uniform1f(u.lum, .96); gl.uniform3f(u.tint, .905 + .03 * q.end, .892 + .035 * q.end, .9 + .025 * q.end);
+  gl.uniform1f(u.mx, q.x); gl.uniform1f(u.mist, q.m); gl.uniform1f(u.K, SC); gl.uniform1f(u.D, 1 + 1.2 * soft(q.end)); gl.uniform1f(u.none, .35 * soft(q.end)); gl.uniform1f(u.dim, (.34 + .34 * say(s)) * (1 - q.end) * (1 - lit) * (1 - (s < END ? sheet(s) : 0))); gl.uniform1f(u.day, lit); gl.uniform1f(u.sheet, s < END ? sheet(s) : 0); gl.uniform1f(u.lift, soft(seg(e, .0, .12))); gl.uniform1f(u.asp, VW / VH); gl.uniform1f(u.lum, .96); gl.uniform3f(u.tint, .905 + .03 * q.end, .892 + .035 * q.end, .9 + .025 * q.end);
   gl.drawArrays(gl.TRIANGLES, 0, 3); return true;
 }
 function frame(t) {
   raf = 0; if (document.hidden) { prev = 0; return; }
   var real = prev ? (t - prev) / 1000 : .016, dt = Math.min(real, .05); prev = t; clock += dt;
-  var s = where(), d = s - now; if (now === null) now = s; else now = Math.abs(d) < .0006 ? s : now + d * (1 - Math.exp(-dt * 9)); // 천의 무게만큼만 늦게 따라온다
-  if (Math.abs(d) > 1.6) now = s - (d > 0 ? 1.6 : -1.6);
+  var s = where(); if (now !== null) now = clamp(now, s - 1.6, s + 1.6); var d = s - now; if (now === null) now = s; else now = Math.abs(d) < .0006 ? s : now + d * (1 - Math.exp(-dt * 9)); // 천의 무게만큼만 늦게 따라온다
   var moving = Math.abs(s - now) > .0006; if (moving) held = 0; else held += Math.min(real, .3);
   // 빛은 천보다 먼저 온다. 아무리 빨리 넘겨도 글 아래는 늘 밝다
   var day = white(s), was = lit; lit += (day - lit) * (1 - Math.exp(-Math.min(real, .15) * 13)); if (Math.abs(day - lit) < .003) lit = day; if (lit !== was) { moving = true; }
   var want = held < 7 && (now < DAY[1] || now > END) ? 1 : 0; awake += clamp(want - awake, -dt / 2.2, dt / 1.2);
-  if (veil && intro > 0) { intro = s > .75 ? 0 : Math.max(0, intro - Math.min(real, .1) / 3.2); moving = true; }
-  if (moving || awake > 0 || seen !== now) { if (draw(now)) { seen = now; canvas.style.opacity = 1; paper.style.opacity = clamp(lit * 2.2 - .7, 0, 1).toFixed(3); } }
-  if (real < .2) { cnt++; if (real > .027) slow++; if (cnt > 50) { if (slow > 25 && cap > 1.05) { cap = Math.max(1, cap - .3); size(); } cnt = slow = 0; } }
+  if (veil && intro > 0) { intro = s > .75 ? 0 : Math.max(0, intro - Math.min(real, .1) / 3.2); moving = true; if (!intro) words(scroll()); }
+  if (writing(Math.min(real, .1), now)) { moving = true; held = 0; }
+  // 첫 화면에서는 치맛단이 가끔 살짝 들린다
+  if (veil && !intro && now < .06 && s < .06) { rest += Math.min(real, .5); var b = rest % 5 / 2.9; hem = rest < 15 && b < 1 ? .25 * Math.pow(Math.sin(Math.PI * b), 2) : 0; if (rest < 15) moving = true; } else hem = 0;
+  if (moving || awake > 0 || seen !== now) { if (draw(now)) { seen = now; canvas.style.opacity = 1; paper.style.opacity = clamp(lit * 3.4 - 2, 0, 1).toFixed(3); } }
+  if (real < .2) { cnt++; if (real > .027) slow++; if (cnt > 50) { if (slow > 25 && cap > 1.35) { cap = Math.max(1.3, cap - .3); size(); ruled(); } cnt = slow = 0; } }
   if (moving || awake > 0 || want) raf = requestAnimationFrame(frame); else prev = 0;
 }
 function kick() { held = 0; seen = -1; if (!raf && !document.hidden) raf = requestAnimationFrame(frame); }
-function onScroll() { var s = scroll(); words(s); if (s < END || now < END || s > tail - .1 || now > END) { held = 0; if (!raf) raf = requestAnimationFrame(frame); } if (s > .3) pic('salon'); if (s > 1.2) pic('lap'); }
-function measure() { size(); unit = $('#unit').offsetHeight || VH; tail = ($('#end').getBoundingClientRect().top + window.pageYOffset) / unit - .3; words(scroll()); seen = -1; if (rs && now !== null) { draw(where()); } kick(); }
+function onScroll() { var s = scroll(); words(s); if (s < END || now < END || s > tail - .1 || now > END) { held = 0; if (!raf) raf = requestAnimationFrame(frame); } if (s > .3) pic('salon'); if (s > 1.5) pic('lap'); }
+function measure() { size(); ruled(); unit = $('#unit').offsetHeight || VH; tail = ($('#end').getBoundingClientRect().top + window.pageYOffset) / unit - .3; words(scroll()); seen = -1; if (rs && now !== null) { draw(where()); } kick(); }
 addEventListener('scroll', onScroll, { passive: true });
 var rw = 0; addEventListener('resize', function () { if (document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName) && innerWidth === rw) return; rw = innerWidth; measure(); });
 document.addEventListener('visibilitychange', function () { if (!document.hidden) kick(); });
 canvas.addEventListener('webglcontextlost', function (e) { e.preventDefault(); page(); });
-rw = innerWidth; measure(); onScroll(); setTimeout(fetchVeil, 4000);
+rw = innerWidth; measure(); onScroll(); fetchInk(); setTimeout(fetchVeil, 4000);
 addEventListener('load', function () { measure(); setTimeout(function () { pic('salon'); pic('lap'); }, 4500); });
 if (window.ResizeObserver) new ResizeObserver(function () { tail = ($('#end').getBoundingClientRect().top + window.pageYOffset) / unit - .3; }).observe($('#cloth'));
 
-function page() { root.classList.remove('live', 'ready', 'day'); root.classList.add('page'); [$('#hero'), $('#cloth')].concat($$('.line')).forEach(function (e) { e.removeAttribute('style'); }); removeEventListener('scroll', onScroll); measure = function () {}; cancelAnimationFrame(raf); raf = -1; }
+function page() { root.classList.remove('live', 'ready', 'day', 'early'); root.classList.add('page'); [$('#hero'), $('#cloth')].concat([who]).forEach(function (e) { e.removeAttribute('style'); }); removeEventListener('scroll', onScroll); measure = function () {}; cancelAnimationFrame(raf); raf = -1; }
 
 function forms() {
   var address = '서울특별시 강남구 언주로126길 23';

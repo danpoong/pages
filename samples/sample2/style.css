@@ -1,11 +1,12 @@
-@font-face{font-family:Gothic;src:url(/assets/sample2/fonts/gothic-300.woff2) format("woff2");font-weight:300;font-display:swap}
+@font-face{font-family:Gothic;src:url(/assets/sample2/fonts/gothic-400.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:Gothic;src:url(/assets/sample2/fonts/gothic-500.woff2) format("woff2");font-weight:500;font-display:swap}
 @font-face{font-family:Thin;src:url(/assets/sample2/fonts/gothic-200.woff2) format("woff2");font-weight:200;font-display:swap}
+@font-face{font-family:Letter;src:url(/assets/sample2/fonts/letter.woff2) format("woff2");font-display:swap}
 :root{--ink:#2b242a;--soft:#57494f;--cloth:#f9f8f7;--hair:rgba(43,36,42,.26);--pad:clamp(26px,7.200vw,44px);--h:100vh}
 @supports(height:100lvh){:root{--h:100lvh}}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;background:var(--cloth)}
-body{margin:0;color:var(--ink);font:300 17px/1.75 Gothic,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;letter-spacing:-.01em;word-break:keep-all;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+body{margin:0;color:var(--ink);font:400 17px/1.75 Gothic,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;letter-spacing:-.01em;word-break:keep-all;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
 h1,h2,h3,p{margin:0;font:inherit;letter-spacing:inherit}a{color:inherit}b{font-weight:500}img{display:block;width:100%;height:auto}
 button,input,textarea{font:inherit;color:inherit;letter-spacing:inherit}button{cursor:pointer;border:0;border-radius:0;background:none}
 [hidden]{display:none!important}:focus{outline:none}:focus-visible{outline:1.5px solid currentColor;outline-offset:4px}
@@ -15,11 +16,12 @@ button,input,textarea{font:inherit;color:inherit;letter-spacing:inherit}button{c
 main{position:relative;z-index:1}
 #nav{position:fixed;z-index:3;right:calc(var(--pad) - 12px);top:calc(8px + env(safe-area-inset-top,0px));display:flex;color:#fff}
 #nav{transition:color .4s}#nav:before{transition:opacity .4s;opacity:0}
-#nav a{display:flex;align-items:center;min-height:44px;padding:0 12px;font-size:15px;font-weight:500;text-decoration:none}
+#nav a{display:flex;align-items:center;min-height:44px;padding:0 12px;font-size:15px;font-weight:500;text-decoration:none;text-shadow:0 0 9px rgba(20,16,24,.75),0 0 2px rgba(20,16,24,.55);transition:text-shadow .4s}
+.day #nav a,.page #nav a{text-shadow:none}
 
 /* ── 베일 ── */
 .live{background:#1b1a22}.live.day{background:var(--cloth)}
-.live #story{height:calc(var(--h) * 5.100)}
+.live #story{height:calc(var(--h) * 4.330)}
 .live .frame{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;color:#fff}
 .live .still{display:none}
 .live #hero,.live .line{position:absolute;left:var(--pad);right:var(--pad)}
@@ -27,17 +29,25 @@ main{position:relative;z-index:1}
 #hero h1{font-size:16px;font-weight:500}
 #hero .when{margin:10px 0 12px;font-size:clamp(27px,8.100vw,35px);line-height:1.34;letter-spacing:-.035em}#hero .when span{display:block}
 #hero .where{font-size:17px;font-weight:500;line-height:1.55}
-.line,#words>p{font-size:clamp(23px,6.500vw,31px);line-height:1.62;letter-spacing:-.035em}
 .live .line{visibility:hidden}
-.live #l1{top:max(84px,12.500vh)}
-.live #l2,.live #l3{top:max(84px,12.500vh)}
+/* 천 위에 펜으로 쓰는 글. 보이는 획은 천이 그리고, 여기 글은 자리와 읽어 주기를 맡는다 */
+#letter{font:400 min(calc((100vw - 52px) / 12.050),36px)/2.060 Letter,Gothic,sans-serif;letter-spacing:0;white-space:nowrap;-webkit-text-stroke:.022em currentColor}
+.live #letter{position:absolute;top:max(76px,calc(44vh - 6.180em));left:max(26px,calc(50% - 5.980em));color:transparent;-webkit-text-stroke:0;user-select:none;-webkit-user-select:none}
+.live.early #letter{color:var(--ink);-webkit-text-stroke:.022em}.live.early .frame{background:var(--cloth)}
+#who{font-size:clamp(17px,4.800vw,21px);line-height:1.5;font-weight:500;letter-spacing:-.02em}#who p+p{margin-top:16px}#who span{display:block;font-size:16.500px}#who b{font-size:clamp(23px,6.500vw,28px)}
+.live #who{top:max(76px,10.500vh)}
+/* 내려 보라는 표시: 펜으로 아래를 가리킨다 */
+#cue{position:absolute;right:var(--pad);bottom:calc(24px + env(safe-area-inset-bottom,0px));fill:none;stroke:#fff;stroke-width:2.300;stroke-linecap:round;stroke-linejoin:round;opacity:0;transition:opacity .35s;filter:drop-shadow(0 0 5px rgba(20,16,24,.75))}
+.live #cue{width:32px;height:73px}
+#cue path{stroke-dasharray:1 2;stroke-dashoffset:0}
+.live #cue.on{opacity:1}.page #cue{display:none}
+.live #cue.on path{animation:pen 5s cubic-bezier(.5,.1,.3,1) 3 backwards}.live #cue.on path+path{animation-name:pen2}
+@keyframes pen{0%{stroke-dashoffset:1.060}24%,100%{stroke-dashoffset:0}}
+@keyframes pen2{0%,22%{stroke-dashoffset:1.060}36%,100%{stroke-dashoffset:0}}
 
 /* ── 천 위의 글 ── */
 .live #cloth{margin-top:calc(var(--h) * -.36)}
 #cloth section{padding:0 var(--pad);max-width:720px;margin:0 auto}
-#words{padding-bottom:10px!important}
-#words>p+p{margin-top:52px}
-.who{margin-top:64px;font-size:16.500px;line-height:2}.who b{margin-left:6px}
 h2{font-size:16px;font-weight:500;color:var(--soft);margin-bottom:22px}
 #date,#place,#album,#guest{padding-top:60px!important}
 /* 예식 일시 */
@@ -82,7 +92,7 @@ h2{font-size:16px;font-weight:500;color:var(--soft);margin-bottom:22px}
 #nav:before{content:"";position:absolute;z-index:-1;left:-100vw;right:calc((var(--pad) - 12px) * -1);top:calc(-8px - env(safe-area-inset-top,0px));bottom:-26px;background:linear-gradient(var(--cloth) 62%,rgba(249,248,247,0));pointer-events:none}
 
 /* 가로로 넓은 화면 */
-.wide #hero,.wide .line{left:8vw!important}.wide #hero .when,.wide .line{font-size:clamp(30px,3vw,46px)}
+.wide #hero,.wide .line{left:8vw!important}.wide #hero .when{font-size:clamp(30px,3vw,46px)}
 .wide .day-of .d{font-size:150px}
 
 /* ── 베일 없이 읽는 화면 ── */
@@ -90,8 +100,8 @@ h2{font-size:16px;font-weight:500;color:var(--soft);margin-bottom:22px}
 .page #nav{color:var(--ink)}
 .page #hero{padding:92px var(--pad) 56px;max-width:720px;margin:auto}
 .page .frame{max-width:720px;margin:auto}
-.page .line{padding:64px var(--pad)}
-.page #words{padding-top:72px!important}.page #words>p+p{margin-top:64px}.page .who{margin-top:72px}
+.page .line{padding:56px var(--pad)}
+.page #letter{padding:64px 26px;width:max-content;max-width:100%;margin:auto}
 
 /* ── 사진 크게 보기 ── */
 #view{position:fixed;inset:0;z-index:20;background:#16141a;color:#fff;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
