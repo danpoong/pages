@@ -114,7 +114,7 @@ a.link,button.link{display:inline-block;line-height:46px;background:linear-gradi
 .place{margin-top:var(--near)}
 .hall{font-weight:300;font-size:21px;line-height:1.6;letter-spacing:-.045em}
 #addr{margin-top:4px}
-.maps{display:grid;grid-template-columns:1fr 1fr;margin-top:18px}
+.maps{display:flex;gap:clamp(26px,9vw,36px);margin-top:18px}
 .maps a{display:flex;align-items:center;gap:13px;height:64px;white-space:nowrap}
 .maps img{width:48px;height:48px;border-radius:11px}
 .maps a:first-child img{box-shadow:0 0 0 1px #e1e4e7}
@@ -144,12 +144,16 @@ a.link,button.link{display:inline-block;line-height:46px;background:linear-gradi
 .words{padding:var(--gap) var(--side) 0}
 .words-body>p{margin-top:var(--near);text-wrap:pretty}
 form{margin-top:var(--near)}
-label{display:block;color:var(--soft);line-height:1.5;margin:20px 0 8px}
-input,textarea{display:block;width:100%;border:0;background:#f3f4f5;padding:13px 16px;transition:box-shadow .3s;font:400 17px/1.7 "Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;-webkit-appearance:none;appearance:none}
-input{height:56px}
-textarea{resize:none;min-height:132px}
-input:focus,textarea:focus{outline:0;box-shadow:inset 0 -1px 0 var(--ink)}
-.send{display:block;margin:var(--near) 0 0 auto;width:136px;line-height:54px;background:var(--ink);color:#fff;transition:background .3s}
+.card{display:grid;grid-template-columns:auto 1fr;border:1px solid var(--hair);transition:border-color .3s}
+.card:focus-within{border-color:var(--ink)}
+label{color:var(--soft);line-height:60px;padding-left:20px}
+input,textarea{display:block;width:100%;border:0;background:none;padding:15px 20px;font:400 17px/1.75 "Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;-webkit-appearance:none;appearance:none}
+input:focus,textarea:focus{outline:0}
+input{height:60px}
+.card label+textarea{grid-column:1/-1;padding-top:0}
+.card label[for=msg]{grid-column:1/-1;margin:0 20px;padding:0;border-top:1px solid var(--hair);line-height:54px}
+textarea{resize:none;min-height:128px}
+.send{display:block;margin-top:12px;width:100%;line-height:58px;background:var(--ink);color:#fff;transition:background .3s}
 .send:active{background:#434a52}
 .send:disabled{background:var(--soft)}
 #guest-status:not(:empty){margin-top:18px}

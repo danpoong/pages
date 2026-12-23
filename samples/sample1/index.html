@@ -99,10 +99,12 @@
     <h2 id="words-title">덕담 남기기</h2>
     <p id="guest-help">보내신 이름과 덕담은 두 사람에게만 전달되며, 다른 하객에게는 공개되지 않아요.</p>
     <form id="guest" method="post" action="/api/guestbook" aria-describedby="guest-help">
+      <div class="card">
       <label for="guest-name">이름</label>
       <input id="guest-name" name="name" autocomplete="name" maxlength="40" required>
       <label for="msg">덕담</label>
       <textarea id="msg" name="message" rows="4" maxlength="500" required></textarea>
+      </div>
       <div hidden aria-hidden="true"><label for="guest-website">웹사이트 (비워 주세요)</label><input id="guest-website" name="website" tabindex="-1" autocomplete="off"></div>
       <button class="send" type="submit" id="guest-submit">보내기</button>
       <p class="note" id="guest-status" role="status"></p>
