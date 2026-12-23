@@ -34,7 +34,7 @@ main{position:relative;z-index:1}
 #letter{font:400 min(calc((100vw - 52px) / 12.050),36px)/2.060 Letter,Gothic,sans-serif;letter-spacing:0;white-space:nowrap;-webkit-text-stroke:.022em currentColor}
 .live #letter{position:absolute;top:max(76px,calc(44vh - 6.180em));left:max(26px,calc(50% - 5.980em));color:transparent;-webkit-text-stroke:0;user-select:none;-webkit-user-select:none}
 .live.early #letter{color:var(--ink);-webkit-text-stroke:.022em}.live.early .frame{background:var(--cloth)}
-#who{font-size:clamp(17px,4.800vw,21px);line-height:1.5;font-weight:500;letter-spacing:-.02em}#who p+p{margin-top:16px}#who span{display:block;font-size:16.500px}#who b{font-size:clamp(23px,6.500vw,28px)}
+#who{font-size:clamp(17px,4.800vw,21px);line-height:1.5;font-weight:500;letter-spacing:-.02em}#who p+p{margin-top:16px}#who span{display:block;font-size:16.500px}#who b{font-size:clamp(19px,5.300vw,23px)}
 .live #who{top:max(76px,10.500vh)}
 /* 내려 보라는 표시: 펜으로 아래를 가리킨다 */
 #cue{position:absolute;right:var(--pad);bottom:calc(24px + env(safe-area-inset-bottom,0px));fill:none;stroke:#fff;stroke-width:2.300;stroke-linecap:round;stroke-linejoin:round;opacity:0;transition:opacity .35s;filter:drop-shadow(0 0 5px rgba(20,16,24,.75))}

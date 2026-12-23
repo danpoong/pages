@@ -175,7 +175,7 @@ function state(s) {
 function sheet(s) { return soft(seg(s, NOTE.a, NOTE.b)) * (1 - soft(seg(s, NOTE.c, NOTE.d))); }
 
 /* ── 써 내려가기: 획 순서대로, 획마다 조금씩 다른 빠르기로 ── */
-var ink = null, strokes = [], pens = 0, WRITE = 12.5, box = { y: 0, h: 1 }, pbuf = gl.createBuffer(), pvao = gl.createVertexArray(), pfb = gl.createFramebuffer(), ptex = null, segs = new Float32Array(6 * 3000);
+var ink = null, strokes = [], pens = 0, WRITE = 10, box = { y: 0, h: 1 }, pbuf = gl.createBuffer(), pvao = gl.createVertexArray(), pfb = gl.createFramebuffer(), ptex = null, segs = new Float32Array(6 * 3000);
 gl.bindVertexArray(pvao); gl.bindBuffer(gl.ARRAY_BUFFER, pbuf); gl.bufferData(gl.ARRAY_BUFFER, segs.byteLength, gl.DYNAMIC_DRAW);
 [['s', 4, 0], ['r', 2, 16]].forEach(function (a) { var l = gl.getAttribLocation(pen, a[0]); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, a[1], gl.FLOAT, false, 24, a[2]); gl.vertexAttribDivisor(l, 1); });
 gl.bindVertexArray(null);
@@ -184,13 +184,13 @@ function fetchInk() {
     var t = 0, seed = 7, rnd = function () { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }, lx = 0, ly = 0;
     $('#letter').innerHTML.split(/<br\s*\/?>/).forEach(function (line, row) {
       var x = 0; t += row ? .30 : 0; lx = 0; ly = 0;
-      line.split('').forEach(function (c) {
+      line.split('').forEach(function (c, n) {
         if (c === ' ') { x += d.sp / 1000; t += .05; return; } var g = d.g[c]; if (!g) throw 0;
         g[1].forEach(function (q) {
-          var p = [], a = 0, b = 0, w = 0, len = 0, i; for (i = 0; i < q.length; i += 3) { a += q[i]; b += q[i + 1]; w += q[i + 2]; var px = a / 1000 + x, py = b / 1000; if (p.length) { var l = p[p.length - 1]; len += Math.hypot(px - l[0], py - l[1]); } p.push([px, py, w / 1000 * .9 + .0125, len]); }
+          var p = [], a = 0, b = 0, w = 0, len = 0, i; for (i = 0; i < q.length; i += 3) { a += q[i]; b += q[i + 1]; w += q[i + 2]; var px = a / 1000 + x, py = b / 1000; if (p.length) { var l = p[p.length - 1]; len += Math.hypot(px - l[0], py - l[1]); } p.push([px, py, w / 1000 * .74 + .0068, len]); }
           t += .012 + .030 * Math.min(1.4, Math.hypot(p[0][0] - lx, p[0][1] - ly)); // 손이 옮겨 가는 틈
           var dur = (.030 + .072 * Math.pow(len, .7)) * (.78 + .5 * rnd()); strokes.push({ p: p, t: t, d: dur, n: len, row: row }); t += dur; lx = p[p.length - 1][0]; ly = p[p.length - 1][1];
-        }); x += g[0] / 1000; t += .022 + .03 * rnd();
+        }); x += (g[0] - (d.k[c + line[n + 1]] || 0)) / 1000; t += .022 + .03 * rnd();
       });
     });
     var k = WRITE / t; strokes.forEach(function (q) { q.t *= k; q.d *= k; }); if (raf < 0) return; ink = true; ruled(); kick();
@@ -280,7 +280,7 @@ rw = innerWidth; measure(); onScroll(); fetchInk(); setTimeout(fetchVeil, 4000);
 addEventListener('load', function () { measure(); setTimeout(function () { pic('salon'); pic('lap'); }, 4500); });
 if (window.ResizeObserver) new ResizeObserver(function () { tail = ($('#end').getBoundingClientRect().top + window.pageYOffset) / unit - .3; }).observe($('#cloth'));
 
-function page() { root.classList.remove('live', 'ready', 'day', 'early'); root.classList.add('page'); [$('#hero'), $('#cloth')].concat([who]).forEach(function (e) { e.removeAttribute('style'); }); removeEventListener('scroll', onScroll); measure = function () {}; cancelAnimationFrame(raf); raf = -1; }
+function page() { root.classList.remove('live', 'ready', 'day', 'early'); root.classList.add('page'); [$('#hero'), $('#cloth'), $('#who')].forEach(function (e) { e.removeAttribute('style'); }); removeEventListener('scroll', onScroll); measure = function () {}; cancelAnimationFrame(raf); raf = -1; }
 
 function forms() {
   var address = '서울특별시 강남구 언주로126길 23';
