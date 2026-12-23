@@ -13,6 +13,19 @@
   // el이 화면 근처에 있을 때만 fn(요소 위치, 화면 높이)을 부른다
   function track(el,fn){tracks.push({el:el,fn:fn,near:true})}
 
+  // 스크롤이 툭 멈춰도 그림은 같은 감속으로 따라와 멎는다
+  function glide(el,goal,draw){
+    var now=-1, at=0;
+    track(el,function(r,h){
+      var to=goal(r,h), time=performance.now(), gap=Math.min(50,time-at);
+      at=time;
+      now=now<0?to:now+(to-now)*(1-Math.exp(-gap/85));
+      if(Math.abs(to-now)<.0008)now=to;
+      draw(now,h);
+      if(now!==to)queue();
+    });
+  }
+
   if(!still){
     root.classList.add("ready");
 
@@ -24,27 +37,27 @@
 
     // 13일에서 내려온 선이 예식 시각과 장소를 잇는다
     var dayText=$(".day-text"), thread=$(".thread");
-    track(dayText,function(r,h){
-      thread.style.transform="scaleY("+clamp((h*.8-r.top)/(r.height*1.05)).toFixed(4)+")";
+    glide(dayText,function(r,h){return clamp((h*.8-r.top)/(r.height*1.05))},function(t){
+      thread.style.transform="scaleY("+t.toFixed(4)+")";
     });
 
-    // 흰 여백 속 작은 창이 도시 전체로 열린다
+    // 흰 여백 속 작은 창이 도시 전체로 열린다. 창 위의 여백은 다른 단락 사이와 같다
     var city=$(".city"), view=$(".city-view"), cityImg=$(".city-view img");
-    track(city,function(r,h){
-      var p=ease(clamp((h*.25-r.top)/(r.height-h*.9))), q=1-p;
-      var c="inset("+(27*q).toFixed(2)+"% "+(20*q).toFixed(2)+"% "+(9*q).toFixed(2)+"% "+(20*q).toFixed(2)+"%)";
+    glide(city,function(r,h){return clamp((h*.25-r.top)/(r.height-h*.9))},function(t){
+      var q=1-ease(t), s=(20*q).toFixed(3)+"%";
+      var c="inset(calc(var(--gap)*"+q.toFixed(4)+") "+s+" "+(9*q).toFixed(3)+"% "+s+")";
       view.style.webkitClipPath=c; view.style.clipPath=c;
-      cityImg.style.transform="scale("+(1+.14*q).toFixed(4)+")";
+      cityImg.style.transform="scale("+(1+.09*q).toFixed(4)+")";
     });
 
     // 마지막 사진은 거꾸로, 화면 전체에서 작은 한 장으로 돌아간다
     var last=$(".last"), lastView=$(".last-view"), lastImg=$(".last-view img"), lastText=$(".last-text");
-    track(last,function(r,h){
-      var t=clamp(-r.top/Math.max(1,r.height-h)), p=ease(clamp(t/.86));
-      var wide=window.innerWidth>h, side=(wide?29:14)*p, foot=(wide?27:33)*p;
-      var c="inset("+(12*p).toFixed(2)+"% "+side.toFixed(2)+"% "+foot.toFixed(2)+"% "+side.toFixed(2)+"%)";
+    glide(last,function(r,h){return clamp(-r.top/Math.max(1,r.height-h))},function(t,h){
+      var p=ease(clamp(t/.86));
+      var wide=window.innerWidth>h, side=(wide?29:14)*p, foot=(wide?25:30)*p;
+      var c="inset("+(14*p).toFixed(2)+"% "+side.toFixed(2)+"% "+foot.toFixed(2)+"% "+side.toFixed(2)+"%)";
       lastView.style.webkitClipPath=c; lastView.style.clipPath=c;
-      lastImg.style.transform="translate3d(0,"+(h*.12*p).toFixed(1)+"px,0) scale("+(1-.3*p).toFixed(4)+")";
+      lastImg.style.transform="translate3d(0,"+(h*.14*p).toFixed(1)+"px,0) scale("+(1-.3*p).toFixed(4)+")";
       lastText.style.opacity=ease(clamp((t-.55)/.35));
     });
   }
@@ -55,7 +68,7 @@
         if(e.isIntersecting){e.target.classList.add("seen");seen.unobserve(e.target)}
       });
     },{rootMargin:"0px 0px -18% 0px",threshold:.2});
-    [$(".poem"),$(".week"),$(".walk.first")].forEach(function(el){seen.observe(el)});
+    [$(".poem"),$(".week"),$(".album"),$(".walk.first")].forEach(function(el){seen.observe(el)});
 
     var near=new IntersectionObserver(function(list){
       list.forEach(function(e){
@@ -64,7 +77,7 @@
       queue();
     },{rootMargin:"30% 0px"});
     tracks.forEach(function(t){near.observe(t.el)});
-  }else{$(".poem").classList.add("seen");$(".week").classList.add("seen");$(".walk.first").classList.add("seen")}
+  }else{[".poem",".week",".album",".walk.first"].forEach(function(s){$(s).classList.add("seen")})}
 
   var queued=false, viewH=window.innerHeight, viewW=window.innerWidth;
   function frame(){
