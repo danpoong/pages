@@ -8,10 +8,11 @@ const escape = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<'
 const equal = (left,right) => timingSafeEqual(...[left,right].map(s=>createHash('sha256').update(s).digest()));
 const sign = (key,data) => createHmac('sha256',key).update('wedding-notes/v1:'+data).digest('base64url');
 const cookie = (value,age) => COOKIE+'='+value+'; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age='+age;
+// Referrer-Policy must not be no-referrer: browsers then send "Origin: null" with the login form and it is refused.
 const protections = {
   'Cache-Control':'private, no-store, max-age=0', 'CDN-Cache-Control':'no-store',
   'Vercel-CDN-Cache-Control':'no-store', 'X-Robots-Tag':'noindex, nofollow, noarchive',
-  'Referrer-Policy':'no-referrer', 'X-Content-Type-Options':'nosniff', 'X-Frame-Options':'DENY',
+  'Referrer-Policy':'same-origin', 'X-Content-Type-Options':'nosniff', 'X-Frame-Options':'DENY',
 };
 const stamp = new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',dateStyle:'medium',timeStyle:'short'});
 function page(inner,{status=200,script=''}={}) {
