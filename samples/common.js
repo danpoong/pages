@@ -23,12 +23,13 @@
     });
   });
 
-  // T맵은 웹 지도가 없어 휴대폰에서만 보인다. 아이폰과 안드로이드는 받는 이름이 다르다
+  // T맵은 웹 지도가 없어 휴대폰에서만 길 안내를 열고, 그 밖에는 T맵 누리집을 연다.
+  // 아이폰과 안드로이드는 받는 이름이 다르다
   var tmap = document.getElementById('tmap'), ua = navigator.userAgent, android = /Android/i.test(ua);
   if (!tmap || !(android || /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1))) return;
   var d = tmap.dataset, name = encodeURIComponent(d.name), note = document.getElementById(d.note);
   tmap.href = android ? 'tmap://route?referrer=com.skt.Tmap&goalname=' + name + '&goalx=' + d.x + '&goaly=' + d.y : 'tmap://route?rGoName=' + name + '&rGoX=' + d.x + '&rGoY=' + d.y;
-  tmap.hidden = false;
+  tmap.removeAttribute('target');
   tmap.addEventListener('click', function () {
     setTimeout(function () { if (!document.hidden) note.textContent = 'T맵 앱이 있어야 열려요.'; }, 1800);
   });
