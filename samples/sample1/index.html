@@ -24,6 +24,7 @@
 <script>document.documentElement.className="js"</script>
 <script src="/assets/sample1/app.js" defer></script>
 <script src="/assets/rsvp.js" defer></script>
+<script src="/assets/common.js" defer></script>
 </head>
 <body>
 
@@ -78,18 +79,19 @@
   <h2 id="way-title">오시는 길</h2>
   <div class="place">
     <p class="hall">빌라드지디 논현 1층 웨딩홀</p>
-    <p id="addr">서울특별시 강남구 <span class="nb">언주로126길 23</span></p>
+    <p id="addr">서울특별시 강남구 <span class="nb">언주로126길 23</span> <span class="nb">(논현동)</span></p>
     <button class="link" type="button" id="copy" hidden>주소 복사</button>
     <p class="note" id="copy-status" role="status"></p>
-    <p class="maps"><a href="https://map.naver.com/p/entry/place/1867298336" target="_blank" rel="noopener noreferrer"><img src="/assets/sample1/navermap.webp" width="48" height="48" loading="lazy" decoding="async" alt="">네이버지도</a><a href="https://map.kakao.com/link/to/%EB%B9%8C%EB%9D%BC%EB%93%9C%EC%A7%80%EB%94%94%20%EB%85%BC%ED%98%84,37.5140775104945,127.037294911971" target="_blank" rel="noopener noreferrer"><img src="/assets/sample1/kakaomap.webp" width="48" height="48" loading="lazy" decoding="async" alt="">카카오맵</a></p>
+    <p class="maps"><a href="https://map.naver.com/p/entry/place/1867298336" target="_blank" rel="noopener noreferrer"><img src="/assets/sample1/navermap.webp" width="48" height="48" loading="lazy" decoding="async" alt="">네이버지도</a><a href="https://map.kakao.com/link/to/%EB%B9%8C%EB%9D%BC%EB%93%9C%EC%A7%80%EB%94%94%20%EB%85%BC%ED%98%84,37.5140775104945,127.037294911971" target="_blank" rel="noopener noreferrer"><img src="/assets/sample1/kakaomap.webp" width="48" height="48" loading="lazy" decoding="async" alt="">카카오맵</a><a id="tmap" href="tmap://" data-name="빌라드지디 논현" data-x="127.037294911971" data-y="37.5140775104945" data-note="copy-status" hidden><img src="/assets/sample1/tmap.webp" width="48" height="48" loading="lazy" decoding="async" alt="">T맵</a></p>
   </div>
   <div class="routes">
     <h3>지하철</h3>
     <div class="walk first"><p><strong>강남구청역 2번 출구</strong><span>7호선 · 수인분당선</span></p><i aria-hidden="true"></i><p class="min">도보 약 7분</p></div>
     <div class="walk"><p><strong>학동역 1번 출구</strong><span>7호선</span></p><i aria-hidden="true"></i><p class="min">도보 약 10분</p></div>
     <dl class="rides">
+      <div><dt>셔틀</dt><dd><p>강남구청역 2번 출구에서 <span class="nb">20m 직진,</span> <span class="nb">버스승강장 옆</span></p><p>오후 2시부터 10분 간격 운행</p></dd></div>
       <div><dt>버스</dt><dd><div class="bus"><span>지선</span><p><span>2011</span> <span>3219</span> <span>3412</span> <span>3414</span> <span>3422</span> <span>4412</span> <span>6411</span></p></div><div class="bus"><span>간선</span><p><span>141</span> <span>147</span> <span>240</span> <span>241</span> <span>301</span> <span>401</span> <span>472</span> <span>640</span></p></div><div class="bus"><span>마을</span><p><span>강남08</span></p></div></dd></div>
-      <div><dt>자가용</dt><dd>내비게이션에서 ‘빌라드지디 논현’ 또는 위 주소를 검색해 주세요. 하객 주차 위치와 이용 시간은 예식장에 확인해 주세요.</dd></div>
+      <div><dt>주차</dt><dd><p>SK허브블루 지하주차장, <span class="nb">강남구청역 2번 출구 앞</span></p><p>2시간 무료, <span class="nb">초과 시 10분당 1,000원</span></p><p class="soft">현장 발렛파킹이 가능하나, <span class="nb">지하주차장 이용을 권장합니다.</span></p></dd></div>
     </dl>
   </div>
 </section>
@@ -103,23 +105,35 @@
         <label><input type="radio" name="attend" value="no"><span>참석이 어려워요</span></label>
       </div>
       <div class="rsvp-more" hidden>
+        <div class="pick" role="radiogroup" aria-label="신랑측 또는 신부측">
+          <label><input type="radio" name="side" value="groom"><span>신랑측</span></label>
+          <label><input type="radio" name="side" value="bride"><span>신부측</span></label>
+        </div>
+        <div class="card"><label for="rsvp-name">이름</label><input id="rsvp-name" name="name" autocomplete="name" maxlength="40" enterkeyhint="done"></div>
+        <div class="rsvp-yes">
         <div class="people" role="group" aria-label="인원, 본인 포함">
           <p>인원 <small>본인 포함</small></p>
           <button type="button" data-step="-1" aria-label="한 명 줄이기"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h12"/></svg></button>
           <output aria-live="polite">1명</output>
           <button type="button" data-step="1" aria-label="한 명 늘리기"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h12M8 2v12"/></svg></button>
         </div>
-        <p id="ride-label">오시는 방법</p>
-        <div class="pick four" role="radiogroup" aria-labelledby="ride-label">
-          <label><input type="radio" name="ride" value="subway"><span>지하철</span></label>
-          <label><input type="radio" name="ride" value="bus"><span>버스</span></label>
-          <label><input type="radio" name="ride" value="car"><span>자가용</span></label>
-          <label><input type="radio" name="ride" value="taxi"><span>택시</span></label>
+        <div class="pick" role="radiogroup" aria-label="식사 여부">
+          <label><input type="radio" name="meal" value="yes"><span>식사할게요</span></label>
+          <label><input type="radio" name="meal" value="no"><span>식사는 안 할게요</span></label>
         </div>
+        </div>
+        <p class="help">보내신 내용은 두 사람에게만 전달돼요.</p>
       </div>
       <button class="send" type="submit" hidden>보내기</button>
       <p class="note" role="status"></p>
     </form>
+  </div>
+</section>
+
+<section class="gift" id="gift" aria-labelledby="gift-title">
+  <div class="gift-body">
+    <h2 id="gift-title">마음 전하실 곳</h2>
+    <!-- accounts -->
   </div>
 </section>
 

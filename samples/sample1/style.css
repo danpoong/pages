@@ -114,10 +114,10 @@ a.link,button.link{display:inline-block;line-height:46px;background:linear-gradi
 .place{margin-top:var(--near)}
 .hall{font-weight:300;font-size:21px;line-height:1.6;letter-spacing:-.045em}
 #addr{margin-top:4px}
-.maps{display:flex;gap:clamp(26px,9vw,36px);margin-top:18px}
-.maps a{display:flex;align-items:center;gap:13px;height:64px;white-space:nowrap}
+.maps{display:flex;gap:20px;margin-top:22px}
+.maps a{display:flex;flex-direction:column;gap:8px;min-width:76px;font-size:15px;line-height:1.5;white-space:nowrap}
 .maps img{width:48px;height:48px;border-radius:11px}
-.maps a:first-child img{box-shadow:0 0 0 1px #e1e4e7}
+.maps a:first-child img,#tmap img{box-shadow:0 0 0 1px #e1e4e7}
 .note{white-space:pre-line}
 .note:not(:empty){margin-top:4px}
 
@@ -134,6 +134,7 @@ a.link,button.link{display:inline-block;line-height:46px;background:linear-gradi
 .rides>div{margin-top:var(--mid)}
 .routes h3,.rides dt{font-weight:300;font-size:19px;line-height:1.6;letter-spacing:-.04em}
 .rides dd{margin-top:6px;text-wrap:pretty}
+.rides .soft{margin-top:8px;color:var(--soft)}
 .bus{display:grid;grid-template-columns:1fr 4fr}
 .bus+.bus{margin-top:12px}
 .bus>span{color:var(--soft)}
@@ -143,24 +144,41 @@ a.link,button.link{display:inline-block;line-height:46px;background:linear-gradi
 /* 참석 여부 */
 .rsvp{padding:var(--gap) var(--side) 0}
 .pick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.pick.four{grid-template-columns:repeat(4,1fr);gap:8px}
 .pick label{position:relative;padding:0;line-height:1;color:var(--ink);white-space:nowrap;cursor:pointer}
 .pick input{position:absolute;top:0;left:0;width:100%;height:100%;margin:0;padding:0;opacity:0;cursor:pointer}
 .pick span{display:flex;align-items:center;justify-content:center;height:58px;border:1px solid var(--hair);transition:border-color .3s,box-shadow .3s}
 .pick input:checked+span{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
 .pick input:focus-visible+span{outline:2px solid var(--ink);outline-offset:3px}
-.rsvp-more{padding:30px 0 6px}
+.rsvp-more{padding:10px 0 0}
+.rsvp-more .card{margin-top:10px}
+.rsvp-more .help{margin-top:18px;font-size:15px;color:var(--soft)}
 .ready .rsvp-more{animation:show .7s var(--slow)}
-.people{display:flex;align-items:center;margin-bottom:22px}
+.people{display:flex;align-items:center;margin:22px 0}
 .people p{flex:1}
 .people small{font-size:15px;color:var(--soft);margin-left:6px}
 .people button{width:48px;height:48px;border:1px solid var(--hair);display:flex;align-items:center;justify-content:center}
 .people button:disabled{opacity:.35;cursor:default}
 .people svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.2}
 .people output{width:66px;text-align:center;font-size:19px}
-#ride-label{margin-bottom:10px}
 #rsvp .send{margin-top:18px}
 #rsvp .note:not(:empty){margin-top:14px}
+
+/* 마음 전하실 곳 */
+.gift{padding:var(--gap) var(--side) 0}
+.gift details{border:1px solid var(--hair)}
+.gift h2+details{margin-top:var(--near)}
+.gift details+details{margin-top:10px}
+.gift summary{display:flex;align-items:center;justify-content:space-between;height:60px;padding:0 20px;cursor:pointer;list-style:none}
+.gift summary::-webkit-details-marker{display:none}
+.gift summary::after{content:"";width:8px;height:8px;margin:-4px 3px 0 0;border:solid var(--ink);border-width:0 1px 1px 0;transform:rotate(45deg);transition:transform .3s}
+.gift details[open] summary::after{margin-top:4px;transform:rotate(225deg)}
+.gift ul{list-style:none;margin:0 20px;padding:0 0 8px}
+.gift li{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:12px;padding:16px 0;border-top:1px solid var(--hair)}
+.gift li span{color:var(--soft);margin-right:6px}
+.gift .no{grid-row:2;overflow-wrap:anywhere}
+.gift .none{color:var(--soft)}
+.gift button{grid-area:1/2/3/3;width:68px;height:44px;border:1px solid var(--hair);font-size:15px}
+.gift button:active{border-color:var(--ink)}
 
 /* 덕담 */
 .words{padding:var(--gap) var(--side) 0}
@@ -211,7 +229,7 @@ textarea{resize:none;min-height:128px}
 
 /* 좁은 폰 */
 @media (max-width:350px){
-  .maps a{gap:9px}
+  .maps{gap:10px}
   .maps img{width:42px;height:42px;border-radius:10px}
 }
 
@@ -248,7 +266,8 @@ textarea{resize:none;min-height:128px}
   .routes{margin-top:var(--near);max-width:560px}
   .words{padding:var(--gap) var(--side) 0 46vw}
   .rsvp{padding:var(--gap) var(--side) 0 46vw}
-  .words-body,.rsvp-body{max-width:560px}
+  .gift{padding:var(--gap) var(--side) 0 46vw}
+  .words-body,.rsvp-body,.gift-body{max-width:560px}
 }
 
 @media (prefers-reduced-motion:reduce){

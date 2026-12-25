@@ -1,6 +1,6 @@
 import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { get, list } from '@vercel/blob';
-import { MAX_PEOPLE, RIDES } from './rsvp.mjs';
+import { MAX_PEOPLE, SIDES } from './rsvp.mjs';
 
 const PAGE = '/guestbook-admin', COOKIE = '__Host-wedding-notes', AGE = 8*60*60;
 const EDITIONS = {main:'기본판',friend:'친구용',sample1:'샘플 1',sample2:'샘플 2'};
@@ -17,7 +17,7 @@ const stamp = new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',dateStyle:'
 function page(inner,{status=200,script=''}={}) {
   const nonce=randomBytes(18).toString('base64');
   return new Response(`<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>우리에게 온 축하</title><style>
-  *{box-sizing:border-box}body{margin:0;background:#f2ede4;color:#312b23;font:16px/1.65 system-ui,sans-serif;overflow-wrap:anywhere}main{max-width:760px;margin:auto;padding:32px 18px 56px}.kicker{letter-spacing:.18em;color:#675742;font-size:.77rem}h1{font:clamp(2rem,7vw,3.4rem)/1.2 Georgia,serif;margin:9px 0 15px}p{margin:0 0 12px}.box,article{background:#fffcf5;border:1px solid #d8cebd;border-radius:14px;padding:20px;margin:12px 0}label{display:block;font-weight:650}input,select,button{font:inherit;padding:9px 12px;border-radius:9px;border:1px solid #87775f;background:#fffdf9;color:inherit;min-height:44px}input{width:100%;margin:5px 0 12px}button{cursor:pointer}.primary{background:#433a2f;color:#fffaf1;border-color:#433a2f}.sub,time{color:#655d51;font-size:.89rem}.toolbar,.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}.toolbar form{margin:0}.filters>*{flex:1}.filters input{margin:0;min-width:13ch}h2{font-size:1.13rem;margin:0}.tag{background:#eee7d9;border-radius:99px;padding:1px 9px;margin-left:5px}.message{white-space:pre-wrap;margin:12px 0 0}[hidden]{display:none!important}.alert{color:#8b321d}.empty{padding:20px 0}.big{font-size:1.1rem;margin:8px 0 0}.big strong{font-size:1.9rem;font-weight:650}.rides{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px 16px;margin:12px 0 0}.rides dt{color:#655d51;font-size:.89rem}.rides dd{margin:0;font-weight:650}.rides .sub{font-weight:400}a{color:inherit}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid #5b6946;outline-offset:3px}</style></head><body><main><p class="kicker">JI HONG &amp; YOOJIN · PRIVATE</p><h1>우리에게 온 축하</h1>${inner}</main>${script?'<script nonce="'+nonce+'">'+script+'</script>':''}</body></html>`,{
+  *{box-sizing:border-box}body{margin:0;background:#f2ede4;color:#312b23;font:16px/1.65 system-ui,sans-serif;overflow-wrap:anywhere}main{max-width:760px;margin:auto;padding:32px 18px 56px}.kicker{letter-spacing:.18em;color:#675742;font-size:.77rem}h1{font:clamp(2rem,7vw,3.4rem)/1.2 Georgia,serif;margin:9px 0 15px}p{margin:0 0 12px}.box,article{background:#fffcf5;border:1px solid #d8cebd;border-radius:14px;padding:20px;margin:12px 0}label{display:block;font-weight:650}input,select,button{font:inherit;padding:9px 12px;border-radius:9px;border:1px solid #87775f;background:#fffdf9;color:inherit;min-height:44px}input{width:100%;margin:5px 0 12px}button{cursor:pointer}.primary{background:#433a2f;color:#fffaf1;border-color:#433a2f}.sub,time{color:#655d51;font-size:.89rem}.toolbar,.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}.toolbar form{margin:0}.filters>*{flex:1}.filters input{margin:0;min-width:13ch}h2{font-size:1.13rem;margin:0}.tag{background:#eee7d9;border-radius:99px;padding:1px 9px;margin-left:5px}.message{white-space:pre-wrap;margin:12px 0 0}[hidden]{display:none!important}.alert{color:#8b321d}.empty{padding:20px 0}.big{font-size:1.1rem;margin:8px 0 0}.big strong{font-size:1.9rem;font-weight:650}.sums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 16px;margin:12px 0}.sums dt{color:#655d51;font-size:.89rem}.sums dd{margin:0;font-weight:650}details{border-top:1px solid #d8cebd}summary{cursor:pointer;padding:9px 0}.names{list-style:none;margin:0;padding:0 0 10px}.names li{display:flex;justify-content:space-between;gap:16px;padding:5px 0}.names li span+span{white-space:nowrap}a{color:inherit}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid #5b6946;outline-offset:3px}</style></head><body><main><p class="kicker">JI HONG &amp; YOOJIN · PRIVATE</p><h1>우리에게 온 축하</h1>${inner}</main>${script?'<script nonce="'+nonce+'">'+script+'</script>':''}</body></html>`,{
   status,headers:{...protections,'Content-Type':'text/html; charset=utf-8','Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; script-src 'nonce-"+nonce+"'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'; object-src 'none'"},
   });
 }
@@ -61,7 +61,7 @@ async function stored(folder,accept,listFiles,readFile){
         if(!blob?.stream)throw Error();
         const row=await new Response(blob.stream).json();
         if(!accept(row)||!Number.isFinite(Date.parse(row.receivedAt)))throw Error();
-        rows.push(row);
+        rows.push({...row,file:item.pathname});
       }catch{failed++;}
     }
   }));
@@ -73,13 +73,23 @@ async function messages(listFiles,readFile){
   found.rows=found.rows.filter(row=>!(row.name==='접수 테스트 (김닷)'&&row.message==='덕담 저장 확인용입니다. 실제 하객 메시지가 아닙니다.'));
   return found;
 }
-const answers=(listFiles,readFile)=>stored('rsvp',row=>row.attend===false||(row.attend===true&&Number.isInteger(row.people)&&row.people>0&&row.people<=MAX_PEOPLE&&Object.hasOwn(RIDES,row.ride)),listFiles,readFile);
+// Answers sent before names were asked for have no name or side. One is dropped
+// once the same phone has answered again with a name.
+async function answers(listFiles,readFile){
+  const found=await stored('rsvp',row=>(row.attend===false||(row.attend===true&&Number.isInteger(row.people)&&row.people>0&&row.people<=MAX_PEOPLE))&&
+    (row.name===undefined||(typeof row.name==='string'&&Object.hasOwn(SIDES,row.side))),listFiles,readFile);
+  const named=new Set(found.rows.map(r=>r.phone&&'rsvp/'+r.phone+'.json'));
+  found.rows=found.rows.filter(r=>r.name!==undefined||!named.has(r.file));
+  return found;
+}
 function tally(rows){
   const coming=rows.filter(r=>r.attend), people=list=>list.reduce((n,r)=>n+r.people,0);
-  return `<p class="big"><strong>${people(coming)}명</strong> 참석</p><p class="sub">참석 답 ${coming.length}건 · 불참 답 ${rows.length-coming.length}건</p><dl class="rides">${Object.entries(RIDES).map(([key,label])=>{
-    const some=coming.filter(r=>r.ride===key);
-    return `<div><dt>${label}</dt><dd>${people(some)}명${key==='car'?` <span class="sub">(${some.length}대쯤)</span>`:''}</dd></div>`;
-  }).join('')}</dl>`;
+  const groups=[...Object.entries(SIDES),[undefined,'이름 없이 온']].map(([side,label])=>({side,label,list:rows.filter(r=>r.side===side)}));
+  return `<p class="big"><strong>${people(coming)}명</strong> 참석</p><p class="sub">참석 답 ${coming.length}건 · 불참 답 ${rows.length-coming.length}건</p><dl class="sums">${
+    groups.slice(0,2).map(g=>`<div><dt>${g.label}</dt><dd>${people(g.list.filter(r=>r.attend))}명</dd></div>`).join('')
+  }<div><dt>식사</dt><dd>${people(coming.filter(r=>r.meal))}명</dd></div></dl>${groups.filter(g=>g.list.length).map(g=>
+    `<details><summary>${g.label} 답 ${g.list.length}건 보기</summary><ul class="names">${g.list.map(r=>
+      `<li><span>${escape(r.name??'이름 없음')}</span><span class="${r.attend?'':'sub'}">${r.attend?r.people+'명'+(r.meal===undefined?'':r.meal?' · 식사':' · 식사 안 함'):'불참'}</span></li>`).join('')}</ul></details>`).join('')}`;
 }
 function attendance(found){
   if(!found)return '<section class="box"><h2>참석 여부</h2><p class="sub">참석 답을 불러오지 못했어요. 잠시 후 새로고침해 주세요.</p></section>';

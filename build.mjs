@@ -33,19 +33,30 @@ await Promise.all([
 
 // samples/<name>/index.html is served at /<name>. Everything else in that
 // folder goes to /assets/<name>/, the shared photos to /assets/photos/ and
-// the shared attendance form script to /assets/rsvp.js.
+// the scripts both samples share to /assets/rsvp.js and /assets/common.js.
+// <!-- accounts --> in a sample is filled from accounts.json.
 await cp(here('./photos/'), here(out + 'assets/photos/'), { recursive: true });
-await cp(here('./samples/rsvp.js'), here(out + 'assets/rsvp.js'));
+for (const file of ['rsvp.js', 'common.js']) await cp(here('./samples/' + file), here(out + 'assets/' + file));
+const escape = text => text.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const accounts = Object.entries(JSON.parse(await readFile(here('./accounts.json'), 'utf8'))).map(([side, people]) =>
+  '<details><summary>' + escape(side) + '</summary><ul>' + people.map(({ who, name, bank, number }) => {
+    if (!bank !== !number || (number && !/^[\d-]+$/.test(number))) throw new Error('Check the account of ' + name);
+    const text = escape(bank + ' ' + number), person = escape(who + ' ' + name);
+    return '<li><p><span>' + escape(who) + '</span> ' + escape(name) + '</p>' + (number
+      ? '<p class="no">' + text + '</p><button type="button" data-copy="' + text + '" aria-label="' + person + ' 계좌 복사" hidden>복사</button>'
+      : '<p class="no none">준비 중</p>') + '</li>';
+  }).join('') + '</ul></details>').join('\n    ');
+const sample = async name => matchOnce(await readFile(here('./samples/' + name + '/index.html'), 'utf8'), '<!-- accounts -->', accounts);
 const samples = (await readdir(here('./samples/'), { withFileTypes: true })).filter(d => d.isDirectory()).map(d => d.name);
 for (const name of samples) {
   const source = here('./samples/' + name + '/');
-  await write(name + '.html', await readFile(new URL('index.html', source), 'utf8'));
+  await write(name + '.html', await sample(name));
   await cp(source, here(out + 'assets/' + name + '/'), {
     recursive: true,
     filter: path => !path.endsWith('index.html'),
   });
 }
-const home = await readFile(here('./samples/' + HOME + '/index.html'), 'utf8');
+const home = await sample(HOME);
 const front = home.replace(/(<meta property="og:url" content=")[^"]*/, (_, tag) => tag + 'https://' + basename + '/');
 await Promise.all([write('index.html', front), write('main.html', front)]);
 console.log('Built ' + ['main', 'friend', ...samples].map(name => '/' + name).join(', ') + ' for ' + basename + ', home is /' + HOME);
