@@ -48,7 +48,7 @@ const accounts = Object.entries(JSON.parse(await readFile(here('./accounts.json'
   }).join('') + '</ul></details>').join('\n    ');
 const map = (await readFile(here('./samples/map.html'), 'utf8')).trim();
 const sample = async name => matchOnce(matchOnce(await readFile(here('./samples/' + name + '/index.html'), 'utf8'),
-  '<!-- accounts -->', accounts), '<!-- map -->', map.replace('NAME', name));
+  '<!-- accounts -->', accounts), '<!-- map -->', map);
 const samples = (await readdir(here('./samples/'), { withFileTypes: true })).filter(d => d.isDirectory()).map(d => d.name);
 for (const name of samples) {
   const source = here('./samples/' + name + '/');

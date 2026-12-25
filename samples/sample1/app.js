@@ -41,12 +41,6 @@
       thread.style.transform="scaleY("+t.toFixed(4)+")";
     });
 
-    // 2번 출구에서 예식장까지 걷는 길을 긋는다
-    var map=$(".map"), route=$(".route");
-    glide(map,function(r,h){return clamp((h*.72-r.top)/(r.height*.9))},function(t){
-      route.style.strokeDashoffset=(1-t).toFixed(4);
-    });
-
     // 흰 여백 속 작은 창이 도시 전체로 열린다. 창 위의 여백은 다른 단락 사이와 같다
     var city=$(".city"), view=$(".city-view"), cityImg=$(".city-view img");
     glide(city,function(r,h){return clamp((h*.25-r.top)/(r.height-h*.9))},function(t){
