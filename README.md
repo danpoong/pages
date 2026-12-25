@@ -7,7 +7,8 @@
 - Build command: `node build.mjs`
 - Build output directory: `dist`
 - Production branch: `main`
-- `/main`은 아이보리 종이 청첩장 스타일, `/friend`는 세이지·크림 티켓 스타일입니다. 루트(`지홍유진.love`)에는 `build.mjs`의 `HOME`에 적은 샘플이 바로 나옵니다. 현재 `sample1`입니다.
+- 루트(`지홍유진.love`)와 `/main`에는 `build.mjs`의 `HOME`에 적은 샘플이 나옵니다. 현재 `sample1`입니다. `/friend`는 세이지·크림 티켓 스타일입니다.
+- 예전 `/main`(아이보리 종이 청첩장)은 지금 배포되지 않습니다. 원본 `index.html`은 `/friend`를 만드는 데 계속 쓰이므로 지우지 마세요.
 - 기존에 등록한 한글 도메인의 DNS와 현재 연결 상태를 확인한 다음 Custom domains로 추가합니다. DNS를 바꾸기 전에 웹사이트·메일 레코드를 확인하세요.
 
 ## 샘플

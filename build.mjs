@@ -18,7 +18,8 @@ const friend = matchOnce(
   '<body class="friend"><main class="shell">'
 );
 const out = './dist/';
-// The invitation shown at the bare domain. Change this name to switch it.
+// The invitation shown at the bare domain and at /main. Change this name to switch it.
+// The original /main page is still the source of /friend (index.html).
 const HOME = 'sample1';
 const basename = domainToASCII('지홍유진.love');
 if (!basename || !basename.startsWith('xn--')) throw new Error('Invalid IDN');
@@ -26,7 +27,6 @@ if (!basename || !basename.startsWith('xn--')) throw new Error('Invalid IDN');
 await mkdir(here(out), { recursive: true });
 const write = (filename, content) => writeFile(here(out + filename), content, 'utf8');
 await Promise.all([
-  write('main.html', page),
   write('friend.html', friend),
   write('404.html', '<!doctype html><html lang="ko"><meta charset="utf-8"><title>청첩장을 찾을 수 없어요</title><p>주소를 다시 확인해 주세요.</p><a href="/">청첩장으로</a></html>\n'),
 ]);
@@ -46,5 +46,6 @@ for (const name of samples) {
   });
 }
 const home = await readFile(here('./samples/' + HOME + '/index.html'), 'utf8');
-await write('index.html', home.replace(/(<meta property="og:url" content=")[^"]*/, (_, tag) => tag + 'https://' + basename + '/'));
+const front = home.replace(/(<meta property="og:url" content=")[^"]*/, (_, tag) => tag + 'https://' + basename + '/');
+await Promise.all([write('index.html', front), write('main.html', front)]);
 console.log('Built ' + ['main', 'friend', ...samples].map(name => '/' + name).join(', ') + ' for ' + basename + ', home is /' + HOME);
