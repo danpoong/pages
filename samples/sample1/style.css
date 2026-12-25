@@ -143,11 +143,6 @@ a.link,button.link{display:inline-block;line-height:46px;background:linear-gradi
 .routes h3,.rides dt{font-weight:300;font-size:19px;line-height:1.6;letter-spacing:-.04em}
 .rides dd{margin-top:6px;text-wrap:pretty}
 .rides .soft{margin-top:8px;color:var(--soft)}
-.bus{display:grid;grid-template-columns:1fr 4fr}
-.bus+.bus{margin-top:12px}
-.bus>span{color:var(--soft)}
-.bus p{display:grid;grid-template-columns:repeat(4,1fr);font-variant-numeric:tabular-nums}
-.bus p span{white-space:nowrap}
 
 /* 참석 여부 */
 .rsvp{padding:var(--gap) var(--side) 0}
