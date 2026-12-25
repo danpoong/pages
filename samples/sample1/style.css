@@ -112,6 +112,14 @@ a.link,button.link{display:inline-block;line-height:46px;background:linear-gradi
 /* 오시는 길: 선 대신 여백과 크기로 나눈다 */
 .way{padding:var(--gap) var(--side) 0}
 .place{margin-top:var(--near)}
+/* 지도: 눌러서 네이버지도를 연다 */
+.map{position:relative;margin:0 calc(var(--side)*-1) 26px}.map>a{display:block;position:relative}
+.map svg{position:absolute;left:0;top:0;width:100%;height:100%;overflow:hidden}
+.map text{font-size:37px;letter-spacing:-.03em;fill:var(--ink);stroke:#f1f2f3;stroke-width:9;stroke-linejoin:round;paint-order:stroke}
+.map .sub,.map .roads text{fill:var(--soft);font-size:33px}.map .here{font-size:43px}
+.map circle{fill:#fff;stroke:var(--ink);stroke-width:6}.map .end{fill:var(--ink);stroke:#fff}.map .eye{stroke:none}
+.map .route{fill:none;stroke:var(--ink);stroke-width:7;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 1}
+.map small{position:absolute;right:8px;bottom:3px;font-size:10px;line-height:1.6;letter-spacing:0;color:var(--soft)}
 .hall{font-weight:300;font-size:21px;line-height:1.6;letter-spacing:-.045em}
 #addr{margin-top:4px}
 .maps{display:flex;gap:20px;margin-top:22px}
@@ -263,6 +271,10 @@ textarea{resize:none;min-height:128px}
   .place{padding-right:7vw}
   .hall{font-size:25px}
   .maps{max-width:380px}
+  .map{margin:0 0 32px}
+  .map text{font-size:32px}
+  .map .sub,.map .roads text{font-size:28px}
+  .map .here{font-size:37px}
   .routes{margin-top:var(--near);max-width:560px}
   .words{padding:var(--gap) var(--side) 0 46vw}
   .rsvp{padding:var(--gap) var(--side) 0 46vw}

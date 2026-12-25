@@ -34,7 +34,7 @@ await Promise.all([
 // samples/<name>/index.html is served at /<name>. Everything else in that
 // folder goes to /assets/<name>/, the shared photos to /assets/photos/ and
 // the scripts both samples share to /assets/rsvp.js and /assets/common.js.
-// <!-- accounts --> in a sample is filled from accounts.json.
+// <!-- accounts --> in a sample is filled from accounts.json, <!-- map --> from map.html.
 await cp(here('./photos/'), here(out + 'assets/photos/'), { recursive: true });
 for (const file of ['rsvp.js', 'common.js']) await cp(here('./samples/' + file), here(out + 'assets/' + file));
 const escape = text => text.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -46,7 +46,9 @@ const accounts = Object.entries(JSON.parse(await readFile(here('./accounts.json'
       ? '<p class="no">' + text + '</p><button type="button" data-copy="' + text + '" aria-label="' + person + ' 계좌 복사" hidden>복사</button>'
       : '<p class="no none">준비 중</p>') + '</li>';
   }).join('') + '</ul></details>').join('\n    ');
-const sample = async name => matchOnce(await readFile(here('./samples/' + name + '/index.html'), 'utf8'), '<!-- accounts -->', accounts);
+const map = (await readFile(here('./samples/map.html'), 'utf8')).trim();
+const sample = async name => matchOnce(matchOnce(await readFile(here('./samples/' + name + '/index.html'), 'utf8'),
+  '<!-- accounts -->', accounts), '<!-- map -->', map.replace('NAME', name));
 const samples = (await readdir(here('./samples/'), { withFileTypes: true })).filter(d => d.isDirectory()).map(d => d.name);
 for (const name of samples) {
   const source = here('./samples/' + name + '/');
