@@ -2,11 +2,11 @@
   "신랑측": [
     { "who": "아버지", "name": "안상훈", "bank": "", "number": "" },
     { "who": "어머니", "name": "김영미", "bank": "", "number": "" },
-    { "who": "신랑", "name": "안지홍", "bank": "", "number": "" }
+    { "who": "신랑", "name": "안지홍", "bank": "신한은행", "number": "110504826601" }
   ],
   "신부측": [
     { "who": "아버지", "name": "황치환", "bank": "", "number": "" },
     { "who": "어머니", "name": "오주은", "bank": "", "number": "" },
-    { "who": "신부", "name": "황유진", "bank": "", "number": "" }
+    { "who": "신부", "name": "황유진", "bank": "IBK기업은행", "number": "53703180701017" }
   ]
 }
