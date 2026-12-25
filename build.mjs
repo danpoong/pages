@@ -18,6 +18,8 @@ const friend = matchOnce(
   '<body class="friend"><main class="shell">'
 );
 const out = './dist/';
+// The invitation shown at the bare domain. Change this name to switch it.
+const HOME = 'sample1';
 const basename = domainToASCII('지홍유진.love');
 if (!basename || !basename.startsWith('xn--')) throw new Error('Invalid IDN');
 
@@ -26,9 +28,7 @@ const write = (filename, content) => writeFile(here(out + filename), content, 'u
 await Promise.all([
   write('main.html', page),
   write('friend.html', friend),
-  write('_redirects', '/ /main 302\n'),
-  write('index.html', '<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta http-equiv="refresh" content="0;url=./main"><title>모바일 청첩장</title><a href="./main">청첩장 열기</a></html>\n'),
-  write('404.html', '<!doctype html><html lang="ko"><meta charset="utf-8"><title>청첩장을 찾을 수 없어요</title><p>주소를 다시 확인해 주세요.</p><a href="/main">청첩장으로</a></html>\n'),
+  write('404.html', '<!doctype html><html lang="ko"><meta charset="utf-8"><title>청첩장을 찾을 수 없어요</title><p>주소를 다시 확인해 주세요.</p><a href="/">청첩장으로</a></html>\n'),
 ]);
 
 // samples/<name>/index.html is served at /<name>. Everything else in that
@@ -45,4 +45,6 @@ for (const name of samples) {
     filter: path => !path.endsWith('index.html'),
   });
 }
-console.log('Built ' + ['main', 'friend', ...samples].map(name => '/' + name).join(', ') + ' for ' + basename);
+const home = await readFile(here('./samples/' + HOME + '/index.html'), 'utf8');
+await write('index.html', home.replace(/(<meta property="og:url" content=")[^"]*/, (_, tag) => tag + 'https://' + basename + '/'));
+console.log('Built ' + ['main', 'friend', ...samples].map(name => '/' + name).join(', ') + ' for ' + basename + ', home is /' + HOME);
