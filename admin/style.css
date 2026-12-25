@@ -1,0 +1,119 @@
+/* 덕담과 참석을 보는 두 사람만의 화면. 메인 청첩장과 같은 글꼴, 색, 가는 선을 쓴다 */
+@font-face{font-family:"Invite Num";src:url(/assets/sample1/num-light.woff2) format("woff2");font-weight:300;font-display:swap;unicode-range:U+30-39}
+@font-face{font-family:"Invite Num";src:url(/assets/sample1/num-regular.woff2) format("woff2");font-weight:400;font-display:swap;unicode-range:U+30-39}
+@font-face{font-family:"Admin Maru";src:url(/assets/admin/maru.woff2) format("woff2");font-weight:300 400;font-display:swap}
+
+:root{--ink:#22262b;--soft:#5f656c;--hair:#cfd3d6;--side:28px;--bar:68px;color-scheme:light}
+@media (max-width:350px){:root{--side:22px}}
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:#fff;color:var(--ink);font:400 16.5px/1.8 "Invite Num","Admin Maru","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;letter-spacing:-.025em;word-break:keep-all;overflow-wrap:anywhere;-webkit-font-smoothing:antialiased}
+h1,h2,p,ul,ol{margin:0;padding:0;font-weight:400}
+ul,ol{list-style:none}
+strong{font-weight:400}
+a{color:inherit;text-decoration:none}
+button,input,select{margin:0;font:inherit;color:inherit;letter-spacing:inherit;border:0;border-radius:0;background:none;-webkit-appearance:none;appearance:none}
+button{padding:0;cursor:pointer}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid #2f62c9;outline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+.photo{overflow:hidden;background:#e9ebe0}
+.photo img{display:block;width:100%;height:100%;object-fit:cover;filter:saturate(.9)}
+
+/* 들어가는 화면 */
+.enter{display:flex;flex-direction:column;min-height:100vh;min-height:100svh}
+.enter .photo{flex:1 1 300px;min-height:240px;position:relative}
+.enter .photo img{position:absolute;object-position:50% 84%}
+.enter:not(:has(.alert)) .photo::after{content:"";position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;animation:light 1.8s cubic-bezier(.3,.05,.15,1) backwards}
+@keyframes light{from{opacity:1}}
+.enter main{flex:none;padding:34px var(--side) calc(34px + env(safe-area-inset-bottom,0px))}
+h1{font-size:25px;line-height:1.5;letter-spacing:-.045em}
+.enter form{margin-top:20px}
+.card{display:flex;align-items:center;border:1px solid var(--hair);transition:border-color .3s}
+.card:focus-within{border-color:var(--ink)}
+.card label{flex:none;padding-left:20px;color:var(--soft)}
+.card input{flex:1;min-width:0;height:60px;padding:0 0 0 18px;font:400 17px/1.5 "Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif}
+.card input:focus{outline:0}
+.card button{flex:none;height:60px;padding:0 20px;color:var(--soft);font-size:15px}
+.send{display:block;width:100%;margin-top:12px;line-height:58px;text-align:center;background:var(--ink);color:#fff;transition:background .3s}
+.send:active{background:#434a52}
+.send:disabled{background:var(--soft);cursor:default}
+.alert{margin-top:14px;color:#a5322a}
+.lead{margin-top:10px;color:var(--soft)}
+
+/* 목록 화면 */
+.inside .photo{height:min(54vw,270px)}
+.inside .photo img{object-position:50% 61%}
+.inside main{padding:0 var(--side) calc(40px + env(safe-area-inset-bottom,0px))}
+.bar{position:-webkit-sticky;position:sticky;z-index:2;top:0;display:flex;align-items:stretch;gap:24px;height:var(--bar);margin:0 calc(var(--side)*-1);padding:0 var(--side);background:#fff;border-bottom:1px solid var(--hair)}
+.bar a{position:relative;display:flex;align-items:center;gap:7px;min-width:44px;font-size:21px;letter-spacing:-.045em;color:var(--soft);white-space:nowrap}
+.bar a span{font-size:16px;letter-spacing:-.02em;color:var(--soft)}
+.bar a[aria-current]{color:var(--ink)}
+.bar a[aria-current]::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--ink)}
+.from-where{position:relative;margin-left:auto;display:flex;align-items:center}
+.from-where select{height:44px;max-width:112px;padding:0 17px 0 6px;font-size:15px;text-align:right;text-align-last:right;cursor:pointer}
+.from-where::after{content:"";position:absolute;right:3px;top:50%;width:6px;height:6px;margin-top:-5px;border:solid var(--ink);border-width:0 1px 1px 0;transform:rotate(45deg);pointer-events:none}
+
+section{scroll-margin-top:var(--bar)}
+.show{animation:show .45s ease-out}
+@keyframes show{from{opacity:0}}
+.search{position:relative;border-bottom:1px solid var(--hair);transition:border-color .3s}
+.search:focus-within{border-color:var(--ink)}
+.search input{display:block;width:100%;height:60px;padding:0 0 0 30px;font-size:16.5px}
+.search input:focus{outline:0}
+.search input::placeholder{color:var(--soft);opacity:1}
+.search svg{position:absolute;left:1px;top:21px;width:18px;height:18px;fill:none;stroke:var(--soft);stroke-width:1.3;stroke-linecap:round;pointer-events:none}
+.search input::-webkit-search-cancel-button{-webkit-appearance:none;width:44px;height:44px;background:linear-gradient(45deg,transparent 48.6%,var(--ink) 48.6% 51.4%,transparent 51.4%),linear-gradient(-45deg,transparent 48.6%,var(--ink) 48.6% 51.4%,transparent 51.4%);background-size:12px 12px;background-position:100% 50%;background-repeat:no-repeat;cursor:pointer}
+.tell{padding:16px 0 0;color:var(--soft)}
+.empty{padding:72px 0;text-align:center;color:var(--soft)}
+
+/* 덕담 */
+.notes li{padding:32px 0 28px}
+.notes li+li{border-top:1px solid var(--hair)}
+.message{white-space:pre-wrap;font-size:17.5px;line-height:1.95;text-wrap:pretty}
+.from{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 14px;margin-top:16px}
+.from time,.from span{color:var(--soft);font-size:14.5px}
+.from time{margin-left:auto}
+
+/* 참석 */
+table{width:100%;margin-top:30px;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:0;font-weight:400;text-align:right;white-space:nowrap}
+th:first-child{text-align:left;width:34%}
+thead th{color:var(--soft);font-size:15px}
+.all td{padding:2px 0 18px;font-weight:300;font-size:clamp(34px,11vw,44px);line-height:1.25;letter-spacing:-.05em}
+.all small{margin-left:3px;font-size:17px;letter-spacing:-.025em}
+.all th{vertical-align:bottom;padding-bottom:22px}
+tbody tr+tr>*{height:50px;border-top:1px solid var(--hair)}
+.pick{display:grid;grid-template-columns:repeat(3,1fr);margin-top:44px}
+.pick label{position:relative;cursor:pointer}
+.pick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.pick span{display:flex;align-items:center;justify-content:center;height:50px;margin-left:-1px;border:1px solid var(--hair);color:var(--soft);transition:color .2s}
+.pick label:first-child span{margin-left:0}
+.pick input:checked+span{position:relative;z-index:1;border-color:var(--ink);color:var(--ink)}
+.pick input:focus-visible+span{outline:2px solid #2f62c9;outline-offset:3px}
+h2{padding:30px 0 6px;font-size:16.5px;color:var(--soft)}
+.names li{display:flex;align-items:baseline;gap:10px;padding:12px 0}
+.names li+li{border-top:1px solid var(--hair)}
+.names strong{font-size:17.5px}
+.names span{color:var(--soft);font-size:14.5px;white-space:nowrap}
+.names b{margin-left:auto;font-weight:400;white-space:nowrap}
+.names b i{font-style:normal;color:var(--soft)}
+
+.out{margin-top:56px;text-align:center}
+.out button{height:48px;padding:0 20px;color:var(--soft);font-size:15px}
+
+/* 넓은 화면과 눕힌 휴대폰: 사진은 왼쪽에 머물고 목록만 움직인다 */
+@media (min-width:900px),(min-width:640px) and (max-height:520px){
+  body{display:grid;grid-template-columns:38vw minmax(0,1fr)}
+  .photo,.enter .photo,.inside .photo{position:sticky;top:0;height:100vh;min-height:0}
+  .enter .photo img,.inside .photo img{object-position:50% 100%}
+  .enter{display:grid;grid-template-columns:54vw minmax(0,1fr)}
+  .enter main{align-self:center;width:100%;max-width:480px;margin:0 auto;padding:0 clamp(24px,3.75vw,48px)}
+  .inside main{width:100%;max-width:760px;margin:0 auto;padding:0 clamp(24px,4.4vw,56px) 48px}
+  .bar{margin:0;padding:20px 0 0;height:calc(var(--bar) + 20px)}
+  .bar a{font-size:23px}
+  section{scroll-margin-top:calc(var(--bar) + 20px)}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

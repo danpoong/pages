@@ -36,6 +36,8 @@ await Promise.all([
 // the scripts both samples share to /assets/rsvp.js and /assets/common.js.
 // <!-- accounts --> in a sample is filled from accounts.json, <!-- map --> from map.html.
 await cp(here('./photos/'), here(out + 'assets/photos/'), { recursive: true });
+// admin/ holds the look of /guestbook-admin, whose page is made by api/guestbook-admin.mjs.
+await cp(here('./admin/'), here(out + 'assets/admin/'), { recursive: true });
 for (const file of ['rsvp.js', 'common.js']) await cp(here('./samples/' + file), here(out + 'assets/' + file));
 const escape = text => text.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const accounts = Object.entries(JSON.parse(await readFile(here('./accounts.json'), 'utf8'))).map(([side, people]) =>
