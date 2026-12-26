@@ -1,4 +1,5 @@
 import { cp, mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 import { domainToASCII } from 'node:url';
 
 const here = (path) => new URL(path, import.meta.url);
@@ -54,13 +55,28 @@ const sample = async name => matchOnce(matchOnce(await readFile(here('./samples/
 const samples = (await readdir(here('./samples/'), { withFileTypes: true })).filter(d => d.isDirectory()).map(d => d.name);
 for (const name of samples) {
   const source = here('./samples/' + name + '/');
-  await write(name + '.html', await sample(name));
+  let html = await sample(name);
   await cp(source, here(out + 'assets/' + name + '/'), {
     recursive: true,
     filter: path => !path.endsWith('index.html'),
   });
+  // A cached subset can lack characters added to the invitation later.
+  if (name === 'sample1') {
+    const version = data => createHash('sha256').update(data).digest('hex').slice(0, 12);
+    const assets = 'assets/' + name + '/';
+    let css = await readFile(new URL('style.css', source), 'utf8');
+    for (const file of (await readdir(source)).filter(file => file.endsWith('.woff2'))) {
+      const url = '/' + assets + file;
+      const updated = url + '?v=' + version(await readFile(new URL(file, source)));
+      css = css.replaceAll(url, updated);
+      html = html.replaceAll(url, updated);
+    }
+    await write(assets + 'style.css', css);
+    html = html.replace('/' + assets + 'style.css', '/' + assets + 'style.css?v=' + version(css));
+  }
+  await write(name + '.html', html);
 }
-const home = await sample(HOME);
+const home = await readFile(here(out + HOME + '.html'), 'utf8');
 const front = home.replace(/(<meta property="og:url" content=")[^"]*/, (_, tag) => tag + 'https://' + basename + '/');
 await Promise.all([write('index.html', front), write('main.html', front)]);
 console.log('Built ' + ['main', 'friend', ...samples].map(name => '/' + name).join(', ') + ' for ' + basename + ', home is /' + HOME);
