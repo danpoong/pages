@@ -294,5 +294,5 @@ html.veiled{overflow:hidden}
 .lifting .vow,.lifting .touch{opacity:0;transition:opacity .58s}
 .lifting button::before{opacity:0;transition:opacity 2.15s cubic-bezier(.37,0,.48,1)}
 .lifting .mist{opacity:0;transition:opacity 1.85s .3s ease-in-out}
-.lifting .tulle{opacity:0;transition:opacity 2.65s .15s ease-in-out}
+.lifting .tulle{opacity:0;transition:opacity 2.2s .65s ease-in}
 .veil.lifting button{outline:none}

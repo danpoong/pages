@@ -1,4 +1,4 @@
-// A fold travels from the loose lower hem towards the gathered top.
+// Two pleated curtains, drawn apart from the same height.
 (() => {
   const veil = document.querySelector('.veil');
   if (!veil.open) return;
@@ -25,6 +25,7 @@
 
   const ease = x => x * x * (3 - 2 * x);
   const clamp = x => Math.max(0, Math.min(1, x));
+  const duration = 2950;
   let frame, start, last = 0;
   function resize() {
     const scale = Math.min(devicePixelRatio, 1.5, 960 / canvas.clientHeight);
@@ -34,22 +35,23 @@
   }
   function draw(time) {
     const {width, height} = canvas;
-    const progress = start == null ? 0 : clamp((time - start) / 2950);
-    const breeze = Math.sin(Math.PI * progress);
+    const progress = start == null ? 0 : clamp((time - start) / duration);
+    const pull = ease(progress);
+    // One continuous pull at hip height. The rail and hem follow more slowly.
+    const tension = pull * (1 - pull);
+    const waist = .52 * (1 - pull);
+    const drift = .005 * Math.sin(time / 1500) * (1 - pull);
     ctx.clearRect(0, 0, width, height);
     for (const side of [1, -1]) {
       ctx.setTransform(side, 0, 0, 1, side > 0 ? 0 : width, 0);
       for (let row = 0; row < height; row++) {
         const y = row / height;
-        // Both panels start together. The waist catches the wind first.
-        const pull = ease(clamp(progress + breeze * (.145 * Math.sin(5.6*y - .68) + .04*y)));
-        const phase = 6.4*y + time*.00115 + progress*4 + side*1.15;
-        const ripple = (.033 + .067*breeze) * Math.sin(phase) +
-          (.012 + .023*breeze) * Math.cos(phase*1.85 - side);
-        const edge = .59 + ripple - .75*pull;
-        if (edge <= 0) continue;
-        const gather = .19 + .09*Math.sin(phase - 1.2) + .08*breeze;
-        ctx.drawImage(silk, -gather*width, row, (edge+gather)*width, 1);
+        const distance = (y - .61) / .61;
+        const drape = distance * distance * (y < .61 ? .48 : .64);
+        const edge = waist + tension * (drape - .20) + side * drift * y;
+        // Pleats pack closer together as the fabric gathers at the sides.
+        const foldWidth = edge + .062 + .075 * pull;
+        ctx.drawImage(silk, (edge - foldWidth) * width, row, foldWidth * width, 1);
       }
     }
   }
@@ -59,7 +61,7 @@
       last = time;
       draw(time);
     }
-    if (start != null && time - start >= 2950) {
+    if (start != null && time - start >= duration) {
       veil.close();
       return;
     }
