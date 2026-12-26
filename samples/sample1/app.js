@@ -116,22 +116,22 @@
   updateAlbum();
 
   /* ---------- 사진 크게 보기 ---------- */
-  var P="/assets/photos/";
-  var album=[["garden",[640,1080,1568],2352],["salon",[640,1080,1600,2352],1568],["lap",[640,1080,1568],2352],["shades",[640,1080,1600,2352],1568],["night",[640,1080,1600,2324],1594]];
+  var album=roll.querySelectorAll("[data-photo]");
   var viewer=$("#viewer"), reel=$("#reel"), count=$("#v-count"), prev=$("#v-prev"), next=$("#v-next");
   var behind=[$("main"),$(".last"),bar], at=0, opener=null, built=false;
 
   function build(){
     built=true;
     album.forEach(function(a){
-      var widths=a[1], big=widths[widths.length-1];
+      var source=a.querySelector("img");
       var fig=document.createElement("figure"), img=document.createElement("img");
-      var ratio=big/a[2];
-      img.alt=$(".album [data-photo="+a[0]+"] img").alt;
-      img.width=big; img.height=a[2]; img.decoding="async"; img.draggable=false;
-      img.dataset.sizes="min(100vw, "+(ratio*84).toFixed(0)+"vh)";
-      img.dataset.srcset=widths.map(function(w){return P+a[0]+"-"+w+".webp "+w+"w"}).join(", ");
-      img.dataset.src=P+a[0]+"-1080.webp";
+      img.alt=source.alt;
+      img.width=Number(source.getAttribute("width"));
+      img.height=Number(source.getAttribute("height"));
+      img.decoding="async"; img.draggable=false;
+      img.dataset.sizes="min(100vw, "+(img.width/img.height*84).toFixed(0)+"vh)";
+      img.dataset.srcset=source.srcset;
+      img.dataset.src=source.src;
       fig.appendChild(img); reel.appendChild(fig);
     });
   }
@@ -158,7 +158,7 @@
     viewer.hidden=false;
     root.classList.add("locked");
     behind.forEach(function(el){el.inert=true;el.setAttribute("aria-hidden","true")});
-    var i=0; album.forEach(function(a,n){if(a[0]===name)i=n});
+    var i=0; album.forEach(function(a,n){if(a.dataset.photo===name)i=n});
     go(i,false);
     history.pushState({viewer:1},"");
     $("#v-close").focus({preventScroll:true});
