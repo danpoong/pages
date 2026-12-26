@@ -4,7 +4,10 @@
   if (!veil.open) return;
   const canvas = veil.querySelector('canvas');
   const ctx = canvas.getContext('2d');
-  if (!ctx) return;
+  if (!ctx) {
+    veil.classList.add('signed');
+    return;
+  }
 
   // Keep the responsive hero image and the original scroll target in place.
   const root = document.documentElement;
@@ -160,8 +163,39 @@
     }
     ctx.globalCompositeOperation = 'source-over';
   }
+  // Advance the pen only on visible frames. A webview can preload the page
+  // or suspend painting for several seconds before the user sees it.
+  const strokes = Array.from(veil.querySelectorAll('.signature mask path'), path => ({
+    path,
+    letter: veil.querySelector('.ink [mask="url(#' + path.closest('mask').id + ')"]'),
+    begin: Number(path.dataset.start),
+    duration: Number(path.dataset.duration),
+    length: path.getTotalLength()
+  }));
+  let penTime = 0, previousFrame = null, strokeIndex = 0;
+  function resetFrame() {
+    previousFrame = null;
+  }
+  document.addEventListener('visibilitychange', resetFrame);
+  function writeNames(time) {
+    if (document.hidden || strokeIndex === strokes.length) return;
+    if (previousFrame !== null) penTime += Math.min(64, Math.max(0, time - previousFrame));
+    previousFrame = time;
+    while (strokeIndex < strokes.length) {
+      const {path, letter, begin, duration, length} = strokes[strokeIndex];
+      if (penTime <= begin) return;
+      const fraction = Math.min(1, (penTime - begin) / duration);
+      path.setAttribute('stroke-dasharray', (length * fraction) + ' ' + (length + 1));
+      path.style.visibility = 'visible';
+      letter.style.visibility = 'visible';
+      if (fraction < 1) return;
+      strokeIndex++;
+    }
+    veil.classList.add('signed');
+  }
   function animate(time) {
     if (!veil.open) return;
+    if (start == null) writeNames(time);
     if (start != null || time - last >= 40) {
       last = time;
       draw(time);
@@ -175,6 +209,7 @@
   resize();
   window.addEventListener('resize', resize);
   veil.addEventListener('close', () => {
+    document.removeEventListener('visibilitychange', resetFrame);
     cancelAnimationFrame(frame);
     window.removeEventListener('resize', resize);
   }, {once:true});
@@ -185,6 +220,6 @@
     start = performance.now();
   }
   if (veil.classList.contains('lifting')) lift();
-  else veil.querySelector('button').addEventListener('click', lift, {once:true});
+  else veil.querySelector('.veil-open').addEventListener('click', lift, {once:true});
   frame = requestAnimationFrame(animate);
 })();

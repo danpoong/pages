@@ -27,7 +27,7 @@
 </head>
 <body>
 <dialog class="veil" aria-label="결혼식 초대장">
-  <button type="button" aria-label="안지홍과 황유진의 청첩장 열기">
+  <button type="button" class="veil-open" aria-label="안지홍과 황유진의 청첩장 열기">
     <canvas class="tulle" aria-hidden="true"></canvas>
     <span class="vow">
       <span class="promise" lang="en">We are getting married</span>
@@ -35,6 +35,9 @@
       <small><span>2027. 03. 13</span></small>
     </span>
     <span class="touch"><span>터치해서 열기</span></span>
+  </button>
+  <button type="button" class="veil-skip" aria-label="오프닝 건너뛰기">
+    SKIP<svg width="7" height="12" viewBox="0 0 7 12" fill="none" aria-hidden="true"><path d="M1 1l5 5-5 5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg>
   </button>
 </dialog>
 <script>
@@ -47,7 +50,12 @@
     document.documentElement.classList.remove('veiled');
     window.removeEventListener('hashchange', finish);
   }, {once:true});
-  veil.querySelector('button').addEventListener('click', () => {
+  veil.querySelector('.veil-skip').addEventListener('click', () => {
+    veil.classList.remove('lifting');
+    if (window.scrollY) window.scrollTo({top: 0, behavior: 'instant'});
+    finish();
+  }, {once:true});
+  veil.querySelector('.veil-open').addEventListener('click', () => {
     veil.classList.add('lifting');
     setTimeout(() => { if (veil.open) finish(); }, 5350);
   }, {once:true});
