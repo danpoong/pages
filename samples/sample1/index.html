@@ -22,6 +22,7 @@
 <link rel="stylesheet" href="/assets/sample1/style.css">
 <!-- schedule -->
 <script src="/assets/sample1/app.js" defer></script>
+<script src="/assets/sample1/rsvp-dialog.js" defer></script>
 <script src="/assets/rsvp.js" defer></script>
 <script src="/assets/common.js" defer></script>
 </head>
@@ -126,7 +127,7 @@
 </section>
 
 <section class="day" id="day" aria-labelledby="day-title">
-  <h2 id="day-title">
+  <h2 id="day-title" tabindex="-1">
     <span class="caption" lang="en" aria-hidden="true">Ceremony</span>
     <time datetime="2027-03-13T15:00:00+09:00" aria-label="2027년 3월 13일 토요일 오후 3시">
       <span class="day-date">2027. 03. 13</span> 토요일 <span class="hour">오후 3시</span>
@@ -251,8 +252,31 @@
 <section class="rsvp" id="rsvp" data-edition="sample1" aria-labelledby="rsvp-title" hidden>
   <div class="rsvp-body">
     <h2 id="rsvp-title"><span class="caption" lang="en" aria-hidden="true">RSVP</span>참석 여부</h2>
+    <div class="rsvp-summary" hidden>
+      <p aria-live="polite">식사와 좌석 준비를 위해<br>참석 여부를 미리 알려주세요.</p>
+      <button type="button" class="send" aria-haspopup="dialog">참석 여부 전달하기</button>
+    </div>
+    <dialog class="rsvp-dialog" aria-labelledby="rsvp-heading">
+      <button class="viewer-close" type="button" data-dismiss>닫기</button>
+      <div class="rsvp-content">
+        <svg class="seal" viewBox="0 0 68 90" aria-hidden="true" fill="currentColor"><use href="#jy"/></svg>
+        <span class="caption" lang="en" aria-hidden="true">RSVP</span>
+        <h2 id="rsvp-heading" tabindex="-1">참석 여부 전달</h2>
+        <div class="rsvp-prompt" hidden>
+          <p class="rsvp-when"></p>
+          <p class="rsvp-where"></p>
+          <p class="rsvp-request">식사와 좌석 준비를 위해<br>참석 여부를 미리 알려주세요.</p>
+          <button class="send" type="button" data-start>참석 여부 전달하기</button>
+          <button type="button" data-today>오늘 하루 보지 않기</button>
+        </div>
+        <div class="rsvp-receipt" hidden>
+          <p></p>
+          <button class="send" type="button" data-dismiss>확인</button>
+        </div>
+      </div>
+    </dialog>
     <form>
-      <div class="pick" role="radiogroup" aria-labelledby="rsvp-title">
+      <div class="pick" role="radiogroup" aria-label="참석 여부">
         <label><input type="radio" name="attend" value="yes"><span>참석할게요</span></label>
         <label><input type="radio" name="attend" value="no"><span>참석이 어려워요</span></label>
       </div>
@@ -274,7 +298,7 @@
           <label><input type="radio" name="meal" value="no"><span>식사는 안 할게요</span></label>
         </div>
         </div>
-        <p class="help">보내신 내용은 두 사람에게만 전달돼요.</p>
+        <p class="help">보내신 내용은 두 사람에게만 전달돼요.<br>같은 기기에서 같은 이름으로 다시 보내면 이전 응답이 수정돼요.</p>
       </div>
       <button class="send" type="submit" hidden>보내기</button>
       <p class="note" role="status"></p>

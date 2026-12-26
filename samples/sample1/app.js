@@ -64,8 +64,8 @@
     }else if(phase!==current){
       // Keep reading position, open photos and unfinished forms through midnight.
       if(window.scrollY>1||root.classList.contains("locked")||
-          $("form:focus-within, details[open], .map.live")||(!invitationTime.preview&&$("form .send:disabled"))||
-          $("#msg").value||$("#guest-name").value||$("#rsvp-name").value){
+          $("form:focus-within, details[open], .map.live, .rsvp-dialog[open]")||(!invitationTime.preview&&$("form .send:disabled"))||
+          $("#msg").value||$("#guest-name").value||($("#rsvp-name").value&&$("#rsvp-name").getClientRects().length)){
         notice.textContent=phase==="thanks"?"감사장 보기":"오늘의 예식 안내 보기";
         notice.hidden=false;
       }else enterGuide(phase);

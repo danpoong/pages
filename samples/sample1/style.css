@@ -184,6 +184,41 @@ main section[id]{scroll-margin-top:env(safe-area-inset-top)}
 .people output{width:66px;text-align:center;font-size:16px}
 #rsvp .send{margin-top:18px}
 #rsvp .note:not(:empty){margin-top:14px}
+.rsvp-summary{max-width:380px;margin:26px auto 0;text-align:center}
+.rsvp-summary p,.rsvp-receipt p{white-space:pre-line;overflow-wrap:anywhere;font-size:16px;line-height:1.8}
+#rsvp .rsvp-summary .send{margin-top:26px}
+html.rsvp-open{overflow:hidden}
+.rsvp-dialog:not([open]){display:none}
+.rsvp-dialog{position:fixed;width:min(390px,calc(100% - 36px));max-width:none;max-height:calc(100% - 40px);max-height:calc(100dvh - 40px - env(safe-area-inset-top) - env(safe-area-inset-bottom));margin:auto;padding:0;border:1px solid var(--hair);border-radius:12px;background:var(--paper);color:var(--ink);overscroll-behavior:contain}
+.rsvp-dialog::backdrop{background:rgb(42 34 26 / 42%)}
+.rsvp-dialog .viewer-close{position:sticky;display:block;top:0;z-index:1;margin-left:auto;padding:0 18px;line-height:46px;color:var(--soft);font-size:14px;background:var(--paper)}
+.rsvp-content{padding:0 clamp(18px,6vw,30px) 14px;text-align:center}
+.rsvp-content .seal{display:block;height:42px;margin:-6px auto 18px}
+#rsvp-heading{font-size:21px;line-height:1.4;margin:0 0 18px}
+#rsvp-heading:focus,#day-title:focus{outline:none}
+.rsvp-prompt .rsvp-when,.rsvp-prompt .rsvp-where{line-height:1.8;font-size:16px}
+.rsvp-request{font-size:16px;line-height:1.7}
+.rsvp-request::before{content:"";display:block;height:1px;width:34px;margin:26px auto;background:var(--gold)}
+#rsvp .rsvp-dialog .send{margin-top:26px}
+.rsvp-dialog [data-today]{display:block;margin:4px auto 0;line-height:46px;color:var(--soft);font-size:14px}
+.rsvp-dialog.editing{width:min(410px,calc(100% - 28px))}
+.rsvp-dialog.editing .seal{display:none}
+.rsvp-dialog.editing .rsvp-content,.rsvp-receipt{padding-bottom:26px}
+.rsvp-dialog form{margin-top:24px;text-align:left}
+.rsvp-dialog .help,.rsvp-dialog .note{font-size:14px;line-height:1.65;text-align:center;text-wrap:pretty}
+.rsvp-dialog .people{margin:18px 0}
+.rsvp-dialog .people small{display:block;margin:0;font-size:13px}
+.rsvp-dialog .people output{width:56px}
+.rsvp-dialog .pick span{padding:0 4px}
+.rsvp-dialog .pick input:checked+span{font-weight:500;border-color:#917953}
+@media(max-width:360px){
+  .rsvp-dialog .pick span{font-size:13px}
+  .rsvp-dialog .people button{width:44px;height:44px}
+  .rsvp-dialog .rsvp-when,.rsvp-dialog .rsvp-where,.rsvp-dialog .rsvp-request{font-size:15px}
+}
+@media(prefers-reduced-motion:no-preference){
+  .rsvp-dialog[open],.rsvp-dialog[open]::backdrop{animation:show .32s ease-out}
+}
 
 /* 마음 전하실 곳 */
 .gift{padding:var(--gap) var(--side) 0}
