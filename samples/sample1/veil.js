@@ -83,6 +83,8 @@
 
   const ease = x => x * x * (3 - 2 * x);
   const clamp = x => Math.max(0, Math.min(1, x));
+  // Cross the screen edge at speed and keep moving beyond it.
+  const pullThrough = x => x < 1 ? x*x*(2-x) : x;
   const takeUp = 1680, pause = 220;
   const travelTime = 3840;
   const duration = travelTime + pause + takeUp / 2;
@@ -103,9 +105,10 @@
     const nudge = Math.sin(Math.PI*clamp(elapsed/1940))**2;
     const lead = ease(clamp((elapsed-120)/1580)) * (1-ease(clamp((elapsed-1700)/1550)));
     const unfurl = ease(clamp((elapsed-1310)/1270));
-    // The leading hem moves first. The rail takes up slack later.
-    const rail = ease(clamp((progress - .26) / .74));
-    const lift = ease(clamp(progress / .71));
+    // The hem clears the frame first. The cloth straightens as the rail follows.
+    const rail = pullThrough(Math.max(0, (progress - .26) / .74));
+    const hem = pullThrough(progress / .63);
+    const straighten = ease(clamp((progress - .43) / .35));
     const breeze = .72 * Math.sin(time / 1120) + .28 * Math.sin(time / 731);
     const rest = 1 - ease(clamp(progress / .67));
     const tension = Math.sin(progress * Math.PI);
@@ -116,8 +119,6 @@
       ctx.setTransform(side, 0, 0, 1, side > 0 ? 0 : width, 0);
       const motion = time / 1080 + side * .64;
       const lag = .8 * Math.sin(motion) + .2 * Math.sin(motion * 1.7);
-      const hem = .925 * lift + .075 * rail
-        - .081 * Math.exp(-(((progress - .81 - side*.022) / .069) ** 2)) * tension;
       const edgePath = glow > 0 ? new Path2D() : null;
       for (let row = 0; row < height; row++) {
         const y = row / height;
@@ -126,10 +127,11 @@
         const ripple = Math.sin(6.4*y - 10.8*progress + .6*side);
         const inertia = .056 * tension * tension * y * (.6 + .4*y) * ripple + .023 * side * tension * y;
         const trail = y*y*y*y;
-        const spread = trail + (weight-trail)*unfurl;
+        const spread = trail + (weight-trail)*unfurl + (y-weight)*straighten;
         const pull = rail + (hem-rail)*spread + .096*lead*trail + inertia*unfurl;
         const sway = .023 * nudge * y*y * Math.sin(elapsed/270 - 1.55*y + .68);
-        const edge = Math.max(0,.508*(1-pull) + side*(billow*rest+sway));
+        const edge = .508*(1-pull) + side*(billow*rest+sway);
+        if (edge <= 0) continue;
         const fold = .064*lag*y*rest + .036*tension*ripple*y
           + .028*nudge*y*Math.sin(elapsed/290 - y*1.85 + side*.87);
         const foldWidth = edge + Math.max(.009,.072 + .048*pull + fold);
@@ -144,7 +146,7 @@
     // Soft window light falls only on the cloth, never on the revealed photo.
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.globalCompositeOperation = 'source-atop';
-    const shift = height * (.043 * breeze + .14 * lift);
+    const shift = height * (.043 * breeze + .14 * ease(clamp(progress / .71)));
     const sun = ctx.createLinearGradient(0, shift, width*.32, height + shift);
     sun.addColorStop(0, '#8d683e24');
     sun.addColorStop(.14, '#b38a5614');
