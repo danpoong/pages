@@ -96,27 +96,8 @@
   window.addEventListener("load",queue);
   frame();
 
-  var roll=$("#album"), back=$("#album-prev"), forward=$("#album-next"), position=$("#album-count");
-  function step(){return roll.children[1].offsetLeft-roll.children[0].offsetLeft}
-  function current(){return Math.max(0,Math.min(roll.children.length-1,Math.round(roll.scrollLeft/step())))}
-  function updateAlbum(){
-    var i=current(), label=(i+1)+" / "+roll.children.length;
-    if(position.textContent!==label)position.textContent=label;
-    back.disabled=i===0;
-    forward.disabled=i===roll.children.length-1;
-  }
-  function moveAlbum(delta){
-    roll.scrollTo({left:(current()+delta)*step(),behavior:still?"auto":"smooth"});
-  }
-  back.onclick=function(){moveAlbum(-1)};
-  forward.onclick=function(){moveAlbum(1)};
-  roll.addEventListener("scroll",updateAlbum,{passive:true});
-  window.addEventListener("resize",updateAlbum);
-  $(".album-bar").hidden=false;
-  updateAlbum();
-
   /* ---------- 사진 크게 보기 ---------- */
-  var album=roll.querySelectorAll("[data-photo]");
+  var album=document.querySelectorAll("#album [data-photo]");
   var viewer=$("#viewer"), reel=$("#reel"), count=$("#v-count"), prev=$("#v-prev"), next=$("#v-next");
   var behind=[$("main"),$(".last"),bar], at=0, opener=null, built=false;
 

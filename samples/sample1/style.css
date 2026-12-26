@@ -90,23 +90,30 @@ a.link,button.link{display:inline-block;line-height:46px;background:linear-gradi
 .city-view{position:absolute;inset:0;overflow:hidden}
 .city-view img{position:absolute;bottom:0;left:50%;max-width:none;height:var(--H);width:calc(var(--H)*1.458);margin-left:calc(var(--H)*-.7042);transform-origin:51% 80%}
 
-/* 사진 */
-.photos{padding:var(--gap) 0 0}
-.photos h2{padding:0 var(--side) var(--near)}
-/* 같은 크기로 넘기고, 누르면 원본 비율로 보여 준다. */
-.album{display:flex;gap:12px;padding:0 var(--side);overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
-.album::-webkit-scrollbar{display:none}
-.album a{flex:0 0 100%;min-width:0;scroll-snap-align:center;scroll-snap-stop:always}
-.album img{width:100%;height:auto;aspect-ratio:4/5;object-fit:cover}
-.a-shades img{object-position:40% center}
-.album-bar{display:flex;justify-content:center;align-items:center;margin-top:12px}
-.album-bar button{width:52px;height:48px}
-.album-bar button:disabled{opacity:.25}
-.album-bar svg{width:20px;height:20px;fill:none;stroke:currentColor;margin:auto;display:block}
-.album-bar p{min-width:64px;text-align:center;font-size:15px}
-@media (min-width:560px){
-  .photos{max-width:calc(520px + 2 * var(--side));margin:auto}
-  .album img{aspect-ratio:1}
+/* 사진: 인물 쌍은 같은 줄, 가로 사진은 두 장을 쌓거나 넓게 배치한다. */
+.photos{padding:var(--gap) 20px 0}
+.photos h2{margin-bottom:var(--near)}
+.album{--gutter:clamp(6px,1.8vw,12px);max-width:620px;margin:auto}
+.album,.album>div{display:grid;gap:var(--gutter);grid-template-columns:minmax(0,1fr)}
+.album>div{min-width:0}
+.album a{position:relative;overflow:hidden;border-radius:3px;background:#eee9e1}
+.album img{position:absolute;inset:0;height:100%;object-fit:cover}
+.album .album-cover{aspect-ratio:1.49}
+.album .album-pair{grid-template-columns:1fr 1fr;aspect-ratio:1.35}
+.album .album-salon{grid-template-columns:48fr 52fr;grid-template-rows:1fr 1fr;aspect-ratio:1.4}
+.album-salon a:first-child{grid-row:span 2}
+.album .album-window{grid-template-columns:repeat(6,1fr);grid-template-rows:4fr 3fr;aspect-ratio:1.27}
+.album-window a{grid-column:span 3}
+.album-window a:first-child{grid-column:span 4}
+.album-window a:nth-child(2){grid-column:span 2}
+.album .album-night{grid-template-columns:32fr 68fr;aspect-ratio:2.15}
+@media (min-width:900px){
+  .album{grid-template-columns:1fr 1fr;max-width:1020px}
+  .album>div{width:100%}
+  .album .album-cover,.album .album-night{aspect-ratio:1.35}
+  .album .album-salon,.album .album-window{aspect-ratio:1.29}
+  .album .album-night{grid-template-columns:43fr 57fr}
+  .album-night [data-photo="night"] img{object-position:51% 80%}
 }
 /* 오시는 길: 선 대신 여백과 크기로 나눈다 */
 .way{padding:var(--gap) var(--side) 0}
