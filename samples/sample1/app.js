@@ -62,7 +62,7 @@
         if(e.isIntersecting){e.target.classList.add("seen");seen.unobserve(e.target)}
       });
     },{rootMargin:"0px 0px -18% 0px",threshold:.2});
-    [$(".poem"),$(".week"),$(".walk.first")].forEach(function(el){seen.observe(el)});
+    [$(".week"),$(".walk.first")].forEach(function(el){seen.observe(el)});
 
     var near=new IntersectionObserver(function(list){
       list.forEach(function(e){
@@ -71,7 +71,7 @@
       queue();
     },{rootMargin:"30% 0px"});
     tracks.forEach(function(t){near.observe(t.el)});
-  }else{[".poem",".week",".walk.first"].forEach(function(s){$(s).classList.add("seen")})}
+  }else{[".week",".walk.first"].forEach(function(s){$(s).classList.add("seen")})}
 
   var queued=false, viewH=window.innerHeight, viewW=window.innerWidth;
   function frame(){

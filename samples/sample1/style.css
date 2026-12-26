@@ -67,9 +67,6 @@ a.link,button.link{display:inline-block;line-height:46px;background:linear-gradi
 .family{display:grid;grid-template-columns:max-content max-content max-content;align-items:baseline;column-gap:.52em;margin-top:21px;line-height:1.65;white-space:nowrap}
 .family small{font-size:.86em;text-align:center;color:var(--soft)}
 .family b{font-weight:500}
-.ready .poem span{opacity:.1;transition:opacity var(--take) var(--slow)}
-.ready .poem.seen span{opacity:1}
-.poem span:nth-of-type(2){transition-delay:.2s}.poem span:nth-of-type(3){transition-delay:.4s}.poem span:nth-of-type(4){transition-delay:.6s}.poem span:nth-of-type(5){transition-delay:.8s}.poem span:nth-of-type(6){transition-delay:1s}
 
 /* 예식 */
 .day{padding:var(--gap) var(--side)}
@@ -286,28 +283,28 @@ html.veiled{overflow:hidden}
 .veil::backdrop{background:transparent}
 .veil-open{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation;outline-offset:-8px}
 .veil:not(.lifting) .veil-open{background:#faf5ed}
-.veil-skip{isolation:isolate;position:absolute;top:calc(8px + env(safe-area-inset-top));right:calc(8px + env(safe-area-inset-right));height:44px;padding:0 14px;display:flex;align-items:center;gap:7px;color:#76542d;font-size:11px;letter-spacing:.16em;touch-action:manipulation}
-.veil-skip svg{width:6px;height:10px}
+.veil-skip{isolation:isolate;position:absolute;top:calc(8px + env(safe-area-inset-top));right:calc(8px + env(safe-area-inset-right));height:48px;padding:0 16px;display:flex;align-items:center;gap:7px;color:#76542d;font-size:12px;font-weight:500;letter-spacing:.16em;touch-action:manipulation}
+.veil-skip svg{width:7px;height:11px}
 .veil-skip:active{opacity:.65}
-.veil-skip::before{content:"";position:absolute;inset:9px 5px;border-radius:14px;background:#fffaf2e6;z-index:-1;opacity:0}
+.veil-skip::before{content:"";position:absolute;inset:9px 5px;border-radius:15px;background:#fffaf2e6;z-index:-1;opacity:.64}
 .veil.lifting .veil-skip::before{opacity:1;transition:opacity .55s ease 3.05s}
 .tulle{position:absolute;inset:0;pointer-events:none;width:100%;height:100%}
 .vow,.touch{position:absolute;left:0;width:100%;display:grid;justify-items:center}
 .veil.lifting .veil-open{outline:none}
-.vow{top:46%;transform:translateY(-50%);color:#805d30;--curve:cubic-bezier(.22,.68,.24,1)}
+.vow{top:44%;transform:translateY(-50%);color:#805d30;--curve:cubic-bezier(.22,.68,.24,1)}
 .vow .promise{font:400 clamp(10px,2.9vw,13px)/1.5 Georgia,"Times New Roman",serif;letter-spacing:.255em;text-indent:.255em;text-transform:uppercase;color:#76512a;animation:appear 1.68s ease-in-out 168ms both}
-.vow .signature{width:min(72vw,344px,48vh);margin-top:clamp(20px,4vh,42px);height:auto;display:block;aspect-ratio:680/430}
+.vow .signature{width:min(72vw,344px,48vh);margin-top:clamp(14px,2.8vh,30px);height:auto;display:block;aspect-ratio:680/430}
 .vow small{display:flex;align-items:center;justify-content:center;gap:1em;font:400 clamp(16px,4.45vw,20px)/1.5 Georgia,"Times New Roman",serif;letter-spacing:.15em;margin-top:clamp(22px,4vh,44px);color:#73532e}
 .vow small span{text-indent:.15em;animation:appear 1.68s ease-in-out 168ms both}
 .vow small:before,.vow small:after{content:"";width:clamp(38px,14vw,76px);height:1px;background:linear-gradient(90deg,#b7915100,#a87b3c);transform-origin:right;animation:line 1.68s ease-in-out 168ms both,appear 1.68s ease-in-out 168ms both}
 .vow small:after{background:linear-gradient(90deg,#a87b3c,#b7915100);transform-origin:left}
-.touch{bottom:13%;letter-spacing:.1em;text-indent:.1em;line-height:1.8;font-size:14px;color:#79582e}
+.touch{bottom:max(11%,env(safe-area-inset-bottom));letter-spacing:.1em;text-indent:.1em;line-height:1.8;font-size:14px;color:#79582e}
 
 @keyframes appear{from{opacity:0}to{opacity:1}}
 @keyframes ink{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
 @keyframes line{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @media(max-height:550px){
-  .vow{top:44%}.vow .signature{width:min(62vw,41vh);margin-top:10px}
+  .vow .signature{width:min(62vw,41vh);margin-top:10px}
   .vow .promise{font-size:10px}.vow small{margin-top:8px;font-size:15px}.touch{bottom:5%}
 }
 
