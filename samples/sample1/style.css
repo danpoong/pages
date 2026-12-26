@@ -54,10 +54,12 @@ a.link,button.link{display:inline-block;line-height:46px;background:linear-gradi
 .open-where{grid-column:1/-1;margin-top:10px}
 
 /* 초대글 */
-.invite{padding:var(--gap) var(--side) 0;display:grid;justify-content:end}
-.poem{font-weight:300;font-size:clamp(15px,4.35vw,17px);line-height:2.1}
-.family{margin-top:var(--mid);line-height:2.05;white-space:nowrap}
-.family b{font-weight:400;margin-left:.45em}
+.invite{padding:var(--gap) var(--side) 0;display:grid;justify-items:center}
+.seal{width:48px;margin-bottom:var(--mid);color:#625951}
+.poem{text-align:center;font-weight:300;font-size:clamp(15px,4.35vw,17px);line-height:2.1}
+.family{display:grid;grid-template-columns:max-content max-content max-content;align-items:baseline;column-gap:.52em;margin-top:var(--mid);line-height:2.25;white-space:nowrap}
+.family small{font-size:.86em;text-align:center;color:var(--soft)}
+.family b{font-weight:400}
 .ready .poem span{opacity:.1;transition:opacity var(--take) var(--slow)}
 .ready .poem.seen span{opacity:1}
 .poem span:nth-of-type(2){transition-delay:.2s}.poem span:nth-of-type(3){transition-delay:.4s}.poem span:nth-of-type(4){transition-delay:.6s}.poem span:nth-of-type(5){transition-delay:.8s}.poem span:nth-of-type(6){transition-delay:1s}
@@ -101,7 +103,6 @@ a.link,button.link{display:inline-block;line-height:46px;background:linear-gradi
   .photos{max-width:calc(520px + 2 * var(--side));margin:auto}
   .album img{aspect-ratio:1}
 }
-.day-text .flower-note{font-size:15px;color:var(--soft);margin-top:12px}
 /* 오시는 길: 선 대신 여백과 크기로 나눈다 */
 .way{padding:var(--gap) var(--side) 0}
 .place{margin-top:var(--near)}
@@ -245,7 +246,6 @@ textarea{resize:none;min-height:128px}
   .open h1,.open-who,.open-where{font-size:clamp(19px,1.45vw,26px)}
   .open-when{font-size:clamp(32px,3.4vw,48px)}
   .open-where{margin-top:18px}
-  .invite{padding:var(--gap) 0 0;justify-content:start;margin-left:46vw}
   .poem{font-size:19px}
   .day{--col:calc((54vw - var(--side))/7);margin:0 var(--side) 0 46vw;padding:var(--gap) 0}
   .day h2{font-size:38px}
@@ -277,45 +277,27 @@ html.veiled{overflow:hidden}
 .veil::backdrop{background:transparent}
 .veil button{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation;outline-offset:-8px}
 .mist,.tulle{position:absolute;inset:0;pointer-events:none}
-.mist{background:linear-gradient(#fffbf43b,#fffaf272 40%,#fffaf5 68%);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
+.mist{background:linear-gradient(#fffdfa38,#fff9f179 40%,#fffaf4 68%);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .tulle{
   --mirror:1;
-  inset:-4% auto -4% 0;width:50.2%;
-  transform:scaleX(var(--mirror));
+  inset:-5% auto -5% 0;width:50.1%;
+  transform:scaleX(var(--mirror)) translateX(0) skewX(0deg);
   background:
-    repeating-linear-gradient(57deg,#fff5 0 .5px,transparent 1px 3px),
-    linear-gradient(98deg,#fff9,#bc9e791f 15%,#fff9 22%,transparent 33%,#fff9 54%,#c5ac8622 62%,#fff9 68%,transparent 84%,#fffc),
-    #fffaf593;
-  box-shadow:inset -2px 0 #fffc,inset -7px 0 #fff6;
+    radial-gradient(ellipse at 100% 49%,#fffcf6ec,transparent 65%),
+    linear-gradient(101deg,#fff9 5%,#aa89591f 16%,#fffe 24%,transparent 37%,#fffd 49%,#bd9b6f24 60%,#fff9 68%,transparent 85%,#fffb),
+    linear-gradient(78deg,#fff9,#f9f3eabf 33%,#fff9 48%,#f9f3eacc);
+  box-shadow:inset -1px 0 #fff9,inset -5px 0 #fff4;
+  transition:transform 2.15s cubic-bezier(.38,.03,.23,1);
 }
 .tulle + .tulle{--mirror:-1;left:auto;right:0}
 .vow,.touch{position:absolute;left:0;width:100%;display:grid;justify-items:center}
-.vow{top:48%;transform:translateY(-50%);font:300 clamp(24px,7vw,34px)/1.5 "Invite Num","Invite Maru",serif;letter-spacing:.09em}
-.vow img{width:min(64vw,310px,46vh)}
-.vow small{margin-top:24px;font-size:16px;letter-spacing:.035em}
-.touch{bottom:12%;font-size:14px;letter-spacing:.14em}
+.vow{top:47%;transform:translateY(-50%)}
+.vow img{width:min(72vw,344px,48vh)}
+.vow small{margin-top:22px;font-size:19px;letter-spacing:.035em}
+.touch{bottom:12%;font-size:16px;letter-spacing:.025em;color:#473b32}
 .touch::after{content:"";width:1px;height:clamp(18px,5vh,52px);margin-top:14px;background:linear-gradient(#987640,transparent)}
 @media(max-height:480px){.touch{bottom:4%}.touch::after{display:none}.vow small{margin-top:6px}}
-.lifting .vow,.lifting .touch{opacity:0;transition:opacity .24s}
-.lifting .mist{opacity:0;transition:opacity .48s .1s}
-.lifting .tulle{animation:part 1.55s .08s cubic-bezier(.45,0,.22,1) both}
-.lifting .tulle + .tulle{animation-delay:.15s}
-@keyframes part{
-  0%{transform:scaleX(var(--mirror)) translateX(0)}
-  40%{transform:scaleX(var(--mirror)) translateX(-29%) skewX(-6deg);
-      border-radius:0 12% 65% 0 / 0 36% 55% 0}
-  72%{transform:scaleX(var(--mirror)) translateX(-72%) skewX(-3deg);
-      border-radius:0 40% 16% 0 / 0 60% 35% 0}
-  100%{transform:scaleX(var(--mirror)) translateX(-104%)}
-}
+.lifting .vow,.lifting .touch{opacity:0;transition:opacity .34s}
+.lifting .mist{opacity:0;transition:opacity .85s}
+.lifting .tulle{transform:scaleX(var(--mirror)) translateX(-105%) skewX(-1deg)}
 .veil.lifting button{outline:none}
-.lifting .tulle::after{
-  content:"";position:absolute;right:4%;bottom:50%;width:9px;height:12px;
-  background:white;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);
-  animation:glint .65s .27s both;
-}
-.lifting .tulle + .tulle::after{bottom:58%;animation-delay:.46s}
-@keyframes glint{
-  0%,100%{opacity:0;transform:scale(.2)}
-  45%{opacity:1;transform:scale(1.4)}
-}

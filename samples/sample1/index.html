@@ -33,7 +33,7 @@
     <span class="mist"></span>
     <span class="tulle"></span><span class="tulle"></span>
     <span class="vow">
-      <img src="/assets/sample1/names.svg" width="409" height="276" alt="Jihong Yoojin">
+      <img src="/assets/sample1/names.svg?v=2" width="680" height="430" alt="Jihong Yoojin">
       <small>2027. 03. 13</small>
     </span>
     <span class="touch">터치해서 열기</span>
@@ -52,7 +52,9 @@
   veil.addEventListener('cancel', finish);
   veil.querySelector('button').addEventListener('click', () => {
     veil.classList.add('lifting');
-    setTimeout(finish, 1700);
+    const panel = veil.querySelector('.tulle');
+    panel.addEventListener('transitionend', finish, {once:true});
+    setTimeout(() => { if (veil.open) finish(); }, 2500);
   }, {once:true});
   window.addEventListener('hashchange', finish);
   veil.showModal();
@@ -77,8 +79,15 @@
 </header>
 
 <section class="invite" id="invite" aria-label="초대글">
-  <p class="poem"><span>서로를 마주보다가</span><br><span>어느덧 같은 방향을 보게 되었고</span><br><span>매일 소중하게 아껴주고 싶은 마음에</span><br><span>이제는 함께 걸어보려고 합니다.</span><br><span>따스한 응원으로 지켜봐주신다면</span><br><span>오래도록 기억하겠습니다.</span></p>
-  <p class="family"><span>안상훈 · 김영미의 아들 <b>안지홍</b></span><br><span>황치환 · 오주은의 딸 <b>황유진</b></span></p>
+  <svg class="seal" viewBox="0 0 68 90" aria-hidden="true" fill="currentColor">
+    <ellipse cx="34" cy="45" rx="32" ry="43" fill="none" stroke="currentColor"/>
+    <path d="M17 15h14v1h-5v15c0 10-11 9-11 4 0-2 3-2 3 0 0 4 5 2 5-3V16h-6zM32 51h11v1h-4l7 10 7-10h-4v-1h9v1h-3l-8 12v9h5v1H39v-1h5v-9l-9-12h-3z"/>
+    <path d="M14 63Q18 54 32 46T51 24" fill="none" stroke="currentColor"/>
+    <path d="M24 51Q18 49 17 40Q22 45 24 51M31 47Q28 41 34 32Q34 43 31 47M31 47Q37 42 44 44Q38 47 31 47M43 38Q42 29 52 18Q50 31 43 38M44 37Q48 31 57 30Q52 36 44 37"/>
+  </svg>
+  <p class="poem"><span>서로를 마주보다가 어느덧</span><br><span>같은 방향을 보게 되었고</span><br><span>매일 소중하게 아껴주고 싶은 마음에</span><br><span>이제는 함께 걸어보려고 합니다.</span><br><br><span>따스한 응원으로 지켜봐주신다면</span><br><span>오래도록 기억하겠습니다.</span></p>
+  <p class="family"><span>안상훈 · 김영미</span><small>의 아들</small><b>안지홍</b>
+    <span>황치환 · 오주은</span><small>의 딸</small><b>황유진</b></p>
 </section>
 
 <section class="day" id="day" aria-labelledby="day-title">
@@ -87,7 +96,6 @@
   <div class="day-text">
     <h2 id="day-title"><time datetime="2027-03-13T15:00:00+09:00">3월 13일 토요일<br>오후 3시</time></h2>
     <p>빌라드지디 논현<br>1층 웨딩홀</p>
-    <p class="flower-note">화환 반입이 되지 않습니다.</p>
     <a class="link" href="/assets/sample1/wedding.ics" type="text/calendar">캘린더에 추가</a>
     <i class="thread" aria-hidden="true"></i>
   </div>
@@ -130,6 +138,7 @@
     <dl class="rides">
       <div><dt>셔틀</dt><dd><p>강남구청역 2번 출구에서 <span class="nb">20m 직진,</span> <span class="nb">버스승강장 옆</span></p><p>오후 2시부터 10분 간격 운행</p></dd></div>
       <div><dt>주차</dt><dd><p>SK허브블루 지하주차장, <span class="nb">강남구청역 2번 출구 앞</span></p><p>2시간 무료, <span class="nb">초과 시 10분당 1,000원</span></p><p class="soft">현장 발렛파킹이 가능하나, <span class="nb">지하주차장 이용을 권장합니다.</span></p></dd></div>
+      <div><dt>화환</dt><dd>예식장 내 화환 반입이 되지 않습니다.</dd></div>
     </dl>
   </div>
 </section>
