@@ -11,7 +11,7 @@
   --side:28px;
   --vh:100vh;
   /* 간격은 세 단계만: 단락 사이, 묶음 사이, 제목과 내용 사이 */
-  --gap:clamp(60px,9vh,80px);
+  --gap:clamp(76px,calc(9vh + 16px),96px);
   --mid:34px;
   --near:20px;
   --slow:cubic-bezier(.3,.05,.15,1);
@@ -41,7 +41,8 @@ h2{font-size:18px;font-weight:500;line-height:1.35;letter-spacing:-.025em;text-a
 .caption{display:block;font-size:10px;line-height:1.2;font-weight:500;color:#78664e;text-transform:uppercase;letter-spacing:.21em;text-indent:.21em;margin-bottom:6px}
 a.link,button.link{display:inline-block;line-height:46px;background:linear-gradient(currentColor,currentColor) 0 calc(100% - 9px)/100% 1px no-repeat}
 
-/* 바로가기: 위로 올릴 때만 */
+/* 표지의 영문 이름을 지나면 스크롤 방향과 관계없이 상단에 고정 */
+main section[id]{scroll-margin-top:env(safe-area-inset-top)}
 .bar{position:fixed;z-index:5;top:0;left:0;right:0;display:flex;justify-content:space-between;background:var(--paper);border-bottom:1px solid var(--hair);padding:env(safe-area-inset-top) calc(var(--side) - 8px) 0;transform:translateY(-101%);visibility:hidden;transition:transform .45s var(--slow),visibility 0s .45s}
 .bar.on,.bar:focus-within{transform:none;visibility:visible;transition-delay:0s}
 .bar a{padding:0 5px;min-width:44px;text-align:center;font-size:14px;line-height:50px;white-space:nowrap}
@@ -50,20 +51,20 @@ a.link,button.link{display:inline-block;line-height:46px;background:linear-gradi
 .open{text-align:center}
 .open-date{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:14px;padding:22px var(--side) 16px;max-width:510px;margin:auto}
 .open-date img{width:clamp(126px,37vw,164px);height:auto;filter:brightness(.65) saturate(.55)}
-.open-date span{font-size:10px;letter-spacing:.16em;color:var(--soft);display:flex;align-items:center;gap:9px;white-space:nowrap}
+.open-date span{font-size:11px;letter-spacing:.16em;color:var(--soft);display:flex;align-items:center;gap:9px;white-space:nowrap}
 .open-date span:first-child::after,.open-date span:last-child::before{content:"";height:1px;flex:1;background:var(--gold)}
 .open-photo{height:clamp(86vw,calc(var(--vh) - 268px),134vw);margin:0 20px;border-radius:50% 50% 2px 2px / 29% 29% 2px 2px;overflow:hidden;position:relative;background:#e9ebe0;outline:1px solid var(--gold);outline-offset:5px}
 .open-photo img{position:absolute;inset:0;height:100%;object-fit:cover;object-position:55% 40%}
-.open-text{padding:24px 16px 0;font-size:15px;color:var(--soft)}
+.open-text{padding:24px 16px 0;font-size:17px;color:var(--soft)}
 .open h1{font-size:19px;letter-spacing:.08em;color:var(--ink);line-height:1.35;margin-bottom:8px}
 .open h1 span{margin:0 .38em;font-weight:400;color:#968062}
 .open-when,.open-where{line-height:1.5}
 /* 초대글 */
 .invite{padding:var(--gap) var(--side) 0;display:grid;justify-items:center}
 .seal{width:32px;margin-bottom:14px;color:#917953}
-.invite h2{margin-bottom:18px;font-size:18px}
-.poem{text-align:center;font-size:15px;line-height:1.6}
-.poem .stanza{display:inline-block;margin-top:12px}
+.invite h2{margin-bottom:22px;font-size:21px}
+.poem{text-align:center;font-size:18px;line-height:1.75}
+.poem .stanza{display:inline-block;margin-top:16px}
 .family::before{content:"";width:30px;height:1px;background:var(--gold);grid-column:1/-1;justify-self:center;margin-bottom:18px}
 .family{display:grid;grid-template-columns:max-content max-content max-content;align-items:baseline;column-gap:.52em;margin-top:21px;line-height:1.65;white-space:nowrap}
 .family small{font-size:.86em;text-align:center;color:var(--soft)}
@@ -250,6 +251,7 @@ textarea{resize:none;min-height:128px}
 
 /* 좁은 폰 */
 @media (max-width:350px){
+  .poem{font-size:17px}
   .maps a{gap:4px;font-size:12px}
   .maps img{width:16px;height:16px}
   .open-date{gap:8px;padding-inline:18px}
@@ -268,8 +270,11 @@ textarea{resize:none;min-height:128px}
 
 /* 넓은 화면 */
 @media (min-width:900px){
-  :root{--side:max(48px,6vw);--gap:100px;--mid:42px;--near:24px}
-  body,.poem{font-size:16px}
+  :root{--side:max(48px,6vw);--gap:116px;--mid:42px;--near:24px}
+  body{font-size:16px}
+  .open-text{font-size:18px}
+  .invite h2{font-size:23px}
+  .poem{font-size:19px}
   h2,.open h1{font-size:21px}
   .day{max-width:500px;margin:auto;padding:var(--gap) 0}
   .day h2,.day-place{font-size:16px}

@@ -40,8 +40,8 @@
   updateCountdown();
 
   /* ---------- 스크롤에 붙은 움직임 ---------- */
-  var bar=$(".bar"), open=$(".open");
-  var tracks=[], lastY=window.pageYOffset;
+  var bar=$(".bar"), coverNames=$(".open-date");
+  var tracks=[];
 
   // el이 화면 근처에 있을 때만 fn(요소 위치, 화면 높이)을 부른다
   function track(el,fn){tracks.push({el:el,fn:fn,near:true})}
@@ -109,14 +109,11 @@
   var queued=false, viewH=window.innerHeight, viewW=window.innerWidth;
   function frame(){
     queued=false;
-    var y=window.pageYOffset;
+    var pastCover=coverNames.getBoundingClientRect().bottom<=0;
     var active=tracks.filter(function(t){return t.near});
     var rects=active.map(function(t){return t.el.getBoundingClientRect()});
     active.forEach(function(t,i){t.fn(rects[i],viewH)});
-    if(Math.abs(y-lastY)>6){
-      bar.classList.toggle("on",y<lastY&&y>open.offsetHeight*.75);
-      lastY=y;
-    }
+    bar.classList.toggle("on",pastCover);
   }
   function queue(){if(!queued){queued=true;requestAnimationFrame(frame)}}
   window.addEventListener("scroll",queue,{passive:true});
