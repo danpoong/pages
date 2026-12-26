@@ -41,8 +41,9 @@ await cp(here('./photos/'), here(out + 'assets/photos/'), { recursive: true });
 await cp(here('./admin/'), here(out + 'assets/admin/'), { recursive: true });
 for (const file of ['rsvp.js', 'common.js']) await cp(here('./samples/' + file), here(out + 'assets/' + file));
 const escape = text => text.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-const accounts = Object.entries(JSON.parse(await readFile(here('./accounts.json'), 'utf8'))).map(([side, people]) =>
-  '<details><summary>' + escape(side) + '</summary><ul>' + people.map(({ who, name, bank, number }) => {
+const accountData = JSON.parse(await readFile(here('./accounts.json'), 'utf8'));
+const accounts = name => Object.entries(accountData).map(([side, people]) =>
+  '<details><summary>' + escape(name === 'sample1' ? side.replace(/측$/, ' 측') + ' 계좌번호' : side) + '</summary><ul>' + people.map(({ who, name, bank, number }) => {
     if (!bank !== !number || (number && !/^[\d-]+$/.test(number))) throw new Error('Check the account of ' + name);
     const text = escape(bank + ' ' + number), person = escape(who + ' ' + name);
     return '<li><p><span>' + escape(who) + '</span> ' + escape(name) + '</p>' + (number
@@ -51,7 +52,7 @@ const accounts = Object.entries(JSON.parse(await readFile(here('./accounts.json'
   }).join('') + '</ul></details>').join('\n    ');
 const map = (await readFile(here('./samples/map.html'), 'utf8')).trim();
 const sample = async name => matchOnce(matchOnce(await readFile(here('./samples/' + name + '/index.html'), 'utf8'),
-  '<!-- accounts -->', accounts), '<!-- map -->', map);
+  '<!-- accounts -->', accounts(name)), '<!-- map -->', map);
 const samples = (await readdir(here('./samples/'), { withFileTypes: true })).filter(d => d.isDirectory()).map(d => d.name);
 for (const name of samples) {
   const source = here('./samples/' + name + '/');
@@ -62,6 +63,11 @@ for (const name of samples) {
   });
   // A cached subset can lack characters added to the invitation later.
   if (name === 'sample1') {
+    // Use the calendar's instant for the first paint as well as the countdown.
+    const [, ceremony] = html.match(/<time datetime="([^"]+)"/);
+    if (!Number.isFinite(Date.parse(ceremony))) throw new Error('Invalid ceremony time');
+    const schedule = await readFile(new URL('schedule.js', source), 'utf8');
+    html = matchOnce(html, '<!-- schedule -->', '<script data-ceremony="' + escape(ceremony) + '">' + schedule + '</script>');
     const version = data => createHash('sha256').update(data).digest('hex').slice(0, 12);
     const assets = 'assets/' + name + '/';
     let css = await readFile(new URL('style.css', source), 'utf8');

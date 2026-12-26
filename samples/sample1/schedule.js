@@ -1,0 +1,33 @@
+// Inlined before the body so even a slow connection opens on the right page.
+const invitationTime = (() => {
+  const ceremony = Date.parse(document.currentScript.dataset.ceremony);
+  const day = 86400000, kst = 9 * 3600000;
+  const koreanDay = ms => Math.floor((ms + kst) / day);
+  const midnight = koreanDay(ceremony) * day - kst;
+  const tomorrow = midnight + day;
+  function phaseAt(ms) {
+    if (ms < midnight) return 'before';
+    if (ms < ceremony) return 'today';
+    if (ms < tomorrow) return 'started';
+    return 'thanks';
+  }
+
+  // Local previews run at normal speed, including across Korean midnight.
+  let offset = 0;
+  if (['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) {
+    const preview = new URLSearchParams(location.search).get('preview');
+    if (/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d$/.test(preview)) {
+      const start = Date.parse(preview + '+09:00');
+      if (Number.isFinite(start)) offset = start - Date.now();
+    }
+  }
+  const now = () => Date.now() + offset;
+  const root = document.documentElement;
+  const phase = phaseAt(now());
+  root.classList.add('js');
+  root.dataset.phase = phase;
+  const full = /^#(full|top|invite|photos|day)$/.test(location.hash) ||
+    (phase === 'thanks' && /^#(way|rides|gift)$/.test(location.hash));
+  root.classList.toggle('compact', phase !== 'before' && !full);
+  return { ceremony, koreanDay, now, phaseAt, midnight, tomorrow };
+})();

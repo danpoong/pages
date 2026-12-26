@@ -7,15 +7,13 @@
   var ease=function(v){return v*v*(3-2*v)};
 
   /* ---------- 예식까지 남은 시간 ---------- */
-  var ceremony=Date.parse($("#day-title time").dateTime);
+  var ceremony=invitationTime.ceremony;
   var countdown=$(".countdown"), title=$("#countdown-title"), clock=$(".clock");
   var digits=clock.querySelectorAll("b"), tick;
-  var dayMs=86400000, kstOffset=9*3600000;
-  function koreanDay(ms){return Math.floor((ms+kstOffset)/dayMs)}
   function updateCountdown(){
     clearTimeout(tick);
-    if(document.hidden||!Number.isFinite(ceremony))return;
-    var now=Date.now(), days=koreanDay(ceremony)-koreanDay(now);
+    if(document.hidden||compact()||!Number.isFinite(ceremony))return;
+    var now=invitationTime.now(), days=invitationTime.koreanDay(ceremony)-invitationTime.koreanDay(now);
     var seconds=Math.ceil((ceremony-now)/1000);
     var message=days>1?"두 사람이 부부가 되기까지":
       days===1?"내일, 저희 결혼합니다.":
@@ -25,7 +23,7 @@
     clock.hidden=seconds<=0;
     if(seconds<=0){
       // 예식 시각이 지나면 다음 한국 자정에 한 번만 갱신한다.
-      if(days===0)tick=setTimeout(updateCountdown,dayMs-(now+kstOffset)%dayMs);
+      if(days===0)tick=setTimeout(updateCountdown,invitationTime.tomorrow-now);
       return;
     }
     var values=[Math.floor(seconds/86400),Math.floor(seconds/3600)%24,Math.floor(seconds/60)%60,seconds%60];
@@ -35,9 +33,69 @@
     });
     tick=setTimeout(updateCountdown,1000-now%1000);
   }
-  document.addEventListener("visibilitychange",updateCountdown);
-  window.addEventListener("pageshow",updateCountdown);
-  updateCountdown();
+  /* ---------- 같은 주소에서 한국 날짜에 맞게 안내 전환 ---------- */
+  var notice=$("#new-guide"), phaseTimer, more=$(".route-toggle");
+  function compact(){return root.classList.contains("compact")}
+  more.addEventListener("click",function(){
+    var expanded=$("#way").classList.toggle("expanded");
+    more.setAttribute("aria-expanded",String(expanded));
+    more.textContent=expanded?"상세 안내 접기":"교통·주차 상세 안내";
+  });
+  function showGuide(show){
+    root.classList.toggle("compact",show);
+    root.classList.toggle("ready",tracks.length>0&&!show);
+    var target=$(show?"#guide":"#full");
+    target.focus({preventScroll:true});
+    window.scrollTo({top:0,behavior:"instant"});
+    updateCountdown();
+    queue();
+  }
+  function enterGuide(phase){
+    var veil=$(".veil");
+    if(veil.open){veil.classList.remove("lifting");veil.close()}
+    notice.hidden=true;
+    root.dataset.phase=phase;
+    history.replaceState(null,"","#guide");
+    showGuide(true);
+  }
+  function refresh(){
+    clearTimeout(phaseTimer);
+    if(document.hidden){clearTimeout(tick);return}
+    var now=invitationTime.now(), phase=invitationTime.phaseAt(now);
+    var current=root.dataset.phase;
+    if(phase==="started"&&current==="today"){
+      root.dataset.phase=phase;
+    }else if(phase!==current){
+      // Keep reading position, open photos and unfinished forms through midnight.
+      if(window.scrollY>1||root.classList.contains("locked")||
+          $("form:focus-within, form .send:disabled, details[open], .way.expanded, .map.live")||
+          $("#msg").value||$("#guest-name").value||$("#rsvp-name").value){
+        notice.textContent=phase==="thanks"?"감사장 보기":"오늘의 예식 안내 보기";
+        notice.hidden=false;
+      }else enterGuide(phase);
+    }
+    updateCountdown();
+    var next=phase==="before"?invitationTime.midnight:phase==="today"?ceremony:invitationTime.tomorrow;
+    if(next>now)phaseTimer=setTimeout(refresh,Math.min(next-now,86400000));
+  }
+  notice.addEventListener("click",function(){enterGuide(invitationTime.phaseAt(invitationTime.now()))});
+  window.addEventListener("hashchange",function(){
+    if(root.dataset.phase==="before")return;
+    if(location.hash==="#guide"||!location.hash)return showGuide(true);
+    if(location.hash==="#full")return showGuide(false);
+    // The same #words or #way can be opened in either view. Restore that view on Back.
+    if(history.state&&typeof history.state.guide==="boolean"){
+      if(compact()!==history.state.guide){
+        showGuide(history.state.guide);
+        var target=document.getElementById(location.hash.slice(1));
+        if(target)target.scrollIntoView({behavior:"instant"});
+      }
+    }else if(!history.state){
+      history.replaceState({guide:compact()},"");
+    }
+  });
+  document.addEventListener("visibilitychange",refresh);
+  window.addEventListener("pageshow",refresh);
 
   /* ---------- 스크롤에 붙은 움직임 ---------- */
   var bar=$(".bar"), coverNames=$(".open-date");
@@ -59,7 +117,7 @@
     });
   }
 
-  if(!still){
+  if(!still&&!compact()){
     root.classList.add("ready");
 
     // 첫 사진은 글보다 조금 늦게 올라간다
@@ -109,11 +167,12 @@
   var queued=false, viewH=window.innerHeight, viewW=window.innerWidth;
   function frame(){
     queued=false;
+    if(compact())return;
     var pastCover=coverNames.getBoundingClientRect().bottom<=0;
     var active=tracks.filter(function(t){return t.near});
     var rects=active.map(function(t){return t.el.getBoundingClientRect()});
     active.forEach(function(t,i){t.fn(rects[i],viewH)});
-    bar.classList.toggle("on",pastCover);
+    bar.classList.toggle("on",pastCover||root.dataset.phase!=="before");
   }
   function queue(){if(!queued){queued=true;requestAnimationFrame(frame)}}
   window.addEventListener("scroll",queue,{passive:true});
@@ -124,6 +183,7 @@
     }
   });
   window.addEventListener("load",queue);
+  refresh();
   frame();
 
   /* ---------- 사진 크게 보기 ---------- */

@@ -20,7 +20,7 @@
 <link rel="icon" href="data:,">
 <link rel="preload" href="/assets/sample1/Pretendard-Regular.subset.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/sample1/style.css">
-<script>document.documentElement.className="js"</script>
+<!-- schedule -->
 <script src="/assets/sample1/app.js" defer></script>
 <script src="/assets/rsvp.js" defer></script>
 <script src="/assets/common.js" defer></script>
@@ -36,6 +36,7 @@
     </span>
     <span class="touch"><span>터치해서 열기</span></span>
   </button>
+  <a class="veil-way" href="#rides">셔틀·주차 안내</a>
   <button type="button" class="veil-skip" aria-label="오프닝 건너뛰기">
     SKIP<svg width="7" height="12" viewBox="0 0 7 12" fill="none" aria-hidden="true"><path d="M1 1l5 5-5 5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg>
   </button>
@@ -43,9 +44,10 @@
 <script>
 (function(){
   const veil = document.querySelector('.veil');
-  if (!veil.showModal || location.hash || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (document.documentElement.dataset.phase !== 'before' || !veil.showModal || location.hash || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
   function finish(){ veil.close(); }
+  veil.querySelector('.veil-way').addEventListener('click', finish);
   veil.addEventListener("close", () => {
     document.documentElement.classList.remove('veiled');
     window.removeEventListener('hashchange', finish);
@@ -67,17 +69,31 @@
 <script defer src="/assets/sample1/veil.js"></script>
 
 <nav class="bar" aria-label="바로가기">
+  <a class="back-guide" href="#guide"><span class="on-day">당일 안내</span><span class="after-day">감사장</span></a>
   <a href="#invite">초대</a><a href="#day">예식</a><a href="#way">오시는 길</a><a href="#photos">사진</a><a href="#words">덕담</a>
 </nav>
 
-<main>
+<main id="full" tabindex="-1">
+<button type="button" id="new-guide" hidden></button>
+<header id="guide" tabindex="-1">
+  <svg class="seal" viewBox="0 0 68 90" aria-hidden="true" fill="currentColor"><use href="#jy"/></svg>
+  <h1>안지홍 <span>·</span> 황유진</h1>
+  <p class="caption" lang="en">Jihong · Yoojin</p>
+</header>
+
+<section class="thanks" aria-labelledby="thanks-title">
+  <img src="/assets/photos/gallery-promise-640.webp" srcset="/assets/photos/gallery-promise-640.webp 640w, /assets/photos/gallery-promise-1080.webp 1080w" sizes="(max-width:550px) 90vw, 480px" width="2352" height="1579" loading="lazy" alt="하얀 홀에서 마주 보고 손을 잡은 두 사람">
+  <h2 id="thanks-title">함께해 주셔서 감사합니다</h2>
+  <p>저희 두 사람의 첫걸음을 축복해 주신 마음,<br>오래도록 소중히 간직하겠습니다.<br>서로 아끼고 사랑하며 잘 살겠습니다.</p>
+  <p>지홍 · 유진 드림</p>
+</section>
 <header class="open" id="top">
   <div class="open-date" aria-hidden="true">
     <span>MAR. 13</span>
     <img src="/assets/sample1/names.svg?v=2" width="680" height="430" alt="">
     <span>2027</span>
   </div>
-  <div class="open-photo"><span class="print"><img src="/assets/photos/hero-salon-1080.webp" srcset="/assets/photos/hero-salon-640.webp 640w, /assets/photos/hero-salon-1080.webp 1080w, /assets/photos/hero-salon-1600.webp 1600w, /assets/photos/hero-salon-2400.webp 2400w, /assets/photos/hero-salon-3200.webp 3200w" sizes="(min-width: 900px) max(54vw, 150vh), (min-aspect-ratio: 1/1) max(54vw, 150vh), 225vw" width="3200" height="2149" fetchpriority="high" alt="살롱의 소파에 앉은 신부와 그 뒤에 선 신랑"></span></div>
+  <div class="open-photo"><span class="print"><img src="/assets/photos/hero-salon-1080.webp" srcset="/assets/photos/hero-salon-640.webp 640w, /assets/photos/hero-salon-1080.webp 1080w, /assets/photos/hero-salon-1600.webp 1600w, /assets/photos/hero-salon-2400.webp 2400w, /assets/photos/hero-salon-3200.webp 3200w" sizes="(min-width: 900px) max(54vw, 150vh), (min-aspect-ratio: 1/1) max(54vw, 150vh), 225vw" width="3200" height="2149" loading="lazy" fetchpriority="high" alt="살롱의 소파에 앉은 신부와 그 뒤에 선 신랑"></span></div>
   <div class="open-text">
     <h1>안지홍 <span>·</span> 황유진</h1>
     <p class="open-when">2027년 3월 13일 토요일 오후 3시</p>
@@ -87,10 +103,12 @@
 
 <section class="invite" id="invite" aria-label="초대글">
   <svg class="seal" viewBox="0 0 68 90" aria-hidden="true" fill="currentColor">
+    <g id="jy">
     <ellipse cx="34" cy="45" rx="32" ry="43" fill="none" stroke="currentColor"/>
     <path d="M17 15h14v1h-5v15c0 10-11 9-11 4 0-2 3-2 3 0 0 4 5 2 5-3V16h-6zM32 51h11v1h-4l7 10 7-10h-4v-1h9v1h-3l-8 12v9h5v1H39v-1h5v-9l-9-12h-3z"/>
     <path d="M14 63Q18 54 32 46T51 24" fill="none" stroke="currentColor"/>
     <path d="M24 51Q18 49 17 40Q22 45 24 51M31 47Q28 41 34 32Q34 43 31 47M31 47Q37 42 44 44Q38 47 31 47M43 38Q42 29 52 18Q50 31 43 38M44 37Q48 31 57 30Q52 36 44 37"/>
+    </g>
   </svg>
   <h2><span class="caption" lang="en" aria-hidden="true">Invitation</span>결혼합니다</h2>
   <p class="poem"><span>서로를 마주보다가 어느덧</span><br><span>같은 방향을 보게 되었고</span><br><span>매일 소중하게 아껴주고 싶은 마음에</span><br><span>이제는 함께 걸어보려고 합니다.</span><br><span class="stanza">따스한 응원으로 지켜봐주신다면</span><br><span>오래도록 기억하겠습니다.</span></p>
@@ -102,7 +120,7 @@
   <h2 id="day-title">
     <span class="caption" lang="en" aria-hidden="true">Ceremony</span>
     <time datetime="2027-03-13T15:00:00+09:00" aria-label="2027년 3월 13일 토요일 오후 3시">
-      <span class="day-date">2027. 03. 13</span> 토요일 오후 3시
+      <span class="day-date">2027. 03. 13</span> 토요일 <span class="hour">오후 3시</span>
     </time>
   </h2>
   <p class="day-place">빌라드지디 논현 1층 웨딩홀</p>
@@ -139,21 +157,24 @@
   <div class="place">
     <!-- map -->
     <p class="hall">빌라드지디 논현 1층 웨딩홀</p>
-    <p id="addr">서울특별시 강남구 <span class="nb">언주로126길 23</span> <span class="nb">(논현동)</span></p>
+    <p id="addr">서울특별시 강남구 <span class="nb">언주로126길 23</span> <span class="nb district">(논현동)</span></p>
     <button class="link" type="button" id="copy" hidden>주소 복사</button>
     <p class="note" id="copy-status" role="status"></p>
     <p class="maps"><a href="https://map.naver.com/p/entry/place/1867298336" target="_blank" rel="noopener noreferrer"><img src="/assets/sample1/navermap.webp" width="48" height="48" loading="lazy" decoding="async" alt="">네이버지도</a><a href="https://map.kakao.com/link/to/%EB%B9%8C%EB%9D%BC%EB%93%9C%EC%A7%80%EB%94%94%20%EB%85%BC%ED%98%84,37.5140775104945,127.037294911971" target="_blank" rel="noopener noreferrer"><img src="/assets/sample1/kakaomap.webp" width="48" height="48" loading="lazy" decoding="async" alt="">카카오맵</a><a id="tmap" href="https://www.tmap.co.kr/" target="_blank" rel="noopener noreferrer" data-name="빌라드지디 논현" data-x="127.037294911971" data-y="37.5140775104945" data-note="copy-status"><img src="/assets/sample1/tmap.webp" width="48" height="48" loading="lazy" decoding="async" alt="">T맵</a></p>
   </div>
   <div class="routes">
-    <h3>지하철</h3>
-    <div class="walk first"><p><strong>강남구청역 2번 출구</strong><span>7호선 · 수인분당선</span></p><i aria-hidden="true"></i><p class="min">도보 약 7분</p></div>
-    <div class="walk"><p><strong>학동역 1번 출구</strong><span>7호선</span></p><i aria-hidden="true"></i><p class="min">도보 약 10분</p></div>
-    <dl class="rides">
-      <div><dt>셔틀</dt><dd><p>강남구청역 2번 출구에서 <span class="nb">20m 직진,</span> <span class="nb">버스승강장 옆</span></p><p>오후 2시부터 10분 간격 운행</p></dd></div>
-      <div><dt>주차</dt><dd><p>SK허브블루 지하주차장, <span class="nb">강남구청역 2번 출구 앞</span></p><p>2시간 무료, <span class="nb">초과 시 10분당 1,000원</span></p><p class="soft">주차 후 2번 출구 근처 버스승강장 옆에서 예식장 셔틀을 타실 수 있습니다.</p><p class="soft">현장 발렛파킹이 가능하나, <span class="nb">지하주차장 이용을 권장합니다.</span></p></dd></div>
+    <div id="subway">
+      <h3>지하철</h3>
+      <div class="walk first"><p><strong>강남구청역 2번 출구</strong><span>7호선 · 수인분당선</span></p><i aria-hidden="true"></i><p class="min">도보 약 7분</p></div>
+      <div class="walk"><p><strong>학동역 1번 출구</strong><span>7호선</span></p><i aria-hidden="true"></i><p class="min">도보 약 10분</p></div>
+    </div>
+    <dl class="rides" id="rides">
+      <div><dt>셔틀</dt><dd><p>강남구청역 2번 출구<span class="detail">에서 <span class="nb">20m 직진,</span> <span class="nb">버스승강장 옆</span></span></p><p>오후 2시부터 10분 간격 운행</p></dd></div>
+      <div><dt>주차</dt><dd><p>SK허브블루 지하주차장<span class="detail">, <span class="nb">강남구청역 2번 출구 앞</span></span></p><p>2시간 무료<span class="detail">, <span class="nb">초과 시 10분당 1,000원</span></span></p><p class="soft">주차 후 2번 출구 근처 버스승강장 옆에서 예식장 셔틀을 타실 수 있습니다.</p><p class="soft">현장 발렛파킹이 가능하나, <span class="nb">지하주차장 이용을 권장합니다.</span></p></dd></div>
       <div><dt>화환</dt><dd>예식장 내 화환 반입이 되지 않습니다.</dd></div>
     </dl>
   </div>
+  <button class="route-toggle" type="button" aria-expanded="false" aria-controls="rides map subway">교통·주차 상세 안내</button>
 </section>
 
 <section class="photos" id="photos" aria-labelledby="photos-title">
@@ -249,6 +270,13 @@
     </form>
   </div>
 </section>
+
+<nav class="guide-actions" aria-label="청첩장 메뉴">
+  <p>함께해 주셔서 감사합니다.</p>
+  <a href="#gift" class="on-day">마음 전하실 곳</a>
+  <a href="#words">덕담 남기기</a>
+  <a href="#full"><span class="on-day">청첩장 전체 보기</span><span class="after-day">청첩장 다시 보기</span></a>
+</nav>
 
 <section class="gift" id="gift" aria-labelledby="gift-title">
   <div class="gift-body">

@@ -62,11 +62,11 @@ main section[id]{scroll-margin-top:env(safe-area-inset-top)}
 /* 초대글 */
 .invite{padding:var(--gap) var(--side) 0;display:grid;justify-items:center}
 .seal{width:32px;margin-bottom:14px;color:#917953}
-.invite h2{margin-bottom:22px;font-size:21px}
-.poem{text-align:center;font-size:18px;line-height:1.75}
-.poem .stanza{display:inline-block;margin-top:16px}
-.family::before{content:"";width:30px;height:1px;background:var(--gold);grid-column:1/-1;justify-self:center;margin-bottom:18px}
-.family{display:grid;grid-template-columns:max-content max-content max-content;align-items:baseline;column-gap:.52em;margin-top:21px;line-height:1.65;white-space:nowrap}
+.invite h2{margin-bottom:34px;font-size:21px}
+.poem{text-align:center;font-size:17px;line-height:1.6}
+.poem .stanza{display:inline-block;margin-top:14px}
+.family::before{content:"";width:30px;height:1px;background:var(--gold);grid-column:1/-1;justify-self:center;margin-bottom:28px}
+.family{display:grid;grid-template-columns:max-content max-content max-content;align-items:baseline;column-gap:.52em;margin-top:32px;line-height:1.65;white-space:nowrap}
 .family small{font-size:.86em;text-align:center;color:var(--soft)}
 .family b{font-weight:500}
 
@@ -251,7 +251,7 @@ textarea{resize:none;min-height:128px}
 
 /* 좁은 폰 */
 @media (max-width:350px){
-  .poem{font-size:17px}
+  .poem{font-size:16px}
   .maps a{gap:4px;font-size:12px}
   .maps img{width:16px;height:16px}
   .open-date{gap:8px;padding-inline:18px}
@@ -274,7 +274,7 @@ textarea{resize:none;min-height:128px}
   body{font-size:16px}
   .open-text{font-size:18px}
   .invite h2{font-size:23px}
-  .poem{font-size:19px}
+  .poem{font-size:18px}
   h2,.open h1{font-size:21px}
   .day{max-width:500px;margin:auto;padding:var(--gap) 0}
   .day h2,.day-place{font-size:16px}
@@ -365,3 +365,73 @@ html.portrait{overflow:hidden}
 .settle .open h1{--arrive:1.43s}
 .settle .open-when{--arrive:1.72s}
 .settle .open-where{--arrive:1.92s}
+/* 종이 청첩장의 QR로 들어와도 한 번에 셔틀과 주차 위치로 */
+.veil-way{position:absolute;left:50%;transform:translateX(-50%);bottom:max(2%,env(safe-area-inset-bottom));line-height:44px;white-space:nowrap;padding:0 12px;font-size:14px;color:#704e29;text-decoration:underline;text-underline-offset:5px;text-decoration-color:#a98a66}
+.lifting .veil-way{visibility:hidden}
+@media(max-height:600px){.veil-way{left:12px;transform:none;top:calc(10px + env(safe-area-inset-top));bottom:auto}}
+html:has(#rides:target){scroll-behavior:auto}
+#rides{scroll-margin-top:calc(76px + env(safe-area-inset-top))}
+
+/* 당일 안내와 감사장에서도 전체 청첩장의 날짜, 교통, 계좌와 덕담을 사용한다. */
+#guide,.thanks,.guide-actions,.route-toggle,.back-guide,.after-day,.guide-actions p{display:none}
+#guide:focus,#full:focus{outline:none}
+:is([data-phase=today],[data-phase=started],[data-phase=thanks]) :is(#rsvp,.bar a[href="#invite"]){display:none}
+:is([data-phase=today],[data-phase=started],[data-phase=thanks]) .back-guide{display:block;color:#82633d;font-weight:500}
+html[data-phase]:not([data-phase=before]) .open{padding-top:calc(51px + env(safe-area-inset-top))}
+[data-phase=thanks] .on-day{display:none}
+[data-phase=thanks] .after-day{display:inline}
+#new-guide{position:fixed;z-index:6;bottom:calc(16px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);padding:12px 22px;background:var(--ink);color:white;border-radius:6px;white-space:nowrap}
+main:has(form:focus-within) #new-guide,.locked #new-guide{display:none}
+html.compact{--side:clamp(20px,6vw,32px);--gap:60px;scroll-behavior:auto}
+.compact main{max-width:536px;margin:0 auto;padding-bottom:calc(60px + env(safe-area-inset-bottom))}
+.compact :is(.bar,.open,.invite,.city,.photos,.last,.day-place,.day .caption,.month,.countdown,.day .link,#way-title,.district){display:none}
+.compact #guide{display:grid;justify-items:center;text-align:center;padding:calc(30px + env(safe-area-inset-top)) 0 23px}
+#guide .seal{width:30px;height:40px;margin-bottom:10px}
+#guide h1{font-size:18px;letter-spacing:.06em}
+#guide h1 span{margin:0 .25em;color:#968062}
+#guide .caption{margin:5px 0 0;color:#886d44;letter-spacing:.26em}
+.compact .day{padding:0 var(--side)}
+.compact .day h2{font-size:15px;letter-spacing:-.02em;color:var(--soft);line-height:1.4}
+.compact .day-date{display:inline;font-size:17px;margin:0 4px 0 0;letter-spacing:.04em}
+.compact .hour{display:block;font-size:26px;line-height:1.4;font-weight:500;margin-top:5px;letter-spacing:-.04em;color:var(--ink)}
+.compact .way{display:flex;flex-direction:column;padding:0 var(--side);text-align:center}
+.compact main #way{scroll-margin-top:calc(260px + env(safe-area-inset-top))}
+.compact .place,.compact .routes{display:contents}
+.compact .hall{font-size:21px}
+.compact #addr{font-size:15px;color:var(--soft);margin-top:4px}
+.compact #copy{align-self:center;font-size:14px}
+.compact .maps{margin:8px 0 23px;max-width:none}
+.compact .rides{border-top:1px solid var(--gold);text-align:left}
+.compact .rides>div{display:grid;grid-template-columns:21% 1fr;border-bottom:1px solid var(--hair);padding:17px 4px;margin:0}
+.compact .rides dt{color:#82633d}
+.compact .rides dd{margin:0}
+.compact .rides dd p:first-child{font-size:16px;font-weight:500;line-height:1.6}
+.compact .rides dd p+p{margin-top:2px}
+.compact .rides .soft{font-size:14px;margin-top:8px}
+.compact .way:not(.expanded) :is(#map,#subway,.detail,.soft,.rides>div:last-child){display:none}
+.compact #subway{order:1;text-align:left;margin-top:24px}
+.compact .map{order:2;margin:22px 0 0}
+.compact .route-toggle{display:flex;order:3;gap:10px;align-items:center;justify-content:center;min-height:50px;font-size:14px;color:var(--soft);overflow-anchor:none}
+.route-toggle::after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 1px 1px 0;transform:translateY(-2px) rotate(45deg)}
+.expanded .route-toggle::after{transform:translateY(2px) rotate(225deg)}
+.compact .guide-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;margin:18px var(--side) 0;text-align:center}
+.guide-actions a{display:block;line-height:46px;font-size:15px}
+.guide-actions a:not(:last-child){flex:1}
+.guide-actions a:first-of-type{background:linear-gradient(var(--hair),var(--hair)) right center/1px 15px no-repeat}
+.guide-actions a:last-child{width:100%;border:1px solid var(--hair);border-radius:6px;margin-top:6px;background-color:#fff7}
+[data-phase=started] .guide-actions p{display:block;width:100%;color:#82633d;margin:0 0 6px}
+.compact .gift,.compact .words{padding:var(--gap) var(--side) 0}
+.compact[data-phase=thanks] :is(.day,.way,.gift){display:none}
+.compact[data-phase=thanks] .thanks{display:block;text-align:center;padding:0 var(--side)}
+.thanks h2{margin-top:30px;font-size:21px}
+.thanks p{font-size:16px;line-height:1.75;margin-top:18px}
+.thanks p:last-child{font-size:15px;color:#82633d;letter-spacing:.04em}
+.compact[data-phase=thanks] .guide-actions{margin-top:28px}
+[data-phase=thanks] .guide-actions a[href="#words"]{background:var(--ink);color:white;border-radius:6px}
+@media(max-height:720px){
+  .compact #guide{padding-block:calc(16px + env(safe-area-inset-top)) 14px}
+  #guide .seal{width:24px;height:32px;margin-bottom:5px}
+  .compact .maps{margin-block:2px 16px}
+  .compact .rides>div{padding-block:12px}
+  .compact .guide-actions{margin-top:5px}
+}
