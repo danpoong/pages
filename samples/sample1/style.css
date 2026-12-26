@@ -270,7 +270,7 @@ textarea{resize:none;min-height:128px}
   *,*::before,*::after{animation:none!important;transition:none!important}
 }
 
-/* 베일 두 폭을 좌우 대칭으로 펼친다. */
+/* 반투명 베일과 초대장 표지 */
 html.veiled{overflow:hidden}
 .veil:not([open]){display:none}
 .veil{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:transparent;overflow:hidden;color:#42362a}
@@ -278,18 +278,7 @@ html.veiled{overflow:hidden}
 .veil button{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation;outline-offset:-8px}
 .mist,.tulle{position:absolute;inset:0;pointer-events:none}
 .mist{background:linear-gradient(#fffdfa38,#fff9f179 40%,#fffaf4 68%);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-.tulle{
-  --mirror:1;
-  inset:-5% auto -5% 0;width:50.1%;
-  transform:scaleX(var(--mirror)) translateX(0) skewX(0deg);
-  background:
-    radial-gradient(ellipse at 100% 49%,#fffcf6ec,transparent 65%),
-    linear-gradient(101deg,#fff9 5%,#aa89591f 16%,#fffe 24%,transparent 37%,#fffd 49%,#bd9b6f24 60%,#fff9 68%,transparent 85%,#fffb),
-    linear-gradient(78deg,#fff9,#f9f3eabf 33%,#fff9 48%,#f9f3eacc);
-  box-shadow:inset -1px 0 #fff9,inset -5px 0 #fff4;
-  transition:transform 2.15s cubic-bezier(.38,.03,.23,1);
-}
-.tulle + .tulle{--mirror:-1;left:auto;right:0}
+.tulle{width:100%;height:100%}
 .vow,.touch{position:absolute;left:0;width:100%;display:grid;justify-items:center}
 .vow{top:47%;transform:translateY(-50%)}
 .vow img{width:min(72vw,344px,48vh)}
@@ -299,5 +288,5 @@ html.veiled{overflow:hidden}
 @media(max-height:480px){.touch{bottom:4%}.touch::after{display:none}.vow small{margin-top:6px}}
 .lifting .vow,.lifting .touch{opacity:0;transition:opacity .34s}
 .lifting .mist{opacity:0;transition:opacity .85s}
-.lifting .tulle{transform:scaleX(var(--mirror)) translateX(-105%) skewX(-1deg)}
+.lifting .tulle{opacity:0;transition:opacity 1.35s .96s ease-in}
 .veil.lifting button{outline:none}
