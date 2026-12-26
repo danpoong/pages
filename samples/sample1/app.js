@@ -31,14 +31,8 @@
 
     // 첫 사진은 글보다 조금 늦게 올라간다
     var firstImg=$(".open-photo img");
-    track(open,function(r,h){
+    track(firstImg.parentElement,function(r,h){
       firstImg.style.transform="translate3d(0,"+(Math.min(h,Math.max(0,-r.top))*.1).toFixed(1)+"px,0)";
-    });
-
-    // 13일에서 내려온 선이 예식 시각과 장소를 잇는다
-    var dayText=$(".day-text"), thread=$(".thread");
-    glide(dayText,function(r,h){return clamp((h*.8-r.top)/(r.height*1.05))},function(t){
-      thread.style.transform="scaleY("+t.toFixed(4)+")";
     });
 
     // 흰 여백 속 작은 창이 도시 전체로 열린다. 창 위의 여백은 다른 단락 사이와 같다
