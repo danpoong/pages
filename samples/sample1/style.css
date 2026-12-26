@@ -270,7 +270,7 @@ textarea{resize:none;min-height:128px}
   *,*::before,*::after{animation:none!important;transition:none!important}
 }
 
-/* 두 겹의 베일은 서로 다른 방향으로 살짝 휘어지며 올라간다. */
+/* 베일 두 폭을 좌우 대칭으로 펼친다. */
 html.veiled{overflow:hidden}
 .veil:not([open]){display:none}
 .veil{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:transparent;overflow:hidden;color:#42362a}
@@ -279,15 +279,16 @@ html.veiled{overflow:hidden}
 .mist,.tulle{position:absolute;inset:0;pointer-events:none}
 .mist{background:linear-gradient(#fffbf43b,#fffaf272 40%,#fffaf5 68%);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
 .tulle{
-  inset:-15% -24% -12%;
-  border-radius:0 0 65% 35% / 0 0 15% 9%;
+  --mirror:1;
+  inset:-4% auto -4% 0;width:50.2%;
+  transform:scaleX(var(--mirror));
   background:
-    radial-gradient(ellipse at center,#fffaf2a8,transparent 52%),
-    repeating-linear-gradient(57deg,#fff6 0 .5px,transparent 1px 3px),
-    linear-gradient(107deg,#fffefa22 14%,#fffc 22%,#bca78e26 26%,#fff9 31%,transparent 44%,#fff9 52%,#f8eee344 61%,#fffe 75%,#d8c4a833 79%,#fffa 84%);
-  box-shadow:inset 0 -2px #fff9,inset 0 -6px #fff6;
+    repeating-linear-gradient(57deg,#fff5 0 .5px,transparent 1px 3px),
+    linear-gradient(98deg,#fff9,#bc9e791f 15%,#fff9 22%,transparent 33%,#fff9 54%,#c5ac8622 62%,#fff9 68%,transparent 84%,#fffc),
+    #fffaf593;
+  box-shadow:inset -2px 0 #fffc,inset -7px 0 #fff6;
 }
-.tulle + .tulle{transform:scaleX(-1);opacity:.72}
+.tulle + .tulle{--mirror:-1;left:auto;right:0}
 .vow,.touch{position:absolute;left:0;width:100%;display:grid;justify-items:center}
 .vow{top:48%;transform:translateY(-50%);font:300 clamp(24px,7vw,34px)/1.5 "Invite Num","Invite Maru",serif;letter-spacing:.09em}
 .vow img{width:min(64vw,310px,46vh)}
@@ -296,21 +297,24 @@ html.veiled{overflow:hidden}
 .touch::after{content:"";width:1px;height:clamp(18px,5vh,52px);margin-top:14px;background:linear-gradient(#987640,transparent)}
 @media(max-height:480px){.touch{bottom:4%}.touch::after{display:none}.vow small{margin-top:6px}}
 .lifting .vow,.lifting .touch{opacity:0;transition:opacity .24s}
-.lifting .mist{opacity:0;transition:opacity .85s .18s}
-.lifting .tulle{animation:lift 1.3s .05s cubic-bezier(.52,.03,.24,1) forwards;--flip:1}
-.lifting .tulle + .tulle{--flip:-1;animation-delay:.2s}
-@keyframes lift{
-  0%{transform:scaleX(var(--flip))}
-  25%{transform:scaleX(var(--flip)) translate(2%,-5%) skewY(-4deg)}
-  100%{transform:scaleX(var(--flip)) translate(22%,-110%) skewY(-17deg);opacity:0}
+.lifting .mist{opacity:0;transition:opacity .48s .1s}
+.lifting .tulle{animation:part 1.55s .08s cubic-bezier(.45,0,.22,1) both}
+.lifting .tulle + .tulle{animation-delay:.15s}
+@keyframes part{
+  0%{transform:scaleX(var(--mirror)) translateX(0)}
+  40%{transform:scaleX(var(--mirror)) translateX(-29%) skewX(-6deg);
+      border-radius:0 12% 65% 0 / 0 36% 55% 0}
+  72%{transform:scaleX(var(--mirror)) translateX(-72%) skewX(-3deg);
+      border-radius:0 40% 16% 0 / 0 60% 35% 0}
+  100%{transform:scaleX(var(--mirror)) translateX(-104%)}
 }
 .veil.lifting button{outline:none}
 .lifting .tulle::after{
-  content:"";position:absolute;left:27%;bottom:8%;width:9px;height:12px;
+  content:"";position:absolute;right:4%;bottom:50%;width:9px;height:12px;
   background:white;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);
   animation:glint .65s .27s both;
 }
-.lifting .tulle + .tulle::after{left:34%;bottom:12%;animation-delay:.46s}
+.lifting .tulle + .tulle::after{bottom:58%;animation-delay:.46s}
 @keyframes glint{
   0%,100%{opacity:0;transform:scale(.2)}
   45%{opacity:1;transform:scale(1.4)}

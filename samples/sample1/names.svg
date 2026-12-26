@@ -1,5 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="1463 188 409 276" fill="#534e49" stroke="#534e49" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="1463 188 409 276" fill="url(#gold)" stroke="url(#gold)" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
   <title>Jihong Yoojin</title>
+  <defs>
+    <linearGradient id="gold" gradientUnits="userSpaceOnUse" x1="1490" y1="245" x2="1830" y2="405">
+      <stop stop-color="#79501f"/>
+      <stop offset=".32" stop-color="#b48a40"/>
+      <stop offset=".55" stop-color="#80521a"/>
+      <stop offset=".8" stop-color="#b08a43"/>
+      <stop offset="1" stop-color="#78501f"/>
+    </linearGradient>
+  </defs>
   <!-- J -->
   <path fill="none" d="M1599 221C1572 260 1532 248 1566 220Q1601 190 1666 195M1578 280C1546 303 1483 302 1472 325C1466 339 1491 334 1520 307"/>
   <path d="M1666 195C1600 204 1579 270 1510 315C1568 259 1591 205 1666 195Z"/>

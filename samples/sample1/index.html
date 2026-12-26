@@ -42,23 +42,17 @@
 <script>
 (function(){
   const veil = document.querySelector('.veil');
-  const key = 'invitation.opened';
   if (!veil.showModal || location.hash || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  try { if (sessionStorage.getItem(key)) return; } catch {}
 
   function finish(){
     veil.close();
     document.documentElement.classList.remove('veiled');
     window.removeEventListener('hashchange', finish);
   }
-  function remember(){
-    try { sessionStorage.setItem(key, '1'); } catch {}
-  }
-  veil.addEventListener('cancel', () => { remember(); finish(); });
+  veil.addEventListener('cancel', finish);
   veil.querySelector('button').addEventListener('click', () => {
-    remember();
     veil.classList.add('lifting');
-    setTimeout(finish, 1500);
+    setTimeout(finish, 1700);
   }, {once:true});
   window.addEventListener('hashchange', finish);
   veil.showModal();
