@@ -39,19 +39,38 @@
     // The loose hem leads the rail, with both settling at the same time.
     const hem = ease(progress);
     const rail = ease(progress ** 1.48);
-    const drift = .004 * Math.sin(time / 1500) * (1 - hem);
+    // A slow, uneven breeze moves the lower fabric without moving the rail.
+    const breeze = .72 * Math.sin(time / 1570) + .28 * Math.sin(time / 920);
+    const drift = .022 * breeze * (1 - hem);
     ctx.clearRect(0, 0, width, height);
     for (const side of [1, -1]) {
       ctx.setTransform(side, 0, 0, 1, side > 0 ? 0 : width, 0);
+      const pleat = .048 * Math.sin(time / 1830 + side * .8) * (1 - hem);
       for (let row = 0; row < height; row++) {
         const y = row / height;
         const pull = rail + (hem - rail) * y * (2 - y);
-        const edge = .508 * (1 - pull) + side * drift * y;
+        const edge = .508 * (1 - pull) + side * drift * y * y;
         // Pleats pack closer together as the fabric gathers at the sides.
-        const foldWidth = edge + .062 + .075 * pull;
+        const foldWidth = edge + .075 + .075 * pull + pleat * y;
         ctx.drawImage(silk, (edge - foldWidth) * width, row, foldWidth * width, 1);
       }
     }
+    // Soft window light falls only on the cloth, never on the revealed photo.
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalCompositeOperation = 'source-atop';
+    const shift = height * .025 * breeze;
+    const sun = ctx.createLinearGradient(0, shift, width*.32, height + shift);
+    sun.addColorStop(0, '#8d683e24');
+    sun.addColorStop(.14, '#b38a5614');
+    sun.addColorStop(.24, '#fffdf4a8');
+    sun.addColorStop(.34, '#fff7de30');
+    sun.addColorStop(.48, '#fffdf594');
+    sun.addColorStop(.63, '#fffdf544');
+    sun.addColorStop(.88, '#b48a5410');
+    sun.addColorStop(1, '#87664021');
+    ctx.fillStyle = sun;
+    ctx.fillRect(0, 0, width, height);
+    ctx.globalCompositeOperation = 'source-over';
   }
   function animate(time) {
     if (!veil.open) return;
