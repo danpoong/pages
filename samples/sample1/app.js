@@ -34,15 +34,11 @@
     tick=setTimeout(updateCountdown,1000-now%1000);
   }
   /* ---------- 같은 주소에서 한국 날짜에 맞게 안내 전환 ---------- */
-  var notice=$("#new-guide"), phaseTimer, more=$(".route-toggle");
+  var notice=$("#new-guide"), phaseTimer;
   function compact(){return root.classList.contains("compact")}
-  more.addEventListener("click",function(){
-    var expanded=$("#way").classList.toggle("expanded");
-    more.setAttribute("aria-expanded",String(expanded));
-    more.textContent=expanded?"상세 안내 접기":"교통·주차 상세 안내";
-  });
   function showGuide(show){
     root.classList.toggle("compact",show);
+    if(show)bar.classList.remove("on");
     root.classList.toggle("ready",tracks.length>0&&!show);
     var target=$(show?"#guide":"#full");
     target.focus({preventScroll:true});
@@ -68,7 +64,7 @@
     }else if(phase!==current){
       // Keep reading position, open photos and unfinished forms through midnight.
       if(window.scrollY>1||root.classList.contains("locked")||
-          $("form:focus-within, form .send:disabled, details[open], .way.expanded, .map.live")||
+          $("form:focus-within, details[open], .map.live")||(!invitationTime.preview&&$("form .send:disabled"))||
           $("#msg").value||$("#guest-name").value||$("#rsvp-name").value){
         notice.textContent=phase==="thanks"?"감사장 보기":"오늘의 예식 안내 보기";
         notice.hidden=false;
@@ -167,7 +163,10 @@
   var queued=false, viewH=window.innerHeight, viewW=window.innerWidth;
   function frame(){
     queued=false;
-    if(compact())return;
+    if(compact()){
+      bar.classList.toggle("on",root.dataset.phase!=="thanks"&&$("#guide h1").getBoundingClientRect().bottom<=0);
+      return;
+    }
     var pastCover=coverNames.getBoundingClientRect().bottom<=0;
     var active=tracks.filter(function(t){return t.near});
     var rects=active.map(function(t){return t.el.getBoundingClientRect()});
@@ -183,6 +182,12 @@
     }
   });
   window.addEventListener("load",queue);
+  // The photo and map above the shuttle stop take their final heights in deferred scripts.
+  if(location.hash==="#rides"){
+    document.addEventListener("DOMContentLoaded",function(){
+      if(location.hash==="#rides")$("#rides").scrollIntoView({behavior:"instant"});
+    },{once:true});
+  }
   refresh();
   frame();
 
@@ -308,6 +313,10 @@
     return [hex.slice(0,8),hex.slice(8,12),hex.slice(12,16),hex.slice(16,20),hex.slice(20)].join("-");
   }
   var pendingGuest, edition="sample1";
+  if(invitationTime.preview){
+    $("#guest-submit").disabled=true;
+    $("#guest-submit").textContent="미리보기에서는 덕담이 전송되지 않아요";
+  }
   $("#guest").addEventListener("submit",async function(e){
     e.preventDefault();
     var form=e.currentTarget, button=$("#guest-submit"), status=$("#guest-status");
