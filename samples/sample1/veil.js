@@ -34,7 +34,7 @@
   }
   function draw(time) {
     const {width, height} = canvas;
-    const progress = start == null ? 0 : clamp((time - start) / 2400);
+    const progress = start == null ? 0 : clamp((time - start) / 2950);
     const breeze = Math.sin(Math.PI * progress);
     ctx.clearRect(0, 0, width, height);
     for (const side of [1, -1]) {
@@ -59,7 +59,7 @@
       last = time;
       draw(time);
     }
-    if (start != null && time - start >= 2400) {
+    if (start != null && time - start >= 2950) {
       veil.close();
       return;
     }
