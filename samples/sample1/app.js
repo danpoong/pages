@@ -6,6 +6,39 @@
   var clamp=function(v){return v<0?0:v>1?1:v};
   var ease=function(v){return v*v*(3-2*v)};
 
+  /* ---------- 예식까지 남은 시간 ---------- */
+  var ceremony=Date.parse($("#day-title time").dateTime);
+  var countdown=$(".countdown"), title=$("#countdown-title"), clock=$(".clock");
+  var digits=clock.querySelectorAll("b"), tick;
+  var dayMs=86400000, kstOffset=9*3600000;
+  function koreanDay(ms){return Math.floor((ms+kstOffset)/dayMs)}
+  function updateCountdown(){
+    clearTimeout(tick);
+    if(document.hidden||!Number.isFinite(ceremony))return;
+    var now=Date.now(), days=koreanDay(ceremony)-koreanDay(now);
+    var seconds=Math.ceil((ceremony-now)/1000);
+    var message=days>1?"두 사람이 부부가 되기까지":
+      days===1?"내일, 저희 결혼합니다.":
+      days===0?"오늘, 저희 결혼합니다.":"함께해 주셔서 감사합니다.";
+    if(title.textContent!==message)title.textContent=message;
+    countdown.hidden=false;
+    clock.hidden=seconds<=0;
+    if(seconds<=0){
+      // 예식 시각이 지나면 다음 한국 자정에 한 번만 갱신한다.
+      if(days===0)tick=setTimeout(updateCountdown,dayMs-(now+kstOffset)%dayMs);
+      return;
+    }
+    var values=[Math.floor(seconds/86400),Math.floor(seconds/3600)%24,Math.floor(seconds/60)%60,seconds%60];
+    digits.forEach(function(el,i){
+      var value=String(values[i]).padStart(2,"0");
+      if(el.textContent!==value)el.textContent=value;
+    });
+    tick=setTimeout(updateCountdown,1000-now%1000);
+  }
+  document.addEventListener("visibilitychange",updateCountdown);
+  window.addEventListener("pageshow",updateCountdown);
+  updateCountdown();
+
   /* ---------- 스크롤에 붙은 움직임 ---------- */
   var bar=$(".bar"), open=$(".open");
   var tracks=[], lastY=window.pageYOffset;
@@ -62,7 +95,7 @@
         if(e.isIntersecting){e.target.classList.add("seen");seen.unobserve(e.target)}
       });
     },{rootMargin:"0px 0px -18% 0px",threshold:.2});
-    [$(".week"),$(".walk.first")].forEach(function(el){seen.observe(el)});
+    seen.observe($(".walk.first"));
 
     var near=new IntersectionObserver(function(list){
       list.forEach(function(e){
@@ -71,7 +104,7 @@
       queue();
     },{rootMargin:"30% 0px"});
     tracks.forEach(function(t){near.observe(t.el)});
-  }else{[".week",".walk.first"].forEach(function(s){$(s).classList.add("seen")})}
+  }else{$(".walk.first").classList.add("seen")}
 
   var queued=false, viewH=window.innerHeight, viewW=window.innerWidth;
   function frame(){
