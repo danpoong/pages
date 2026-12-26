@@ -270,20 +270,14 @@ textarea{resize:none;min-height:128px}
   *,*::before,*::after{animation:none!important;transition:none!important}
 }
 
-/* 반투명 베일과 초대장 표지 */
+/* 아이보리 커튼과 초대장 표지 */
 html.veiled{overflow:hidden}
 .veil:not([open]){display:none}
 .veil{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:transparent;overflow:hidden;color:#42362a}
 .veil::backdrop{background:transparent}
 .veil button{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation;outline-offset:-8px}
-/* A fully opaque silk lining fades beneath the moving sheer folds. */
-.veil button::before{
-  content:"";position:absolute;inset:0;
-  background:linear-gradient(115deg,#e4d7c6,#fffaf2 26%,#e8ddce 42%,#fffdf9 67%,#e2d5c3);
-}
-.mist,.tulle{position:absolute;inset:0;pointer-events:none}
-.mist{background:linear-gradient(#fffdfa18,#fff9f135 40%,#fffaf4a6 78%);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-.tulle{width:100%;height:100%}
+.veil:not(.lifting) button{background:#faf5ed}
+.tulle{position:absolute;inset:0;pointer-events:none;width:100%;height:100%}
 .vow,.touch{position:absolute;left:0;width:100%;display:grid;justify-items:center}
 .vow{top:47%;transform:translateY(-50%)}
 .vow img{width:min(72vw,344px,48vh)}
@@ -292,7 +286,4 @@ html.veiled{overflow:hidden}
 .touch::after{content:"";width:1px;height:clamp(18px,5vh,52px);margin-top:14px;background:linear-gradient(#987640,transparent)}
 @media(max-height:480px){.touch{bottom:4%}.touch::after{display:none}.vow small{margin-top:6px}}
 .lifting .vow,.lifting .touch{opacity:0;transition:opacity .58s}
-.lifting button::before{opacity:0;transition:opacity 2.15s cubic-bezier(.37,0,.48,1)}
-.lifting .mist{opacity:0;transition:opacity 1.85s .3s ease-in-out}
-.lifting .tulle{opacity:0;transition:opacity 2.2s .65s ease-in}
 .veil.lifting button{outline:none}

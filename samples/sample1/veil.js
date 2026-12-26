@@ -1,4 +1,4 @@
-// Two pleated curtains, drawn apart from the same height.
+// Two pleated curtains, opening from the hem up.
 (() => {
   const veil = document.querySelector('.veil');
   if (!veil.open) return;
@@ -6,18 +6,18 @@
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
 
-  // Sample the same translucent fabric at different widths along its height.
+  // Sample the same opaque fabric at different widths along its height.
   const silk = document.createElement('canvas');
   silk.width = 1024;
   silk.height = 4;
   const paint = silk.getContext('2d');
   const light = paint.createLinearGradient(0, 0, silk.width, 0);
   const stops = [
-    [0, '#fffaf2ef'], [.11, '#f5e9d99c'], [.21, '#fffefbea'],
-    [.32, '#fffaf289'], [.42, '#f9f0e1bd'], [.48, '#fffefbf5'],
-    [.54, '#fffaf1b0'], [.69, '#fffdf674'], [.77, '#fffefae6'],
-    [.83, '#f1e3cc8a'], [.89, '#fffdf866'], [.94, '#fffefaec'],
-    [.965, '#fffefb88'], [.986, '#fffdf861'], [.99, '#fffefcca'], [1, '#fffefa00']
+    [0, '#fffaf2'], [.11, '#ebdfcf'], [.21, '#fffefb'],
+    [.32, '#f9f2e8'], [.42, '#eee3d4'], [.48, '#fffefb'],
+    [.54, '#f8efe4'], [.69, '#fffaf3'], [.77, '#fffefa'],
+    [.83, '#eadcc9'], [.89, '#fbf4e9'], [.94, '#fffefa'],
+    [.97, '#f5ecde'], [.986, '#e5d6c3'], [.995, '#fffefc'], [1, '#f9f1e6']
   ];
   for (const [position, color] of stops) light.addColorStop(position, color);
   paint.fillStyle = light;
@@ -36,19 +36,17 @@
   function draw(time) {
     const {width, height} = canvas;
     const progress = start == null ? 0 : clamp((time - start) / duration);
-    const pull = ease(progress);
-    // One continuous pull at hip height. The rail and hem follow more slowly.
-    const tension = pull * (1 - pull);
-    const waist = .52 * (1 - pull);
-    const drift = .005 * Math.sin(time / 1500) * (1 - pull);
+    // The loose hem leads the rail, with both settling at the same time.
+    const hem = ease(progress);
+    const rail = ease(progress ** 1.48);
+    const drift = .004 * Math.sin(time / 1500) * (1 - hem);
     ctx.clearRect(0, 0, width, height);
     for (const side of [1, -1]) {
       ctx.setTransform(side, 0, 0, 1, side > 0 ? 0 : width, 0);
       for (let row = 0; row < height; row++) {
         const y = row / height;
-        const distance = (y - .61) / .61;
-        const drape = distance * distance * (y < .61 ? .48 : .64);
-        const edge = waist + tension * (drape - .20) + side * drift * y;
+        const pull = rail + (hem - rail) * y * (2 - y);
+        const edge = .508 * (1 - pull) + side * drift * y;
         // Pleats pack closer together as the fabric gathers at the sides.
         const foldWidth = edge + .062 + .075 * pull;
         ctx.drawImage(silk, (edge - foldWidth) * width, row, foldWidth * width, 1);
