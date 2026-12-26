@@ -28,6 +28,44 @@
 <script src="/assets/common.js" defer></script>
 </head>
 <body>
+<dialog class="veil" aria-label="결혼식 초대장">
+  <button type="button" aria-label="안지홍과 황유진의 청첩장 열기">
+    <span class="mist"></span>
+    <span class="tulle"></span><span class="tulle"></span>
+    <span class="vow">
+      <img src="/assets/sample1/names.svg" width="409" height="276" alt="Jihong Yoojin">
+      <small>2027. 03. 13</small>
+    </span>
+    <span class="touch">터치해서 열기</span>
+  </button>
+</dialog>
+<script>
+(function(){
+  const veil = document.querySelector('.veil');
+  const key = 'invitation.opened';
+  if (!veil.showModal || location.hash || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  try { if (sessionStorage.getItem(key)) return; } catch {}
+
+  function finish(){
+    veil.close();
+    document.documentElement.classList.remove('veiled');
+    window.removeEventListener('hashchange', finish);
+  }
+  function remember(){
+    try { sessionStorage.setItem(key, '1'); } catch {}
+  }
+  veil.addEventListener('cancel', () => { remember(); finish(); });
+  veil.querySelector('button').addEventListener('click', () => {
+    remember();
+    veil.classList.add('lifting');
+    setTimeout(finish, 1500);
+  }, {once:true});
+  window.addEventListener('hashchange', finish);
+  veil.showModal();
+  document.documentElement.classList.add('veiled');
+})();
+</script>
+
 
 <nav class="bar" aria-label="바로가기">
   <a href="#invite">초대</a><a href="#day">예식</a><a href="#photos">사진</a><a href="#way">오시는 길</a><a href="#words">덕담</a>
