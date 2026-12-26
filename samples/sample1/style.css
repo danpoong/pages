@@ -377,14 +377,15 @@ html:has(#rides:target){scroll-behavior:auto}
 #guide:focus,#full:focus{outline:none}
 :is([data-phase=today],[data-phase=started],[data-phase=thanks]) :is(#rsvp,.bar a[href="#invite"]){display:none}
 :is([data-phase=today],[data-phase=started],[data-phase=thanks]) .back-guide{display:block;color:#82633d;font-weight:500}
-html[data-phase]:not([data-phase=before]) .open{padding-top:calc(51px + env(safe-area-inset-top))}
+html[data-phase]:not([data-phase=before],.compact) .open{padding-top:calc(51px + env(safe-area-inset-top))}
 [data-phase=thanks] .on-day{display:none}
 [data-phase=thanks] .after-day{display:inline}
 #new-guide{position:fixed;z-index:6;bottom:calc(16px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);padding:12px 22px;background:var(--ink);color:white;border-radius:6px;white-space:nowrap}
 main:has(form:focus-within) #new-guide,.locked #new-guide{display:none}
 html.compact{--side:clamp(20px,6vw,32px);--gap:60px;scroll-behavior:auto}
 .compact main{max-width:536px;margin:0 auto;padding-bottom:calc(60px + env(safe-area-inset-bottom))}
-.compact :is(.open,.invite,.city,.photos,.last,.day-place,.day .caption,.month,.countdown,.day .link,#way-title,.district){display:none}
+.compact:not([data-phase=thanks]) .open,
+.compact :is(.invite,.city,.photos,.last,.day-place,.day .caption,.month,.countdown,.day .link,#way-title,.district){display:none}
 .compact .bar{max-width:536px;margin:auto}
 .compact .bar :is(.back-guide,[href="#day"],[href="#photos"]),.compact[data-phase=thanks] .bar{display:none}
 .compact .guide-only{display:block}
@@ -430,14 +431,28 @@ html.compact{--side:clamp(20px,6vw,32px);--gap:60px;scroll-behavior:auto}
 .compact:not([data-phase=thanks]) .guide-actions{margin-top:54px;row-gap:14px}
 [data-phase=started] .guide-actions p{display:block;width:100%;color:#82633d;margin:0 0 6px}
 .compact .gift,.compact .words{padding:var(--gap) var(--side) 0}
-.compact[data-phase=thanks] :is(.day,.way,.gift){display:none}
-.compact[data-phase=thanks] .thanks{display:block;text-align:center;padding:0 var(--side)}
-.thanks h2{margin-top:30px;font-size:21px}
-.thanks p{font-size:16px;line-height:1.75;margin-top:18px}
-.thanks p:last-child{font-size:15px;color:#82633d;letter-spacing:.04em}
-.compact[data-phase=thanks] .guide-actions{margin-top:28px}
-[data-phase=thanks] .guide-actions a[href="#words"]{background:var(--ink);color:white;border-radius:6px}
-@media(max-height:720px){
-  .compact[data-phase=thanks] #guide{padding-block:calc(16px + env(safe-area-inset-top)) 14px}
-  [data-phase=thanks] #guide .seal{width:24px;height:32px;margin-bottom:5px}
+
+/* 감사장도 표지의 손글씨와 날짜, 금선 아치, 초대글 서체를 그대로 쓴다. */
+.compact[data-phase=thanks]{--gap:88px}
+.compact[data-phase=thanks] :is(#guide,.day,.way,.gift,.open .open-photo,.open-text){display:none}
+.compact[data-phase=thanks] .open{display:block;min-height:0;padding-top:env(safe-area-inset-top)}
+.compact[data-phase=thanks] .open-date{padding:40px var(--side) 34px;gap:clamp(6px,2.2vw,14px)}
+.compact[data-phase=thanks] .open-date span{display:flex;gap:6px;letter-spacing:.13em}
+.compact[data-phase=thanks] .open-date img{width:clamp(106px,calc(50vw - 50px),164px)}
+.compact[data-phase=thanks] .thanks{display:block;text-align:center}
+.thanks .open-photo{width:80%;max-width:380px;height:auto;aspect-ratio:1.04;margin:0 auto}
+.thanks .open-photo img{object-position:85% 50%}
+.thanks h1{margin:54px 0 30px;font-size:clamp(21px,5.6vw,24px);line-height:1.45;letter-spacing:-.035em}
+.thanks .caption{margin-bottom:12px;letter-spacing:.25em;text-indent:.25em}
+.thanks .poem{line-height:1.75}
+.thanks .stanza{margin-top:20px}
+.thanks .seal{display:block;width:32px;height:42px;margin:40px auto 15px}
+.thanks .sign-off{font-size:16px;letter-spacing:.055em}
+.sign-off span{margin:0 .3em;color:#917953}
+.compact[data-phase=thanks] .guide-actions{margin:56px auto 0;width:84%;max-width:360px;border-block:1px solid var(--hair);padding:7px 0}
+[data-phase=thanks] .guide-actions a{flex:1;color:#705638;font-weight:500}
+[data-phase=thanks] .guide-actions a[href="#words"]{background:linear-gradient(var(--hair),var(--hair)) right center/1px 15px no-repeat}
+[data-phase=thanks] .guide-actions a:last-child{margin:0;border:0;background:none}
+@media(prefers-reduced-motion:no-preference){
+  .compact[data-phase=thanks] .open-date,.thanks .open-photo{animation:show 1.1s var(--slow) both}
 }

@@ -40,7 +40,7 @@
     root.classList.toggle("compact",show);
     if(show)bar.classList.remove("on");
     root.classList.toggle("ready",tracks.length>0&&!show);
-    var target=$(show?"#guide":"#full");
+    var target=$(show&&root.dataset.phase!=="thanks"?"#guide":"#full");
     target.focus({preventScroll:true});
     window.scrollTo({top:0,behavior:"instant"});
     updateCountdown();
