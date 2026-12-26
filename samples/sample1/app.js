@@ -68,7 +68,7 @@
         if(e.isIntersecting){e.target.classList.add("seen");seen.unobserve(e.target)}
       });
     },{rootMargin:"0px 0px -18% 0px",threshold:.2});
-    [$(".poem"),$(".week"),$(".album"),$(".walk.first")].forEach(function(el){seen.observe(el)});
+    [$(".poem"),$(".week"),$(".walk.first")].forEach(function(el){seen.observe(el)});
 
     var near=new IntersectionObserver(function(list){
       list.forEach(function(e){
@@ -77,7 +77,7 @@
       queue();
     },{rootMargin:"30% 0px"});
     tracks.forEach(function(t){near.observe(t.el)});
-  }else{[".poem",".week",".album",".walk.first"].forEach(function(s){$(s).classList.add("seen")})}
+  }else{[".poem",".week",".walk.first"].forEach(function(s){$(s).classList.add("seen")})}
 
   var queued=false, viewH=window.innerHeight, viewW=window.innerWidth;
   function frame(){
@@ -102,16 +102,24 @@
   window.addEventListener("load",queue);
   frame();
 
-  /* ---------- 앨범: 넘긴 만큼 따라가는 선 ---------- */
-  var roll=$("#album"), mark=$(".album-line i");
-  function drawMark(){
-    var w=roll.clientWidth/roll.scrollWidth, x=roll.scrollLeft/roll.scrollWidth;
-    mark.style.transform="translateX("+(x*100).toFixed(2)+"%) scaleX("+Math.min(1,w).toFixed(4)+")";
+  var roll=$("#album"), back=$("#album-prev"), forward=$("#album-next"), position=$("#album-count");
+  function step(){return roll.children[1].offsetLeft-roll.children[0].offsetLeft}
+  function current(){return Math.max(0,Math.min(roll.children.length-1,Math.round(roll.scrollLeft/step())))}
+  function updateAlbum(){
+    var i=current(), label=(i+1)+" / "+roll.children.length;
+    if(position.textContent!==label)position.textContent=label;
+    back.disabled=i===0;
+    forward.disabled=i===roll.children.length-1;
   }
-  roll.addEventListener("scroll",function(){requestAnimationFrame(drawMark)},{passive:true});
-  window.addEventListener("resize",drawMark);
-  window.addEventListener("load",drawMark);
-  drawMark();
+  function moveAlbum(delta){
+    roll.scrollTo({left:(current()+delta)*step(),behavior:still?"auto":"smooth"});
+  }
+  back.onclick=function(){moveAlbum(-1)};
+  forward.onclick=function(){moveAlbum(1)};
+  roll.addEventListener("scroll",updateAlbum,{passive:true});
+  window.addEventListener("resize",updateAlbum);
+  $(".album-bar").hidden=false;
+  updateAlbum();
 
   /* ---------- 사진 크게 보기 ---------- */
   var P="/assets/photos/";

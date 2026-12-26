@@ -73,6 +73,8 @@ for (const name of samples) {
     }
     await write(assets + 'style.css', css);
     html = html.replace('/' + assets + 'style.css', '/' + assets + 'style.css?v=' + version(css));
+    const script = '/' + assets + 'app.js';
+    html = html.replace(script, script + '?v=' + version(await readFile(new URL('app.js', source))));
   }
   await write(name + '.html', html);
 }
