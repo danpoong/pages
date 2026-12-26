@@ -73,8 +73,12 @@ for (const name of samples) {
     }
     await write(assets + 'style.css', css);
     html = html.replace('/' + assets + 'style.css', '/' + assets + 'style.css?v=' + version(css));
-    const script = '/' + assets + 'app.js';
-    html = html.replace(script, script + '?v=' + version(await readFile(new URL('app.js', source))));
+    // Inline the strokes so the curtain can pause the handwriting on touch.
+    html = matchOnce(html, '<!-- signature -->', await readFile(new URL('signature.svg', source), 'utf8'));
+    for (const file of ['app.js', 'veil.js']) {
+      const script = '/' + assets + file;
+      html = html.replace(script, script + '?v=' + version(await readFile(new URL(file, source))));
+    }
   }
   await write(name + '.html', html);
 }

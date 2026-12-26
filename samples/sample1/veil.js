@@ -6,6 +6,35 @@
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
 
+  // Keep the responsive hero image and the original scroll target in place.
+  const root = document.documentElement;
+  const box = document.querySelector('.open-photo');
+  function measure() {
+    const r = box.getBoundingClientRect();
+    const inset = [-r.top, r.right - root.clientWidth, r.bottom - innerHeight, -r.left];
+    box.style.setProperty('--bleed', inset.map(v => v + 'px').join(' '));
+  }
+  root.classList.add('portrait');
+  measure();
+  const observer = new ResizeObserver(measure);
+  observer.observe(box);
+  window.addEventListener('resize', measure);
+  veil.addEventListener('close', () => {
+    const animate = veil.classList.contains('lifting') && !location.hash;
+    function settle() {
+      observer.disconnect();
+      window.removeEventListener('resize', measure);
+      if (animate && !location.hash) {
+        root.classList.add('settle');
+        setTimeout(() => root.classList.remove('settle'), 3300);
+      }
+      root.classList.remove('portrait');
+      box.style.removeProperty('--bleed');
+    }
+    if (animate) setTimeout(settle, 550);
+    else settle();
+  }, {once:true});
+
   // Sample the same opaque fabric at different widths along its height.
   const silk = document.createElement('canvas');
   silk.width = 1024;
@@ -25,7 +54,9 @@
 
   const ease = x => x * x * (3 - 2 * x);
   const clamp = x => Math.max(0, Math.min(1, x));
-  const duration = 2950;
+  const takeUp = 1680, pause = 220;
+  const travelTime = 3840;
+  const duration = travelTime + pause + takeUp / 2;
   let frame, start, last = 0;
   function resize() {
     const scale = Math.min(devicePixelRatio, 1.5, 960 / canvas.clientHeight);
@@ -35,30 +66,56 @@
   }
   function draw(time) {
     const {width, height} = canvas;
-    const progress = start == null ? 0 : clamp((time - start) / duration);
-    // The loose hem leads the rail, with both settling at the same time.
-    const hem = ease(progress);
-    const rail = ease(progress ** 1.48);
-    // A slow, uneven breeze moves the lower fabric without moving the rail.
-    const breeze = .72 * Math.sin(time / 1570) + .28 * Math.sin(time / 920);
-    const drift = .022 * breeze * (1 - hem);
+    // Let the lower cloth sway as the pull gathers tension.
+    const elapsed = start == null ? 0 : Math.max(0,time-start);
+    const t = Math.max(0,elapsed-pause);
+    const travel = t < takeUp ? t*t/(2*takeUp) : t-takeUp/2;
+    const progress = clamp(travel/travelTime);
+    const nudge = Math.sin(Math.PI*clamp(elapsed/1940))**2;
+    const lead = ease(clamp((elapsed-120)/1580)) * (1-ease(clamp((elapsed-1700)/1550)));
+    const unfurl = ease(clamp((elapsed-1310)/1270));
+    // The leading hem moves first. The rail takes up slack later.
+    const rail = ease(clamp((progress - .26) / .74));
+    const lift = ease(clamp(progress / .71));
+    const breeze = .72 * Math.sin(time / 1120) + .28 * Math.sin(time / 731);
+    const rest = 1 - ease(clamp(progress / .67));
+    const tension = Math.sin(progress * Math.PI);
+    const glow = Math.sin(Math.PI * ease(clamp((progress - .05) / .85)));
+    const hems = [];
     ctx.clearRect(0, 0, width, height);
     for (const side of [1, -1]) {
       ctx.setTransform(side, 0, 0, 1, side > 0 ? 0 : width, 0);
-      const pleat = .048 * Math.sin(time / 1830 + side * .8) * (1 - hem);
+      const motion = time / 1080 + side * .64;
+      const lag = .8 * Math.sin(motion) + .2 * Math.sin(motion * 1.7);
+      const hem = .925 * lift + .075 * rail
+        - .081 * Math.exp(-(((progress - .81 - side*.022) / .069) ** 2)) * tension;
+      const edgePath = glow > 0 ? new Path2D() : null;
       for (let row = 0; row < height; row++) {
         const y = row / height;
-        const pull = rail + (hem - rail) * y * (2 - y);
-        const edge = .508 * (1 - pull) + side * drift * y * y;
-        // Pleats pack closer together as the fabric gathers at the sides.
-        const foldWidth = edge + .075 + .075 * pull + pleat * y;
-        ctx.drawImage(silk, (edge - foldWidth) * width, row, foldWidth * width, 1);
+        const weight = y * (1.48 - .48*y) + .071 * Math.sin(Math.PI*y)**2;
+        const billow = y*y*(.042*breeze + .018*Math.sin(time/905 - 1.55*y));
+        const ripple = Math.sin(6.4*y - 10.8*progress + .6*side);
+        const inertia = .056 * tension * tension * y * (.6 + .4*y) * ripple + .023 * side * tension * y;
+        const trail = y*y*y*y;
+        const spread = trail + (weight-trail)*unfurl;
+        const pull = rail + (hem-rail)*spread + .096*lead*trail + inertia*unfurl;
+        const sway = .023 * nudge * y*y * Math.sin(elapsed/270 - 1.55*y + .68);
+        const edge = Math.max(0,.508*(1-pull) + side*(billow*rest+sway));
+        const fold = .064*lag*y*rest + .036*tension*ripple*y
+          + .028*nudge*y*Math.sin(elapsed/290 - y*1.85 + side*.87);
+        const foldWidth = edge + Math.max(.009,.072 + .048*pull + fold);
+        ctx.drawImage(silk, (edge-foldWidth)*width, row, foldWidth*width, 1);
+        if (edgePath && (row % 5 === 0 || row === height - 1)) {
+          if (!row) edgePath.moveTo(edge*width,0);
+          else edgePath.lineTo(edge*width,row);
+        }
       }
+      if (edgePath) hems.push(edgePath);
     }
     // Soft window light falls only on the cloth, never on the revealed photo.
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.globalCompositeOperation = 'source-atop';
-    const shift = height * .025 * breeze;
+    const shift = height * (.043 * breeze + .14 * lift);
     const sun = ctx.createLinearGradient(0, shift, width*.32, height + shift);
     sun.addColorStop(0, '#8d683e24');
     sun.addColorStop(.14, '#b38a5614');
@@ -70,6 +127,37 @@
     sun.addColorStop(1, '#87664021');
     ctx.fillStyle = sun;
     ctx.fillRect(0, 0, width, height);
+    if (glow > 0) {
+      // Glancing light on the moving inner folds. Keep the portrait unobscured.
+      ctx.save();
+      ctx.globalAlpha = glow;
+      const rayY = height * (.24 + .52*progress);
+      const ray = ctx.createLinearGradient(0,rayY-height*.25,width*.28,rayY+height*.11);
+      ray.addColorStop(0,'#ffdaa000');
+      ray.addColorStop(.39,'#ffe3ae60');
+      ray.addColorStop(.57,'#fffceac8');
+      ray.addColorStop(.78,'#ffe6b644');
+      ray.addColorStop(1,'#ffe9c600');
+      ctx.fillStyle=ray;
+      ctx.fillRect(0,0,width,height);
+      for (const [i,edgePath] of hems.entries()) {
+        ctx.setTransform(i ? -1 : 1, 0, 0, 1, i ? width : 0, 0);
+        ctx.lineJoin='round';
+        const rim = ctx.createLinearGradient(0,0,0,height);
+        rim.addColorStop(0,'#ffebc74d');
+        rim.addColorStop(.22,'#fff4d6cc');
+        rim.addColorStop(.42,'#fffcf0ff');
+        rim.addColorStop(.62,'#ffe6b6a1');
+        rim.addColorStop(1,'#ffdb8d1a');
+        ctx.strokeStyle=rim;
+        for(let n=12;n>0;n--){
+          ctx.globalAlpha = glow * (.02 + .27 * Math.exp(-n * .32)) * (i === 0 ? .92 : 1);
+          ctx.lineWidth=(n/12)**1.5*.26*Math.min(width,height);
+          ctx.stroke(edgePath);
+        }
+      }
+      ctx.restore();
+    }
     ctx.globalCompositeOperation = 'source-over';
   }
   function animate(time) {
@@ -90,8 +178,13 @@
     cancelAnimationFrame(frame);
     window.removeEventListener('resize', resize);
   }, {once:true});
-  veil.querySelector('button').addEventListener('click', () => {
+  function lift() {
+    // Reloading a scrolled page may restore its old scroll position.
+    if (window.scrollY) window.scrollTo({top: 0, behavior: 'instant'});
+    measure();
     start = performance.now();
-  }, {once:true});
+  }
+  if (veil.classList.contains('lifting')) lift();
+  else veil.querySelector('button').addEventListener('click', lift, {once:true});
   frame = requestAnimationFrame(animate);
 })();
