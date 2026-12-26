@@ -15,6 +15,7 @@ const invitationTime = (() => {
   // Shared previews start at a known time. Arbitrary test dates stay local.
   const preview = new URLSearchParams(location.search).get('preview');
   const previewTime = new Map([
+    ['rsvp', Math.min(Date.now(), midnight - day)],
     ['day', midnight + 12 * 3600000],
     ['started', ceremony],
     ['thanks', tomorrow]
@@ -36,5 +37,5 @@ const invitationTime = (() => {
   const full = /^#(full|top|invite|photos|day)$/.test(location.hash) ||
     (phase === 'thanks' && /^#(way|rides|gift)$/.test(location.hash));
   root.classList.toggle('compact', phase !== 'before' && !full);
-  return { ceremony, koreanDay, now, phaseAt, midnight, tomorrow, preview: previewTime !== undefined };
+  return { ceremony, koreanDay, now, phaseAt, midnight, tomorrow, preview: previewTime !== undefined, rsvpPreview: preview === 'rsvp' };
 })();

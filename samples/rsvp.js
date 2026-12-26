@@ -3,8 +3,14 @@
   var box = document.getElementById('rsvp'); if (!box || !window.fetch || !window.crypto) return;
   var $ = function (s) { return box.querySelector(s); }, form = $('form'), more = $('.rsvp-more'), yes = $('.rsvp-yes'), who = $('[name=name]'), send = $('[type=submit]'), note = form.querySelector('[role=status]');
   var inDialog = !!form.closest('dialog');
+  var preview = typeof invitationTime !== 'undefined' && invitationTime.rsvpPreview;
   var out = $('output'), less = $('[data-step="-1"]'), plus = $('[data-step="1"]'), KEY = 'wedding-rsvp', MAX = 10, people = 1, turn = 0, busy = false, mine = {};
-  try { mine = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+  if (preview) {
+    send.textContent = '전송 결과 미리보기';
+    $('.help').textContent = '미리보기에서는 실제 응답이 전송되거나 저장되지 않아요.';
+  } else {
+    try { mine = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+  }
   function keep() { try { localStorage.setItem(KEY, JSON.stringify(mine)); } catch (e) {} }
   function picked(name) { var e = form.querySelector('[name=' + name + ']:checked'); return e ? e.value : ''; }
   function count(n) { people = Math.min(MAX, Math.max(1, n)); out.textContent = people + '명'; less.disabled = people === 1; plus.disabled = people === MAX; }
@@ -32,8 +38,15 @@
     if (!side) { note.textContent = '신랑측인지 신부측인지 골라 주세요.'; return; }
     if (!name) { note.textContent = '이름을 적어 주세요.'; who.focus(); return; }
     if (attend && !meal) { note.textContent = '식사 여부를 골라 주세요.'; return; }
-    if (!mine.id) { mine.id = newId(); keep(); }
     var answer = attend ? { attend: true, name: name, side: side, people: people, meal: meal === 'yes' } : { attend: false, name: name, side: side };
+    if (preview) {
+      // Exercise the same receipt and edit UI without touching the device ID or the API.
+      mine.answer = answer;
+      done();
+      announceAnswer();
+      return;
+    }
+    if (!mine.id) { mine.id = newId(); keep(); }
     busy = true; send.disabled = true; note.textContent = '보내고 있어요…';
     try {
       var ctl = new AbortController(); timer = setTimeout(function () { ctl.abort(); }, 15000);

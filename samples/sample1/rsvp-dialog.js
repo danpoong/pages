@@ -4,6 +4,7 @@
   const box = document.querySelector('#rsvp');
   const dialog = box.querySelector('dialog');
   if (root.dataset.phase !== 'before' || !dialog.showModal) return;
+  const preview = invitationTime.rsvpPreview;
 
   const summary = box.querySelector('.rsvp-summary');
   const edit = summary.querySelector('button');
@@ -35,7 +36,8 @@
     form.hidden = panel !== form;
     receipt.hidden = panel !== receipt;
     heading.textContent = panel === prompt ? document.querySelector('.open h1').textContent :
-      panel === receipt ? '참석 여부를 전달했어요' : answered ? '참석 여부 수정' : '참석 여부 전달';
+      panel === receipt ? (preview ? '응답 결과 미리보기' : '참석 여부를 전달했어요') :
+      answered ? '참석 여부 수정' : '참석 여부 전달';
     dialog.classList.toggle('editing', panel === form);
     if (!dialog.open) {
       opener = document.activeElement;
@@ -59,7 +61,9 @@
     if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) close();
   });
   dialog.querySelector('[data-today]').addEventListener('click', () => {
-    try { localStorage.setItem(skipKey, today()); } catch {}
+    if (!preview) {
+      try { localStorage.setItem(skipKey, today()); } catch {}
+    }
     close();
   });
   dialog.querySelector('[data-start]').addEventListener('click', () => show(form));
@@ -77,6 +81,23 @@
     edit.textContent = '참석 여부 수정하기';
     if (dialog.open && form.querySelector('[type=submit]').hidden) show(receipt);
   });
+
+  if (preview) {
+    dialog.querySelector('.caption').textContent = 'RSVP · 미리보기';
+    const replay = document.createElement('button');
+    replay.type = 'button';
+    replay.className = 'link';
+    replay.textContent = '안내 팝업 다시 보기';
+    replay.addEventListener('click', () => show(prompt));
+    summary.append(replay);
+    // The shared form is initialized by the next deferred script.
+    document.addEventListener('DOMContentLoaded', () => {
+      if (box.hidden) return;
+      document.querySelector('#day').scrollIntoView({behavior: 'instant'});
+      show(prompt);
+    }, { once: true });
+    return;
+  }
 
   // Do not interrupt shortcuts, including a smooth jump past the calendar.
   const shortcut = () => !['', '#top', '#invite', '#day'].includes(location.hash);

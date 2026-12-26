@@ -45,7 +45,7 @@
 <script>
 (function(){
   const veil = document.querySelector('.veil');
-  if (document.documentElement.dataset.phase !== 'before' || !veil.showModal || location.hash || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (document.documentElement.dataset.phase !== 'before' || invitationTime.rsvpPreview || !veil.showModal || location.hash || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
   function finish(){ veil.close(); }
   veil.querySelector('.veil-way').addEventListener('click', finish);
