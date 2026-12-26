@@ -2,6 +2,32 @@
 (() => {
   const veil = document.querySelector('.veil');
   if (!veil.open) return;
+  const openButton = veil.querySelector('.veil-open');
+  if (!veil.classList.contains('lifting')) {
+    // Count only time spent viewing the cover, including the handwriting.
+    let remaining = 10000, visibleSince = null, timer;
+    function updateCountdown() {
+      if (document.hidden) {
+        clearTimeout(timer);
+        if (visibleSince !== null) remaining -= performance.now() - visibleSince;
+        visibleSince = null;
+      } else if (visibleSince === null) {
+        visibleSince = performance.now();
+        timer = setTimeout(() => {
+          if (veil.open && !document.hidden) openButton.click();
+        }, Math.max(0, remaining));
+      }
+    }
+    function stopCountdown() {
+      clearTimeout(timer);
+      document.removeEventListener('visibilitychange', updateCountdown);
+    }
+    document.addEventListener('visibilitychange', updateCountdown);
+    openButton.addEventListener('click', stopCountdown, {once:true});
+    veil.addEventListener('close', stopCountdown, {once:true});
+    updateCountdown();
+  }
+
   const canvas = veil.querySelector('canvas');
   const ctx = canvas.getContext('2d');
   if (!ctx) {
@@ -220,6 +246,6 @@
     start = performance.now();
   }
   if (veil.classList.contains('lifting')) lift();
-  else veil.querySelector('.veil-open').addEventListener('click', lift, {once:true});
+  else openButton.addEventListener('click', lift, {once:true});
   frame = requestAnimationFrame(animate);
 })();
