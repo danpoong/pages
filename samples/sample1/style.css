@@ -384,17 +384,16 @@ html.veiled{overflow:hidden}
 .tulle{position:absolute;inset:0;pointer-events:none;width:100%;height:100%}
 .vow,.touch{position:absolute;left:0;width:100%;display:grid;justify-items:center}
 .veil.lifting .veil-open{outline:none}
-.vow{top:44%;transform:translateY(-50%);color:#805d30;--curve:cubic-bezier(.22,.68,.24,1)}
-.vow .promise{font:400 clamp(10px,2.9vw,13px)/1.5 Georgia,"Times New Roman",serif;letter-spacing:.255em;text-indent:.255em;text-transform:uppercase;color:#76512a;animation:appear 1.68s ease-in-out 168ms both}
+.vow{top:44%;transform:translateY(-50%);color:#805d30;--curve:cubic-bezier(.24,.08,.24,1);--rise:4px}
+.vow .promise{font:400 clamp(10px,2.9vw,13px)/1.5 Georgia,"Times New Roman",serif;letter-spacing:.255em;text-indent:.255em;text-transform:uppercase;color:#76512a}
 .vow .signature{width:min(72vw,344px,48vh);margin-top:clamp(14px,2.8vh,30px);height:auto;display:block;aspect-ratio:680/430}
 .vow small{display:flex;align-items:center;justify-content:center;gap:1em;font:400 clamp(16px,4.45vw,20px)/1.5 Georgia,"Times New Roman",serif;letter-spacing:.15em;margin-top:clamp(22px,4vh,44px);color:#73532e}
-.vow small span{text-indent:.15em;animation:appear 1.68s ease-in-out 168ms both}
-.vow small:before,.vow small:after{content:"";width:clamp(38px,14vw,76px);height:1px;background:linear-gradient(90deg,#b7915100,#a87b3c);transform-origin:right;animation:line 1.68s ease-in-out 168ms both,appear 1.68s ease-in-out 168ms both}
+.vow small span{text-indent:.15em}
+.vow small:before,.vow small:after{content:"";width:clamp(38px,14vw,76px);height:1px;background:linear-gradient(90deg,#b7915100,#a87b3c);transform-origin:right}
 .vow small:after{background:linear-gradient(90deg,#a87b3c,#b7915100);transform-origin:left}
 .touch{bottom:max(11%,env(safe-area-inset-bottom));letter-spacing:.1em;text-indent:.1em;line-height:1.8;font-size:14px;color:#79582e}
 
-@keyframes appear{from{opacity:0}to{opacity:1}}
-@keyframes ink{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@keyframes ink{from{opacity:0;transform:translateY(var(--rise,6px))}to{opacity:1;transform:translateY(0)}}
 @keyframes line{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @media(max-height:550px){
   .vow .signature{width:min(62vw,41vh);margin-top:10px}
@@ -405,8 +404,9 @@ html.veiled{overflow:hidden}
 .veil:not(.signed) .signature #original,.veil.signed .signature .ink{display:none}
 .signature mask path,.signature .ink > path{visibility:hidden}
 .veil:not(.signed) .promise,.veil:not(.signed) .vow small,.veil:not(.signed) .touch{visibility:hidden}
-.veil:not(.signed) .promise,.veil:not(.signed) .vow small span,
-.veil:not(.signed) .vow small::before,.veil:not(.signed) .vow small::after,
+.veil.signed .promise{animation:ink 1.15s var(--curve) 80ms both}
+.veil.signed .vow small{animation:ink 1.15s var(--curve) 420ms both}
+.veil.signed .vow small::before,.veil.signed .vow small::after{animation:line 1.08s var(--curve) 570ms both}
 .veil:not(.signed) .touch span{animation:none}
 
 .touch span{animation:ink 1.1s ease 1.548s both, breathe 2.85s ease-in-out 2.588s infinite}
