@@ -81,7 +81,22 @@ main section[id]{scroll-margin-top:env(safe-area-inset-top)}
 .month th,.month td{height:40px;padding:0;font-weight:400}
 .month th{color:var(--soft);font-size:13px}
 .month tr>:first-child,.month .holiday{color:#a05c54}
-.month b{display:block;margin:auto;width:34px;line-height:34px;border-radius:50%;background:#b3616310;box-shadow:inset 0 0 0 1px #c58e88;color:#854b48;font-weight:500}
+.month b{
+  display:block;position:relative;isolation:isolate;overflow:hidden;
+  margin:auto;width:34px;line-height:34px;border-radius:50%;
+  background:linear-gradient(111deg,#ac8031 0%,#d5af67 18%,#eacb88 30%,#c69942 48%,#b88a35 73%,#dfbb6c 100%);
+  box-shadow:0 1px 1.5px #69471630;
+  color:#fff;font-weight:500;text-shadow:0 .6px .8px #62400c9c,0 0 2px #69410e66;
+}
+/* 영문 서명의 금박 결을 작게 찍고 가장자리의 음영은 원 안에만 남긴다. */
+.month b::before{
+  content:"";position:absolute;inset:-150%;z-index:-1;
+  background:inherit;filter:url(#satin);transform:scale(.28);opacity:.48;
+}
+.month b::after{
+  content:"";position:absolute;inset:0;border-radius:inherit;
+  box-shadow:inset .55px .95px 1px #fff5d4d6,inset -.55px -1px 1.2px #754c185c;
+}
 .countdown{margin-top:26px;font-size:14px}
 .clock{display:grid;grid-template-columns:repeat(4,1fr);max-width:248px;margin:18px auto 0;letter-spacing:0}
 .clock span{position:relative}
