@@ -83,6 +83,110 @@
 
   const ease = x => x * x * (3 - 2 * x);
   const clamp = x => Math.max(0, Math.min(1, x));
+  // The nib and the finished strokes share the same light and satin relief.
+  // Keep this clock independent of the pen, the curtain and pointer release.
+  const goldStops = [
+    [0,'#966627'], [.21,'#cd9e47'], [.34,'#86531e'], [.42,'#b78027'],
+    [.461,'#d7a74d'], [.50,'#f6d98f'], [.531,'#e4b967'], [.57,'#bf872e'],
+    [.656,'#82521b'], [.76,'#b67b2a'], [.86,'#d4a452'], [1,'#7f4d17']
+  ];
+  function gradient(parent, id) {
+    const el = document.createElementNS(parent.namespaceURI, 'linearGradient');
+    el.id = id;
+    el.setAttribute('gradientUnits', 'userSpaceOnUse');
+    for (const [offset, color] of goldStops) {
+      const stop = document.createElementNS(parent.namespaceURI, 'stop');
+      stop.setAttribute('offset', offset);
+      stop.setAttribute('stop-color', color);
+      el.append(stop);
+    }
+    parent.prepend(el);
+    return el;
+  }
+  const foil = gradient(veil.querySelector('.signature defs'), 'specular');
+  const leaf = gradient(document.querySelector('.invite .seal'), 'leaf');
+  const cover = document.querySelector('.open');
+  const month = document.querySelector('.month b');
+  const names = cover.querySelector('.open-date img');
+  const plate = document.createElement('div');
+  plate.className = 'nameplate';
+  names.replaceWith(plate);
+  plate.append(names);
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  let x = .08, y = .42, tx = x, ty = y, manual = -Infinity, rake = 0;
+  let lamp, previous = performance.now(), elapsedLight = 0, near = true;
+  function shine(el, w, h) {
+    el.setAttribute('x1', (x - .64) * w);
+    el.setAttribute('x2', (x + .64) * w);
+    el.setAttribute('y1', (y - .27) * h);
+    el.setAttribute('y2', (y + .27) * h);
+  }
+  function lightFrame(time) {
+    lamp = null;
+    const dt = Math.min(66, Math.max(0, time - previous));
+    previous = time;
+    elapsedLight += dt;
+    const phase = elapsedLight * .00103;
+    const blend = 1 - ease(clamp((time - manual - 120) / 1830));
+    const horizontal = .50 - .459 * Math.cos(phase + .24 + (veil.open ? 0 : scrollY * .0063));
+    const vertical = .5 + .235 * Math.sin(.72 * phase - .38);
+    const follow = 1 - Math.exp(-dt / (110 + 98 * (1 - blend)));
+    x += (horizontal * (1 - blend) + tx * blend - x) * follow;
+    y += (vertical * (1 - blend) + ty * blend - y) * follow;
+    const gleam = (100 * (x * .85 + y * .15)).toFixed(2) + '%';
+    if (veil.open) {
+      shine(foil, 680, 430);
+      veil.style.setProperty('--gleam', gleam);
+      rake = (x - .5) * 1.12 + (y - .5) * .62;
+    } else {
+      shine(leaf, 68, 90);
+      cover.style.setProperty('--gleam', gleam);
+      month.style.setProperty('--gleam', gleam);
+    }
+    wake();
+  }
+  function wake() {
+    if (!lamp && !document.hidden && !reduced.matches && (veil.open || near)) {
+      lamp = requestAnimationFrame(lightFrame);
+    }
+  }
+  if ('IntersectionObserver' in window) {
+    const visible = new Set();
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) visible.add(entry.target);
+        else visible.delete(entry.target);
+      }
+      near = visible.size > 0;
+      wake();
+    }, {rootMargin:'100px 0px'});
+    for (const section of document.querySelectorAll('.open,.invite,.day')) observer.observe(section);
+  }
+  document.addEventListener('visibilitychange', wake);
+  reduced.addEventListener?.('change', wake);
+  let drag, moved = false;
+  openButton.addEventListener('pointerdown', e => {
+    drag = [e.clientX, e.clientY];
+    moved = false;
+    openButton.setPointerCapture(e.pointerId);
+  });
+  window.addEventListener('pointermove', e => {
+    if (drag && Math.hypot(e.clientX - drag[0], e.clientY - drag[1]) > 7) moved = true;
+    if (e.pointerType === 'touch' && drag && !moved) return;
+    if (veil.open && veil.classList.contains('lifting')) return;
+    manual = performance.now();
+    tx = clamp(e.clientX / innerWidth);
+    ty = clamp(e.clientY / innerHeight);
+  }, {passive:true});
+  openButton.addEventListener('lostpointercapture', () => { drag = null; });
+  openButton.addEventListener('click', e => {
+    if (moved && e.detail) {
+      moved = false;
+      e.stopImmediatePropagation();
+    }
+  }, true);
+  root.classList.add('foil');
+  wake();
   // Cross the screen edge at speed and keep moving beyond it.
   const pullThrough = x => x < 1 ? x*x*(2-x) : x;
   const takeUp = 1680, pause = 220;
@@ -146,8 +250,8 @@
     // Soft window light falls only on the cloth, never on the revealed photo.
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.globalCompositeOperation = 'source-atop';
-    const shift = height * (.043 * breeze + .14 * ease(clamp(progress / .71)));
-    const sun = ctx.createLinearGradient(0, shift, width*.32, height + shift);
+    const shift = height * (.085 * rake + .043 * breeze + .14 * ease(clamp(progress / .71)));
+    const sun = ctx.createLinearGradient(0, shift, width*.32 + rake*height*.19, height + shift);
     sun.addColorStop(0, '#8d683e24');
     sun.addColorStop(.14, '#b38a5614');
     sun.addColorStop(.24, '#fffdf4a8');
@@ -217,9 +321,10 @@
       path.style.visibility = 'visible';
       letter.style.visibility = 'visible';
       if (fraction < 1) return;
+      letter.removeAttribute('mask');
       strokeIndex++;
     }
-    veil.classList.add('signed');
+    veil.classList.add('signed', 'pen-complete');
   }
   function animate(time) {
     if (!veil.open) return;
