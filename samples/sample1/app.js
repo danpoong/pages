@@ -129,15 +129,6 @@
       firstImg.style.transform="translate3d(0,"+(Math.min(h,Math.max(0,-r.top))*.1).toFixed(1)+"px,0)";
     });
 
-    // 흰 여백 속 작은 창이 도시 전체로 열린다. 창 위의 여백은 다른 단락 사이와 같다
-    var city=$(".city"), view=$(".city-view"), cityImg=$(".city-view img");
-    glide(city,function(r,h){return clamp((h*.25-r.top)/(r.height-h*.9))},function(t){
-      var q=1-ease(t), s=(20*q).toFixed(3)+"%";
-      var c="inset(calc(var(--gap)*"+q.toFixed(4)+") "+s+" "+(9*q).toFixed(3)+"% "+s+")";
-      view.style.webkitClipPath=c; view.style.clipPath=c;
-      cityImg.style.transform="scale("+(1+.09*q).toFixed(4)+")";
-    });
-
     // 마지막 사진은 거꾸로, 화면 전체에서 작은 한 장으로 돌아간다
     var last=$(".last"), lastView=$(".last-view"), lastImg=$(".last-view img"), lastText=$(".last-text");
     glide(last,function(r,h){return clamp(-r.top/Math.max(1,r.height-h))},function(t,h){
@@ -191,6 +182,71 @@
   refresh();
   frame();
 
+  /* 달력 아래에서만 재생한다. 로딩에 실패하면 기존 야경 사진을 유지한다. */
+  (function(){
+    var view=$(".city-view"), video=view.querySelector("video"), play=$(".city-play");
+    if(still||!("IntersectionObserver" in window)||!video.canPlayType("video/mp4"))return;
+    var visible=false, blocked=false, failed=false;
+    function loadFilm(){
+      if(!view.clientHeight)return;
+      var source=view.clientWidth/view.clientHeight>=.49?"/assets/sample1/wide-v8-dusk.mp4":"/assets/sample1/dusk-v8.mp4";
+      if(video.getAttribute("src")===source)return;
+      view.classList.remove("film");
+      play.hidden=true;
+      blocked=failed=false;
+      video.muted=true;
+      video.preload="auto";
+      video.src=source;
+      sync();
+    }
+    function sync(){
+      if(!video.src||failed)return;
+      if(!visible||document.hidden||root.matches(".locked,.rsvp-open,.veiled,.compact")){
+        video.pause();
+        return;
+      }
+      if(blocked||video.ended||!video.paused)return;
+      video.play().catch(function(error){
+        if(error.name==="NotAllowedError"&&!failed){
+          blocked=true;
+          play.textContent="영상 재생";
+          play.hidden=false;
+        }
+      });
+    }
+    play.addEventListener("click",function(){
+      if(!visible)view.scrollIntoView({block:"center",behavior:"instant"});
+      if(video.ended)video.currentTime=0;
+      blocked=false;
+      sync();
+    });
+    video.addEventListener("loadeddata",function(){view.classList.add("film")});
+    video.addEventListener("playing",function(){play.hidden=true});
+    video.addEventListener("ended",function(){
+      play.textContent="다시 보기";
+      play.hidden=false;
+    });
+    video.addEventListener("error",function(){
+      failed=true;
+      view.classList.remove("film");
+      play.hidden=true;
+    });
+    // 표지와 달력을 먼저 불러오고, 영상이 가까워질 때만 한 가지 크기를 받는다.
+    var preload=new IntersectionObserver(function(entries){
+      if(!entries[0].isIntersecting)return;
+      preload.disconnect();
+      loadFilm();
+      if("ResizeObserver" in window)new ResizeObserver(loadFilm).observe(view);
+    },{rootMargin:Math.round(innerHeight*.85)+"px 0px"});
+    preload.observe(view);
+    new IntersectionObserver(function(entries){
+      visible=entries[entries.length-1].intersectionRatio>=.72;
+      sync();
+    },{threshold:.72}).observe(view);
+    document.addEventListener("visibilitychange",sync);
+    new MutationObserver(sync).observe(root,{attributes:true,attributeFilter:["class"]});
+  })();
+
   /* ---------- 사진 크게 보기 ---------- */
   var album=document.querySelectorAll("#album [data-photo]");
   var viewer=$("#viewer"), reel=$("#reel"), count=$("#v-count"), prev=$("#v-prev"), next=$("#v-next");
@@ -198,6 +254,7 @@
 
   function build(){
     built=true;
+    var lastPhoto=$(".last-view").dataset.photo;
     album.forEach(function(a){
       var source=a.querySelector("img");
       var fig=document.createElement("figure"), img=document.createElement("img");
@@ -208,7 +265,12 @@
       img.dataset.sizes="min(100vw, "+(img.width/img.height*84).toFixed(0)+"vh)";
       img.dataset.srcset=source.srcset;
       img.dataset.src=source.src;
-      fig.appendChild(img); reel.appendChild(fig);
+      fig.appendChild(img);
+      if(a.dataset.photo===lastPhoto){
+        fig.className="last-shot";
+        fig.appendChild($("#farewell").content.cloneNode(true));
+      }
+      reel.appendChild(fig);
     });
   }
   function load(i){
@@ -231,6 +293,7 @@
   function openViewer(name,from){
     if(!built)build();
     opener=from;
+    viewer.classList.toggle("from-ending",from.classList.contains("last-view"));
     viewer.hidden=false;
     root.classList.add("locked");
     behind.forEach(function(el){el.inert=true;el.setAttribute("aria-hidden","true")});

@@ -158,8 +158,14 @@
   <a class="link" href="/assets/sample1/wedding.ics" type="text/calendar">캘린더에 추가</a>
 </section>
 
-<section class="city" aria-label="사진">
-  <div class="city-pin"><a class="city-view" data-photo="night" href="/assets/photos/night-2324.webp"><img src="/assets/photos/night-1080.webp" srcset="/assets/photos/night-640.webp 640w, /assets/photos/night-1080.webp 1080w, /assets/photos/night-1600.webp 1600w, /assets/photos/night-2324.webp 2324w" sizes="(min-aspect-ratio: 7/5) 104vw, 146vh" width="2324" height="1594" loading="lazy" decoding="async" alt="도심 야경 앞 옥상에서 포옹한 신랑과 신부"></a></div>
+<section class="city" aria-label="서로 다른 하루를 살아온 우리가 이제는 같은 하루를 시작해보려 합니다.">
+  <div class="city-pin">
+    <a class="city-view" data-photo="night" href="/assets/photos/night-2324.webp" aria-label="두 사람의 야경 사진 크게 보기">
+      <img src="/assets/photos/night-1080.webp" srcset="/assets/photos/night-640.webp 640w, /assets/photos/night-1080.webp 1080w, /assets/photos/night-1600.webp 1600w, /assets/photos/night-2324.webp 2324w" sizes="(min-aspect-ratio: 7/5) 104vw, 146vh" width="2324" height="1594" loading="lazy" decoding="async" alt="도심 야경 앞 옥상에서 포옹한 신랑과 신부">
+      <video muted playsinline preload="none" aria-hidden="true" disablepictureinpicture></video>
+    </a>
+    <button class="link city-play" type="button" hidden>영상 재생</button>
+  </div>
 </section>
 
 <section class="way" id="way" aria-labelledby="way-title">
@@ -353,7 +359,7 @@
 
 <footer class="last">
   <div class="last-pin">
-    <a class="last-view" data-photo="shades" href="/assets/photos/shades-2352.webp"><img src="/assets/photos/shades-1080.webp" srcset="/assets/photos/shades-640.webp 640w, /assets/photos/shades-1080.webp 1080w, /assets/photos/shades-1600.webp 1600w, /assets/photos/shades-2352.webp 2352w" sizes="(min-aspect-ratio: 27/20) 112vw, 151vh" width="2352" height="1568" loading="lazy" decoding="async" alt="소파에 앉아 선글라스를 살짝 내린 신랑과 신부"></a>
+    <a class="last-view" data-photo="phone" href="/assets/photos/gallery-phone-2352.webp" aria-label="선글라스를 살짝 내린 두 사람의 사진. 한 장 더 보기" aria-haspopup="dialog"><img src="/assets/photos/shades-1080.webp" srcset="/assets/photos/shades-640.webp 640w, /assets/photos/shades-1080.webp 1080w, /assets/photos/shades-1600.webp 1600w, /assets/photos/shades-2352.webp 2352w" sizes="(min-aspect-ratio: 27/20) 112vw, 151vh" width="2352" height="1568" loading="lazy" decoding="async" alt="소파에 앉아 선글라스를 살짝 내린 신랑과 신부"></a>
     <div class="last-text">
       <p>2027년 3월 13일 <span class="nb">토요일 오후 3시</span><br>빌라드지디 논현 <span class="nb">1층 웨딩홀</span></p>
       <a class="link" href="#top">맨 위로</a>
@@ -363,6 +369,7 @@
 
 <div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-label="사진 크게 보기" hidden>
   <div class="reel" id="reel" tabindex="-1"></div>
+  <template id="farewell"><figcaption class="farewell">그럼, 결혼식에서 만나요!</figcaption></template>
   <div class="viewer-bar">
     <button type="button" id="v-prev" aria-label="이전 사진"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg></button>
     <p id="v-count" aria-live="polite"></p>
