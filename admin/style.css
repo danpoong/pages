@@ -100,6 +100,17 @@ h2{padding:30px 0 6px;font-size:16.5px;color:var(--soft)}
 .names span{color:var(--soft);font-size:14.5px;white-space:nowrap}
 .names b{margin-left:auto;font-weight:400;white-space:nowrap}
 .names b i{font-style:normal;color:var(--soft)}
+.from-where{order:1}
+.downloads li{align-items:center}
+.downloads p{font-size:14px;color:var(--soft);margin-top:4px}
+.downloads a{margin-left:auto;flex:none;line-height:44px;text-decoration:underline;text-underline-offset:4px}
+.downloads~a{display:inline-block;margin-right:24px;line-height:48px}
+@media(max-width:460px){
+  .bar{gap:14px}
+  .bar a{font-size:18px;gap:4px;min-width:auto}
+  .bar a span{font-size:14px}
+  .from-where select{max-width:78px;font-size:14px}
+}
 
 .out{margin-top:56px;text-align:center}
 .out button{height:48px;padding:0 20px;color:var(--soft);font-size:15px}

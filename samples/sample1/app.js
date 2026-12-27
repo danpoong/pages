@@ -58,6 +58,13 @@
     clearTimeout(phaseTimer);
     if(document.hidden){clearTimeout(tick);return}
     var now=invitationTime.now(), phase=invitationTime.phaseAt(now);
+    var photos=invitationTime.photoState();
+    document.querySelectorAll(".photo-go").forEach(function(link){
+      link.hidden=photos!=="open";
+      link.href="/guestphoto"+invitationTime.previewQuery;
+    });
+    $(".photo-period span").hidden=photos!=="closed";
+    $(".guestphoto").classList.toggle("receiving",photos==="open");
     var current=root.dataset.phase;
     if(phase==="started"&&current==="today"){
       root.dataset.phase=phase;
@@ -71,7 +78,7 @@
       }else enterGuide(phase);
     }
     updateCountdown();
-    var next=phase==="before"?invitationTime.midnight:phase==="today"?ceremony:invitationTime.tomorrow;
+    var next=phase==="before"?invitationTime.midnight:phase==="today"?ceremony:phase==="started"?invitationTime.tomorrow:invitationTime.close;
     if(next>now)phaseTimer=setTimeout(refresh,Math.min(next-now,86400000));
   }
   notice.addEventListener("click",function(){enterGuide(invitationTime.phaseAt(invitationTime.now()))});
@@ -183,9 +190,9 @@
   });
   window.addEventListener("load",queue);
   // The photo and map above the shuttle stop take their final heights in deferred scripts.
-  if(location.hash==="#rides"){
+  if(location.hash==="#rides"||location.hash==="#guestphoto"){
     document.addEventListener("DOMContentLoaded",function(){
-      if(location.hash==="#rides")$("#rides").scrollIntoView({behavior:"instant"});
+      if(location.hash==="#rides"||location.hash==="#guestphoto")$(location.hash).scrollIntoView({behavior:"instant"});
     },{once:true});
   }
   refresh();

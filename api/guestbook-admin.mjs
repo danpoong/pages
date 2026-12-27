@@ -1,6 +1,7 @@
 import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { get, list } from '@vercel/blob';
 import { MAX_PEOPLE, SIDES } from './rsvp.mjs';
+import { validFile, types, fileSize } from '../guestphoto/config.mjs';
 
 const PAGE = '/guestbook-admin', COOKIE = '__Host-wedding-notes', AGE = 8*60*60;
 // sample1 is the invitation at the bare domain; "main" is the page that was there before it.
@@ -51,14 +52,14 @@ async function boundedForm(request){
     return new URLSearchParams(data+decoder.decode());
   }finally{reader.releaseLock();}
 }
-async function stored(folder,accept,listFiles,readFile){
-  let cursor,hasMore=false;
+async function stored(folder,accept,listFiles,readFile,limit=LIMIT,cursor){
+  let hasMore=false;
   const files=[], name=new RegExp('^'+folder+'/[a-f0-9]{64}\\.json$');
   do{
-    const result=await listFiles({prefix:folder+'/',limit:Math.min(100,LIMIT-files.length),cursor});
+    const result=await listFiles({prefix:folder+'/',limit:Math.min(100,limit-files.length),cursor});
     files.push(...result.blobs);
     hasMore=!!result.hasMore&&!!result.cursor; cursor=result.cursor;
-  }while(hasMore&&files.length<LIMIT);
+  }while(hasMore&&files.length<limit);
   const unique=[...new Map(files.filter(f=>name.test(f.pathname)).map(f=>[f.pathname,f])).values()];
   const rows=[];let failed=0,next=0;
   await Promise.all(Array.from({length:Math.min(10,unique.length)},async()=>{
@@ -74,7 +75,7 @@ async function stored(folder,accept,listFiles,readFile){
     }
   }));
   rows.sort((a,b)=>Date.parse(b.receivedAt)-Date.parse(a.receivedAt));
-  return {rows,failed,hasMore};
+  return {rows,failed,hasMore,cursor};
 }
 async function messages(listFiles,readFile){
   const found=await stored('messages',row=>typeof row.name==='string'&&typeof row.message==='string',listFiles,readFile);
@@ -111,11 +112,33 @@ function guests(found){
     rows.length?`<div class="pick" role="radiogroup" aria-label="신랑측 또는 신부측" hidden>${[['all','전체'],...Object.entries(SIDES)].map(([side,label],i)=>`<label><input type="radio" name="side" value="${side}"${i?'':' checked'}><span>${label}</span></label>`).join('')}</div>${search('who','이름 찾기')}`:''
   }${list('참석',rows.filter(r=>r.attend))}${list('불참',rows.filter(r=>!r.attend))}${nothing(rows,'아직 도착한 답이 없어요.')}</section>`;
 }
+const logout = `<form class="out" method="post" action="${PAGE}"><input type="hidden" name="action" value="logout"><button>로그아웃</button></form>`;
+const photoPath = /^guestphotos\/[a-f0-9]{64}\.(jpg|png|webp|heic|heif|mp4|mov)$/;
+async function album(url,listFiles,readFile){
+  const cursor=url.searchParams.get('cursor')||undefined;
+  const found=await stored('photo-notes',row=>typeof row.name==='string'&&validFile(row)&&
+    photoPath.test(row.path)&&row.path.endsWith('.'+types[row.type]),listFiles,readFile,50,cursor);
+  const list=found.rows.map(row=>`<li><div><strong>${escape(row.name)}</strong>
+    <p>${stamp.format(new Date(row.receivedAt))} · ${types[row.type].toUpperCase()} · ${fileSize(row.size)}</p></div>
+    <a href="${PAGE}?photo=${encodeURIComponent(row.path)}">원본 저장</a></li>`).join('');
+  return page(`<h1 class="sr">게스트포토</h1><nav class="bar"><a href="${PAGE}#words">덕담</a><a href="${PAGE}#guests">참석</a><a aria-current="page" href="${PAGE}?photos">사진</a></nav>
+    <section aria-label="게스트포토">${missing('파일',{failed:found.failed})}
+    <ul class="names downloads">${list}</ul>${nothing(found.rows,found.failed?'파일 목록을 다시 확인해 주세요.':'아직 도착한 사진이 없어요.')}
+    ${cursor?'<a href="?photos">처음으로</a>':''}
+    ${found.hasMore?'<a href="?photos&amp;cursor='+encodeURIComponent(found.cursor)+'">다음 50개</a>':''}</section>${logout}`,{view:'inside'});
+}
+async function download(path,readFile){
+  if(!photoPath.test(path))return new Response(null,{status:404,headers:protections});
+  const original=await readFile(path,{access:'private',useCache:false});
+  if(!original?.stream)return new Response(null,{status:404,headers:protections});
+  return new Response(original.stream,{headers:{...protections,'Content-Type':'application/octet-stream',
+    'Content-Disposition':'attachment; filename="wedding-'+path.slice(12,28)+path.slice(path.lastIndexOf('.'))+'"'}});
+}
 function dashboard(notes,found){
   const used=new Set([...notes.rows,...(found?.rows??[])].map(edition)), several=used.size>1;
   return page(`<h1 class="sr">우리에게 온 축하</h1><nav class="bar"><a href="#words">덕담 <span id="note-count">${notes.rows.length}</span></a><a href="#guests">참석 ${found?`<span data-sum="all people">${total(found.rows,'all','people')}</span>`:''}</a>${
     several?`<div class="from-where" hidden><select aria-label="어느 청첩장에서 왔는지"><option value="all">전체</option>${Object.entries(EDITIONS).filter(([k])=>used.has(k)).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></div>`:''
-  }</nav>${words(notes,several)}${guests(found)}<form class="out" method="post" action="${PAGE}"><input type="hidden" name="action" value="logout"><button>로그아웃</button></form>`,{view:'inside'});
+  }<a href="${PAGE}?photos">사진</a></nav>${words(notes,several)}${guests(found)}${logout}`,{view:'inside'});
 }
 export function makeAdmin({secret=()=>process.env.GUESTBOOK_ADMIN_PASSWORD,listFiles=list,readFile=get}={}){
   return async request=>{
@@ -132,8 +155,10 @@ export function makeAdmin({secret=()=>process.env.GUESTBOOK_ADMIN_PASSWORD,listF
       return redirect(cookie(data+'.'+sign(key,url.host+':'+data),AGE));
     }
     if(request.method!=='GET')return new Response(null,{status:405,headers:{...protections,Allow:'GET, POST'}});
-    if(!isSession(request,key,url.host))return login();
+    if(!isSession(request,key,url.host))return login('',url.searchParams.has('photo')?401:200);
     try{
+      if(url.searchParams.has('photo'))return await download(url.searchParams.get('photo'),readFile);
+      if(url.searchParams.has('photos'))return await album(url,listFiles,readFile);
       const [notes,found]=await Promise.all([messages(listFiles,readFile),answers(listFiles,readFile).catch(()=>null)]);
       return dashboard(notes,found);
     }

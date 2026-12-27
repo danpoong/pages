@@ -1,1 +1,1 @@
-{"name":"wedding-invitation","private":true,"dependencies":{"@vercel/blob":"2.9.0"}}
+{"name":"wedding-invitation","private":true,"dependencies":{"@vercel/blob":"2.9.0"},"devDependencies":{"esbuild":"0.28.2"}}

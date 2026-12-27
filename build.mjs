@@ -1,6 +1,8 @@
 import { cp, mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
-import { domainToASCII } from 'node:url';
+import { domainToASCII, fileURLToPath } from 'node:url';
+import { build } from 'esbuild';
+import { opens, closes, period, count, photoMB, videoMB } from './guestphoto/config.mjs';
 
 const here = (path) => new URL(path, import.meta.url);
 const page = await readFile(here('./index.html'), 'utf8');
@@ -67,7 +69,9 @@ for (const name of samples) {
     const [, ceremony] = html.match(/<time datetime="([^"]+)"/);
     if (!Number.isFinite(Date.parse(ceremony))) throw new Error('Invalid ceremony time');
     const schedule = await readFile(new URL('schedule.js', source), 'utf8');
-    html = matchOnce(html, '<!-- schedule -->', '<script data-ceremony="' + escape(ceremony) + '">' + schedule + '</script>');
+    if (opens !== Date.parse(ceremony.slice(0,10)+'T00:00:00+09:00') || closes<=opens) throw Error('Check guest photo dates');
+    const clock = '<script data-ceremony="' + escape(ceremony) + '" data-close="' + closes + '">' + schedule + '</script>';
+    html = matchOnce(html, '<!-- schedule -->', clock).replaceAll('<!-- period -->', period);
     const version = data => createHash('sha256').update(data).digest('hex').slice(0, 12);
     const assets = 'assets/' + name + '/';
     let css = await readFile(new URL('style.css', source), 'utf8');
@@ -79,6 +83,16 @@ for (const name of samples) {
     }
     await write(assets + 'style.css', css);
     html = html.replace('/' + assets + 'style.css', '/' + assets + 'style.css?v=' + version(css));
+    const upload = await build({entryPoints:[fileURLToPath(here('./guestphoto/app.js'))],
+      bundle:true,platform:'browser',minify:true,write:false,target:'es2020'});
+    const js = upload.outputFiles[0].text;
+    await write('assets/guestphoto.js',js);
+    const badge = html.match(/<svg class="seal" [^>]*>\s*<g id="jy">[\s\S]*?<\/svg>/)[0];
+    let uploadPage = await readFile(here('./guestphoto/index.html'),'utf8');
+    uploadPage = matchOnce(matchOnce(uploadPage,'<!-- seal -->',badge),'<!-- schedule -->',clock);
+    await write('guestphoto.html',uploadPage.replaceAll('<!-- period -->',period)
+      .replace('<!-- limits -->',`한 번에 ${count}개 · 사진 ${photoMB}MB · 영상 ${videoMB}MB 이하`)
+      .replace('style.css','style.css?v='+version(css)).replace('guestphoto.js','guestphoto.js?v='+version(js)));
     // Inline the strokes so the curtain can pause the handwriting on touch.
     html = matchOnce(html, '<!-- signature -->', await readFile(new URL('signature.svg', source), 'utf8'));
     html = html.replace('/assets/rsvp.js', '/assets/rsvp.js?v=' + version(await readFile(here('./samples/rsvp.js'))));
@@ -92,4 +106,4 @@ for (const name of samples) {
 const home = await readFile(here(out + HOME + '.html'), 'utf8');
 const front = home.replace(/(<meta property="og:url" content=")[^"]*/, (_, tag) => tag + 'https://' + basename + '/');
 await Promise.all([write('index.html', front), write('main.html', front)]);
-console.log('Built ' + ['main', 'friend', ...samples].map(name => '/' + name).join(', ') + ' for ' + basename + ', home is /' + HOME);
+console.log('Built ' + ['main', 'friend', 'guestphoto', ...samples].map(name => '/' + name).join(', ') + ' for ' + basename + ', home is /' + HOME);

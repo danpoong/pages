@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>사진과 영상 선물하기 · 지홍과 유진</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#fdfbf7">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/assets/sample1/style.css">
+<!-- schedule -->
+<script defer src="/assets/guestphoto.js"></script>
+</head>
+<body class="sending">
+<main>
+  <a class="return" href="/"><svg width="7" height="12" viewBox="0 0 7 12" fill="none" aria-hidden="true"><path d="M6 1l-5 5 5 5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg>청첩장으로</a>
+  <!-- seal -->
+  <h1><span class="caption" lang="en">Guest Photo</span>사진과 영상 선물하기</h1>
+  <p class="invitation">여러분이 담아 주신 오늘을<br>두고두고 꺼내 보며 기억할게요.</p>
+  <p class="photo-period">2027년 <!-- period --> · 한국 시간</p>
+  <p id="notice" role="status"></p>
+  <form hidden>
+    <div class="card"><label for="sender">성함</label><input id="sender" type="text" autocomplete="name" maxlength="40" required></div>
+    <input type="file" id="picker" hidden multiple>
+    <button type="button" id="choose">사진과 영상 고르기</button>
+    <p class="limits"><!-- limits --></p>
+    <ul id="files"></ul>
+    <p id="warning" role="alert"></p>
+    <p id="summary" role="status"></p>
+    <button class="send" disabled>선물 보내기</button>
+    <p class="privacy">보내 주신 이름과 원본은 두 사람만 볼 수 있어요.<br>사진에 촬영 위치 등 원본 정보가 포함될 수 있어요.</p>
+  </form>
+  <noscript>사진을 보내려면 자바스크립트를 켜 주세요.</noscript>
+</main>
+</body>
+</html>

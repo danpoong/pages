@@ -16,8 +16,9 @@
   }
 
   // 덕담과 참석을 번갈아 본다. 새로고침해도 보던 쪽이 남는다
-  var bar = $('.bar'), tabs = $$('.bar a'), panes = tabs.map(function (a) { return $(a.getAttribute('href')); });
-  if (!bar) return;
+  var tabs = $$('.bar a[href^="#"]'), panes = tabs.map(function (a) { return $(a.getAttribute('href')); });
+  if (!tabs.length) return;
+  var bar = $('.bar');
   function open(i, moved) {
     tabs.forEach(function (a, k) {
       panes[k].hidden = k !== i; panes[k].classList.toggle('show', !!moved && k === i);

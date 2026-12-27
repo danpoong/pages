@@ -5,6 +5,7 @@ const invitationTime = (() => {
   const koreanDay = ms => Math.floor((ms + kst) / day);
   const midnight = koreanDay(ceremony) * day - kst;
   const tomorrow = midnight + day;
+  const close = Number(document.currentScript.dataset.close);
   function phaseAt(ms) {
     if (ms < midnight) return 'before';
     if (ms < ceremony) return 'today';
@@ -18,7 +19,8 @@ const invitationTime = (() => {
     ['rsvp', Math.min(Date.now(), midnight - day)],
     ['day', midnight + 12 * 3600000],
     ['started', ceremony],
-    ['thanks', tomorrow]
+    ['thanks', tomorrow],
+    ['closed', close]
   ]).get(preview);
   let offset = 0;
   if (previewTime !== undefined) {
@@ -37,5 +39,7 @@ const invitationTime = (() => {
   const full = /^#(full|top|invite|photos|day)$/.test(location.hash) ||
     (phase === 'thanks' && /^#(way|rides|gift)$/.test(location.hash));
   root.classList.toggle('compact', phase !== 'before' && !full);
-  return { ceremony, koreanDay, now, phaseAt, midnight, tomorrow, preview: previewTime !== undefined, rsvpPreview: preview === 'rsvp' };
+  const photoState = () => now()<midnight?'early':now()<close?'open':'closed';
+  const previewQuery = previewTime !== undefined ? '?preview='+preview : '';
+  return { ceremony, koreanDay, now, phaseAt, midnight, tomorrow, close, photoState, previewQuery, preview: previewTime !== undefined, rsvpPreview: preview === 'rsvp' };
 })();
