@@ -1,5 +1,5 @@
 Copyright © 2019 NAVER Corporation. All rights reserved. Font created by CLOVA AI OCR Team.
-farewell.woff2 is a subset of Nanum ABbaEuiYeonAePyeonJi, renamed "Invite Letter".
+farewell.woff2 is a subset of Nanum AGiSaRangCe, renamed "Invite Letter".
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
