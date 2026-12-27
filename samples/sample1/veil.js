@@ -104,17 +104,14 @@
     return el;
   }
   const foil = gradient(veil.querySelector('.signature defs'), 'specular');
-  const leaf = gradient(document.querySelector('.invite .seal'), 'leaf');
-  const cover = document.querySelector('.open');
-  const month = document.querySelector('.month b');
-  const names = cover.querySelector('.open-date img');
+  const names = document.querySelector('.open .open-date img');
   const plate = document.createElement('div');
   plate.className = 'nameplate';
   names.replaceWith(plate);
   plate.append(names);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let x = .08, y = .42, tx = x, ty = y, manual = -Infinity, rake = 0;
-  let lamp, previous = performance.now(), elapsedLight = 0, near = true;
+  let lamp, previous = performance.now(), elapsedLight = 0;
   function shine(el, w, h) {
     el.setAttribute('x1', (x - .64) * w);
     el.setAttribute('x2', (x + .64) * w);
@@ -123,44 +120,27 @@
   }
   function lightFrame(time) {
     lamp = null;
+    if (!veil.open) return;
     const dt = Math.min(66, Math.max(0, time - previous));
     previous = time;
     elapsedLight += dt;
     const phase = elapsedLight * .00103;
     const blend = 1 - ease(clamp((time - manual - 120) / 1830));
-    const horizontal = .50 - .459 * Math.cos(phase + .24 + (veil.open ? 0 : scrollY * .0063));
+    const horizontal = .50 - .459 * Math.cos(phase + .24);
     const vertical = .5 + .235 * Math.sin(.72 * phase - .38);
     const follow = 1 - Math.exp(-dt / (110 + 98 * (1 - blend)));
     x += (horizontal * (1 - blend) + tx * blend - x) * follow;
     y += (vertical * (1 - blend) + ty * blend - y) * follow;
     const gleam = (100 * (x * .85 + y * .15)).toFixed(2) + '%';
-    if (veil.open) {
-      shine(foil, 680, 430);
-      veil.style.setProperty('--gleam', gleam);
-      rake = (x - .5) * 1.12 + (y - .5) * .62;
-    } else {
-      shine(leaf, 68, 90);
-      cover.style.setProperty('--gleam', gleam);
-      month.style.setProperty('--gleam', gleam);
-    }
+    shine(foil, 680, 430);
+    veil.style.setProperty('--gleam', gleam);
+    rake = (x - .5) * 1.12 + (y - .5) * .62;
     wake();
   }
   function wake() {
-    if (!lamp && !document.hidden && !reduced.matches && (veil.open || near)) {
+    if (veil.open && !lamp && !document.hidden && !reduced.matches) {
       lamp = requestAnimationFrame(lightFrame);
     }
-  }
-  if ('IntersectionObserver' in window) {
-    const visible = new Set();
-    const observer = new IntersectionObserver(entries => {
-      for (const entry of entries) {
-        if (entry.isIntersecting) visible.add(entry.target);
-        else visible.delete(entry.target);
-      }
-      near = visible.size > 0;
-      wake();
-    }, {rootMargin:'100px 0px'});
-    for (const section of document.querySelectorAll('.open,.invite,.day')) observer.observe(section);
   }
   document.addEventListener('visibilitychange', wake);
   reduced.addEventListener?.('change', wake);
@@ -170,14 +150,15 @@
     moved = false;
     openButton.setPointerCapture(e.pointerId);
   });
-  window.addEventListener('pointermove', e => {
+  function moveLight(e) {
     if (drag && Math.hypot(e.clientX - drag[0], e.clientY - drag[1]) > 7) moved = true;
     if (e.pointerType === 'touch' && drag && !moved) return;
-    if (veil.open && veil.classList.contains('lifting')) return;
+    if (veil.classList.contains('lifting')) return;
     manual = performance.now();
     tx = clamp(e.clientX / innerWidth);
     ty = clamp(e.clientY / innerHeight);
-  }, {passive:true});
+  }
+  window.addEventListener('pointermove', moveLight, {passive:true});
   openButton.addEventListener('lostpointercapture', () => { drag = null; });
   openButton.addEventListener('click', e => {
     if (moved && e.detail) {
@@ -342,6 +323,10 @@
   resize();
   window.addEventListener('resize', resize);
   veil.addEventListener('close', () => {
+    cancelAnimationFrame(lamp);
+    window.removeEventListener('pointermove', moveLight);
+    document.removeEventListener('visibilitychange', wake);
+    reduced.removeEventListener?.('change', wake);
     document.removeEventListener('visibilitychange', resetFrame);
     cancelAnimationFrame(frame);
     window.removeEventListener('resize', resize);

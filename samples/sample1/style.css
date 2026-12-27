@@ -81,7 +81,7 @@ main section[id]{scroll-margin-top:env(safe-area-inset-top)}
 .month th,.month td{height:40px;padding:0;font-weight:400}
 .month th{color:var(--soft);font-size:13px}
 .month tr>:first-child,.month .holiday{color:#a05c54}
-.month b{display:block;margin:auto;width:34px;line-height:34px;border-radius:50%;background:linear-gradient(130deg,#a88651,#88612e);color:white}
+.month b{display:block;margin:auto;width:34px;line-height:34px;border-radius:50%;background:#b3616310;box-shadow:inset 0 0 0 1px #c58e88;color:#854b48;font-weight:500}
 .countdown{margin-top:26px;font-size:14px}
 .clock{display:grid;grid-template-columns:repeat(4,1fr);max-width:248px;margin:18px auto 0;letter-spacing:0}
 .clock span{position:relative}
@@ -574,24 +574,23 @@ html.compact{--side:clamp(20px,6vw,32px);--gap:60px;scroll-behavior:auto}
   .compact[data-phase=thanks] .open-date,.thanks .open-photo{animation:show 1.1s var(--slow) both}
 }
 
-/* 표지에서 달력까지 이어지는 무광 금박 */
+/* 손끝에 반응하는 금박은 첫 커튼에만 적용한다. */
 .foil .veil-open{touch-action:pinch-zoom;user-select:none;-webkit-user-select:none}
 .veil.signed.pen-complete .signature .ink{display:inline}
 .veil.signed.pen-complete .signature #original{display:none}
-.foil :is(.veil,.open,.month b){--gleam:50%;--glint:linear-gradient(111deg,#966226 0%,#c79947 calc(var(--gleam) - 37%),#87551d calc(var(--gleam) - 20%),#b68532 calc(var(--gleam) - 11%),#e7c476 calc(var(--gleam) - 4%),#fff1be var(--gleam),#d7a650 calc(var(--gleam) + 5%),#885719 calc(var(--gleam) + 15%),#b98b44 calc(var(--gleam) + 30%),#805327 100%)}
+.foil .veil{--gleam:50%;--glint:linear-gradient(111deg,#966226 0%,#c79947 calc(var(--gleam) - 37%),#87551d calc(var(--gleam) - 20%),#b68532 calc(var(--gleam) - 11%),#e7c476 calc(var(--gleam) - 4%),#fff1be var(--gleam),#d7a650 calc(var(--gleam) + 5%),#885719 calc(var(--gleam) + 15%),#b98b44 calc(var(--gleam) + 30%),#805327 100%)}
 .foil .signature .ink>path,.foil .signature #original>g{fill:url(#specular);stroke:url(#specular)}
 .foil .signed .vow small span,.foil .signed .vow .promise{color:transparent;background:var(--glint);background-clip:text;-webkit-background-clip:text}
 .foil .vow small span,.foil .vow .promise{--glint:linear-gradient(110deg,#70481f calc(var(--gleam) - 22%),#b18337 calc(var(--gleam) - 5%),#d9b362 var(--gleam),#8e581a calc(var(--gleam) + 9%),#674423 calc(var(--gleam) + 35%))}
-.foil .open-date span:first-child::after,.foil .open-date span:last-child::before{background:var(--glint)}
-.nameplate{position:relative}
-.foil .nameplate:after{content:"";position:absolute;inset:0;mask:url(/assets/sample1/names.svg?v=2) center/contain no-repeat;background:var(--glint)}
+/* 커튼이 걷히면 이름과 아치의 낮은 광택만 한 번 천천히 이동한다. */
+.nameplate{position:relative;grid-column:2}
+.foil .nameplate:after{content:"";position:absolute;inset:0;mask:url(/assets/sample1/names.svg?v=2) center/contain no-repeat;background:linear-gradient(111deg,#896a41 28%,#aa8c5c 50%,#87683f 72%) 60% 50% / 140% 100%}
 .foil:not(.portrait,.settle) .open .open-photo{overflow:visible;outline:0}
 .foil .open .print{border-radius:inherit;overflow:hidden}
-.foil:not(.portrait,.settle) .open .open-photo:after{content:"";position:absolute;inset:-6px;pointer-events:none;border-radius:50% 50% 7px 7px / 29.4% 29.4% 7px 7px;padding:1.4px;background:var(--glint);-webkit-mask:linear-gradient(white,white) content-box,linear-gradient(white,white);-webkit-mask-composite:xor;mask-composite:exclude}
+.foil:not(.portrait,.settle) .open .open-photo:after{content:"";position:absolute;inset:-6px;pointer-events:none;border-radius:50% 50% 7px 7px / 29.4% 29.4% 7px 7px;padding:1px;background:linear-gradient(111deg,#ae936c 28%,#c4ae86 50%,#ae936c 72%);-webkit-mask:linear-gradient(white,white) content-box,linear-gradient(white,white);-webkit-mask-composite:xor;mask-composite:exclude}
 @media(min-width:900px),(min-aspect-ratio:1/1){.foil:not(.portrait,.settle) .open .open-photo:after{border-top-left-radius:50% 24.4%;border-top-right-radius:50% 24.4%}}
-.foil .invite .seal{filter:drop-shadow(0 1px .35px #56351b33) drop-shadow(0 -1px .3px white)}
-.foil #jy{fill:url(#leaf)}
-.foil #jy [stroke]{stroke:url(#leaf)}
-.foil .month b{background:var(--glint);box-shadow:inset 0 1px 1px #fff5c788,0 1px 2px #49351e4a;text-shadow:0 1px 2px #67420f;color:white;position:relative;isolation:isolate}
-.foil .month b:before{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(#683f1980 15%,transparent 80%);z-index:-1}
-.foil .open-date .nameplate{grid-column:2}
+.foil:not(.portrait,.settle) .open :is(.nameplate,.open-photo)::after{background-size:140% 100%;background-position:40% 50%}
+@media (prefers-reduced-motion:no-preference){
+  .foil:not(.portrait,.settle) .open :is(.nameplate,.open-photo)::after{animation:cover-light 14s ease-in-out}
+}
+@keyframes cover-light{from{background-position:60% 50%}}
