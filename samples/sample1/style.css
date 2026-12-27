@@ -185,7 +185,10 @@ main section[id]{scroll-margin-top:env(safe-area-inset-top)}
 .sending .invitation{margin-top:20px}
 .sending :is(#notice:not(:empty),form){margin-top:28px}
 .sending #notice:not(:empty){padding:14px 0;border-block:1px solid var(--hair);color:#725936}
-.sending #choose{width:100%;min-height:70px;border:1px dashed var(--gold);border-radius:6px;background:#fff6;margin-top:14px;font-size:16px}
+.sending #choose{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;width:100%;min-height:104px;border:1px dashed var(--gold);border-radius:6px;background:#fff6;margin-top:14px;font-size:16px}
+.sending #choose svg{color:#927446}
+.sending #choose:active{background:#fff9}
+.sending #choose:disabled{opacity:.65}
 .sending :disabled{cursor:default}
 .sending .limits,.sending .privacy{font-size:13px;line-height:1.7;color:var(--soft);margin-top:12px}
 .sending .send{margin-top:22px}
@@ -193,7 +196,7 @@ main section[id]{scroll-margin-top:env(safe-area-inset-top)}
 .sending .privacy{margin-top:18px}
 .sending #warning:not(:empty){margin-top:16px;color:#943c34}
 .sending #summary:not(:empty){margin-top:18px}
-.sending #files{list-style:none;padding:0;margin:0}
+.sending #files{position:relative;max-height:min(33vh,285px);overflow-y:auto;list-style:none;padding:0;margin:0}
 .sending #files:not(:empty){margin-top:22px}
 .sending li{display:flex;align-items:center;gap:14px;text-align:left;border-bottom:1px solid var(--hair);padding:12px 0}
 .sending li :is(img,video,.file-kind){width:64px;height:70px;object-fit:cover;border-radius:3px;background:#eae4d9;line-height:70px;text-align:center;flex:none;font-size:12px}

@@ -17,14 +17,17 @@
   <!-- seal -->
   <h1><span class="caption" lang="en">Guest Photo</span>사진과 영상 선물하기</h1>
   <p class="invitation">여러분이 담아 주신 오늘을<br>두고두고 꺼내 보며 기억할게요.</p>
-  <p class="photo-period">2027년 <!-- period --> · 한국 시간</p>
+  <p class="photo-period">2027년 <!-- period --></p>
   <p id="notice" role="status"></p>
   <form hidden>
     <div class="card"><label for="sender">성함</label><input id="sender" type="text" autocomplete="name" maxlength="40" required></div>
     <input type="file" id="picker" hidden multiple>
-    <button type="button" id="choose">사진과 영상 고르기</button>
-    <p class="limits"><!-- limits --></p>
-    <ul id="files"></ul>
+    <button type="button" id="choose" aria-describedby="limits">
+      <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none"><path d="M12 2v20M2 12h20" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <span>업로드</span>
+    </button>
+    <p class="limits" id="limits"><!-- limits --></p>
+    <ul id="files" aria-label="선택한 파일"></ul>
     <p id="warning" role="alert"></p>
     <p id="summary" role="status"></p>
     <button class="send" disabled>선물 보내기</button>

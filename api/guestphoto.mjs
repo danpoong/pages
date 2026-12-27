@@ -2,7 +2,7 @@ import { createHmac } from 'node:crypto';
 import { get, put, del, head } from '@vercel/blob';
 import { generateClientTokenFromReadWriteToken } from '@vercel/blob/client';
 import { UUID, reply, readSmallJson } from './guestbook.mjs';
-import { opens, closes, count, types, validFile } from '../guestphoto/config.mjs';
+import { opens, closes, batchSize, types, validFile } from '../guestphoto/config.mjs';
 
 // Original names and guest names never appear in a URL. A retry for the same
 // selection always targets the same immutable object, even after a lost reply.
@@ -52,7 +52,7 @@ export function makePhotos({
     const name=typeof body?.name==='string'?body.name.normalize('NFC').trim():'';
     if(!name||name.length>40||/[\x00-\x1f\x7f]/.test(name)||
        !['start','finish'].includes(action)||!Array.isArray(files)||!files.length||
-       files.length>(action==='start'?count:1)||new Set(files.map(f=>f?.id)).size!==files.length||
+       files.length>(action==='start'?batchSize:1)||new Set(files.map(f=>f?.id)).size!==files.length||
        !files.every(f=>validFile(f)&&typeof f.id==='string'&&UUID.test(f.id)))return reply(400,{});
     const token=key();
     if(!token)return reply(503,{});

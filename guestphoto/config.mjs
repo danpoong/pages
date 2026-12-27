@@ -1,6 +1,10 @@
 export const opens = Date.parse('2027-03-13T00:00:00+09:00');
 export const closes = Date.parse('2027-03-21T00:00:00+09:00');
-export const count = 10, photoMB = 20, videoMB = 100;
+export const count = 100, batchSize = 10, photoMB = 20, videoMB = 100;
+// Keep each request for upload grants within the API's 4 KB JSON limit.
+export function* batches(items) {
+  for(let start=0;start<items.length;start+=batchSize)yield items.slice(start,start+batchSize);
+}
 export const types = {
   'image/jpeg':'jpg', 'image/png':'png', 'image/webp':'webp',
   'image/heic':'heic', 'image/heif':'heif',

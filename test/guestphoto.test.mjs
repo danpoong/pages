@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { makePhotos } from '../api/guestphoto.mjs';
 import { makeAdmin } from '../api/guestbook-admin.mjs';
-import { opens, closes, count, photoMB, videoMB } from '../guestphoto/config.mjs';
+import { opens, closes, count, batches, batchSize, photoMB, videoMB } from '../guestphoto/config.mjs';
 
 const origin='https://example.org', name='테스트 <하객>', secret=randomUUID();
 const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=','base64');
@@ -19,7 +19,7 @@ test('Korean midnight, limits, origin and immutable private grants',async()=>{
   assert.equal((await start([item])).status,410);
   time=opens;
   assert.equal((await api(post('start',[item],'https://invalid.example'))).status,403);
-  for(const group of [[],Array.from({length:count+1},file),[item,item],[{...item,size:photoMB*1e6+1}],
+  for(const group of [[],Array.from({length:batchSize+1},file),[item,item],[{...item,size:photoMB*1e6+1}],
     [{...item,type:'text/html'}],[{...item,type:'video/mp4',size:videoMB*1e6+1}],[{...item,size:0}]]){
     assert.equal((await start(group)).status,400);
   }
@@ -37,6 +37,21 @@ test('Korean midnight, limits, origin and immutable private grants',async()=>{
   time=closes;
   assert.equal((await start([item])).status,410);
   assert.equal((await api(post('finish',[item]))).status,410);
+});
+
+test('100 selections receive distinct grants in small requests, retries skip successes',async()=>{
+  assert.equal(count,100);
+  const items=Array.from({length:count},file);
+  const api=makePhotos({now:()=>opens,key:()=>secret,issue:async ()=>'fixture'});
+  const paths=[];
+  for(const group of batches(items)){
+    const result=await api(post('start',group));
+    assert.equal(result.status,200);
+    paths.push(...(await result.json()).uploads.map(item=>item.path));
+  }
+  assert.equal(new Set(paths).size,count);
+  const retry=items.filter((_,i)=>i%9===0);
+  assert.deepEqual([...batches(retry)].flat(),retry);
 });
 
 test('partial failure, retry, original bytes, login and path isolation',async()=>{
