@@ -3,7 +3,7 @@
 @font-face{font-family:"Invite Num";src:url(/assets/sample1/num-regular.woff2) format("woff2");font-weight:400;font-display:swap;unicode-range:U+30-39}
 
 :root{
-  --paper:#fffdf9 url(/assets/sample1/paper.svg?v=3) repeat;
+  --paper:#fffdf9 url(/assets/sample1/paper.svg?v=4) repeat;
   --ink:#35312d;
   --soft:#69625a;
   --hair:#d8d1c7;
