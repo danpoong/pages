@@ -1,6 +1,7 @@
 @font-face{font-family:Pretendard;src:url(/assets/sample1/Pretendard-Regular.subset.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:Pretendard;src:url(/assets/sample1/Pretendard-Medium.subset.woff2) format("woff2");font-weight:500;font-display:swap}
 @font-face{font-family:"Invite Num";src:url(/assets/sample1/num-regular.woff2) format("woff2");font-weight:400;font-display:swap;unicode-range:U+30-39}
+@font-face{font-family:"Invite Maru";src:url(/assets/sample1/maru-regular.woff2) format("woff2");font-weight:400;font-display:swap}
 
 :root{
   --paper:#fffdf9 url(/assets/sample1/paper.svg?v=4) repeat;
@@ -15,7 +16,6 @@
   --mid:34px;
   --near:20px;
   --slow:cubic-bezier(.3,.05,.15,1);
-  --take:1.5s;
 }
 @supports (height:100svh){:root{--vh:100svh}}
 @media (max-width:350px){:root{--side:22px}}
@@ -56,7 +56,7 @@ main section[id]{scroll-margin-top:env(safe-area-inset-top)}
 .open-photo{height:clamp(86vw,calc(var(--vh) - 268px),134vw);margin:0 20px;border-radius:50% 50% 2px 2px / 29% 29% 2px 2px;overflow:hidden;position:relative;background:#e9ebe0;outline:1px solid var(--gold);outline-offset:5px}
 .open-photo img{position:absolute;inset:0;height:100%;object-fit:cover;object-position:55% 40%}
 .open-text{padding:24px 16px 0;font-size:17px;color:var(--soft)}
-.open h1{font-size:19px;letter-spacing:.08em;color:var(--ink);line-height:1.35;margin-bottom:8px}
+.open h1{font:400 22px/1.35 "Invite Maru",serif;letter-spacing:.075em;color:var(--ink);margin-bottom:8px}
 .open h1 span{margin:0 .38em;font-weight:400;color:#968062}
 .open-when,.open-where{line-height:1.5}
 /* 초대글 */
@@ -152,12 +152,8 @@ main section[id]{scroll-margin-top:env(safe-area-inset-top)}
 .walk{display:grid;grid-template-columns:1fr auto;align-items:start;position:relative;margin-top:20px;white-space:nowrap}
 .walk p>*{display:block}
 .walk p>span{color:var(--soft)}
-.walk i{display:none}
-.walk.first{margin-top:12px;padding-top:18px}
+.walk.first{margin-top:10px}
 .walk.first strong,.walk.first .min{font-weight:500;font-size:16px;line-height:1.5;letter-spacing:-.05em}
-.walk.first i{display:block;position:absolute;top:0;left:0;right:0;height:1px;background:var(--gold);transform-origin:0 50%}
-.ready .walk.first i{transition:transform var(--take) var(--slow)}
-.ready .walk.first:not(.seen) i{transform:scaleX(0)}
 .rides>div{margin-top:var(--mid)}
 .routes h3,.rides dt{font-weight:500;font-size:16px;line-height:1.6;letter-spacing:-.04em}
 .rides dd{margin-top:6px;text-wrap:pretty}
@@ -350,7 +346,8 @@ textarea{resize:none;min-height:128px}
   .open-text{font-size:18px}
   .invite h2{font-size:23px}
   .poem{font-size:18px}
-  h2,.open h1{font-size:21px}
+  h2{font-size:21px}
+  .open h1{font-size:25px}
   .day{max-width:500px;margin:auto;padding:var(--gap) 0}
   .day h2,.day-place{font-size:16px}
   .month,.countdown{font-size:15px}
@@ -470,6 +467,22 @@ html.compact{--side:clamp(20px,6vw,32px);--gap:60px;scroll-behavior:auto}
 .compact .guestphoto .send{margin-top:0}
 .compact[data-phase=thanks] .guestphoto .send{margin-top:22px}
 .compact[data-phase=thanks] .guestphoto:not(.receiving) .photo-intro{display:none}
+
+/* 금선과 작은 점을 본문 열의 중심에 둔다. 당일 안내는 짧게 유지한다. */
+:root:not(.compact) :is(.guestphoto,.rsvp,.gift,.words),
+.compact[data-phase=thanks] .guestphoto{
+  --half-gap:clamp(max(48px,var(--gap) / 2),5.6vh,64px);
+  padding-top:var(--half-gap);
+  scroll-margin-top:calc(28px + env(safe-area-inset-top));
+}
+.compact[data-phase=thanks] .guestphoto{--half-gap:60px}
+:root:not(.compact) :is(.guestphoto,.rsvp,.gift,.words)::before,
+.compact[data-phase=thanks] .guestphoto::before{
+  content:"";display:block;height:5px;max-width:560px;margin-bottom:var(--half-gap);
+  background:
+    radial-gradient(circle at center,var(--gold) 1.6px,transparent 2.4px) center/5px 5px no-repeat,
+    linear-gradient(90deg,transparent,#c6af8c 40%,transparent 40% 60%,#c6af8c 60%,transparent) center/100px 1px no-repeat;
+}
 .compact .bar .photo-go{color:#82633d;font-weight:500}
 .compact[data-phase=started] .bar .photo-go{background:linear-gradient(currentColor,currentColor) center bottom/85% 2px no-repeat}
 @media(max-width:380px){
@@ -505,8 +518,7 @@ html.compact{--side:clamp(20px,6vw,32px);--gap:60px;scroll-behavior:auto}
 .compact .rides .stop{display:block;font-size:18px;font-weight:500;margin-bottom:3px}
 .compact .rides .soft{font-size:15px;line-height:1.7;margin-top:14px}
 .compact #subway{order:1;text-align:left;margin-top:30px}
-.compact .walk.first{padding:0;margin-top:14px}
-.compact .walk.first i{display:none}
+.compact .walk.first{margin-top:14px}
 .compact .map{order:2;margin:32px 0 0}
 .compact .flowers{order:3;margin-top:36px;border-top-color:var(--hair)}
 .compact .guide-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;margin:18px var(--side) 0;text-align:center}

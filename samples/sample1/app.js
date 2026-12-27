@@ -151,13 +151,6 @@
   }
 
   if("IntersectionObserver" in window){
-    var seen=new IntersectionObserver(function(list){
-      list.forEach(function(e){
-        if(e.isIntersecting){e.target.classList.add("seen");seen.unobserve(e.target)}
-      });
-    },{rootMargin:"0px 0px -18% 0px",threshold:.2});
-    seen.observe($(".walk.first"));
-
     var near=new IntersectionObserver(function(list){
       list.forEach(function(e){
         tracks.forEach(function(t){if(t.el===e.target)t.near=e.isIntersecting});
@@ -165,7 +158,7 @@
       queue();
     },{rootMargin:"30% 0px"});
     tracks.forEach(function(t){near.observe(t.el)});
-  }else{$(".walk.first").classList.add("seen")}
+  }
 
   var queued=false, viewH=window.innerHeight, viewW=window.innerWidth;
   function frame(){
