@@ -189,7 +189,7 @@
     var visible=false, blocked=false, failed=false;
     function loadFilm(){
       if(!view.clientHeight)return;
-      var source=view.clientWidth/view.clientHeight>=.49?"/assets/sample1/wide-v8-dusk.mp4":"/assets/sample1/dusk-v8.mp4";
+      var source=view.clientWidth/view.clientHeight>=.49?"/assets/sample1/wide-v8-dusk.mp4?v=plain":"/assets/sample1/dusk-v8.mp4?v=plain";
       if(video.getAttribute("src")===source)return;
       view.classList.remove("film");
       play.hidden=true;
@@ -259,6 +259,7 @@
     if(film.canPlayType("video/mp4")){
       film.className="lap-film";
       film.muted=film.defaultMuted=film.loop=film.playsInline=true;
+      film.hidden=true;
       film.disablePictureInPicture=true;
       film.setAttribute("aria-hidden","true");
       var inAlbum=false, inViewer=false, playingAt=null;
@@ -267,12 +268,13 @@
         if(document.hidden||root.matches(".rsvp-open,.veiled"))target=null;
         if(target===playingAt)return;
         playingAt=target;
-        film.pause();
-        film.hidden=true;
-        if(!target)return;
+        if(!target){
+          film.pause();
+          return;
+        }
+        // 확대하거나 닫을 때는 보던 프레임과 재생 위치를 유지한다.
         if(film.parentNode!==target)target.appendChild(film);
         if(!film.src)film.src="/assets/sample1/gallery-lap-v6.mp4";
-        else film.currentTime=0;
         film.play().catch(function(){ /* 정지 사진 유지 */ });
       };
       film.addEventListener("playing",function(){if(playingAt)film.hidden=false});
@@ -350,12 +352,20 @@
     behind.forEach(function(el){el.inert=true;el.setAttribute("aria-hidden","true")});
     var i=0; album.forEach(function(a,n){if(a.dataset.photo===name)i=n});
     go(i,false);
+    if(watchLap){
+      inViewer=album[i]===lap;
+      syncLap();
+    }
     history.pushState({viewer:1},"");
     $("#v-close").focus({preventScroll:true});
   }
   function closeViewer(){
     if(viewer.hidden)return;
     viewer.hidden=true;
+    if(watchLap){
+      inViewer=false;
+      syncLap();
+    }
     root.classList.remove("locked");
     behind.forEach(function(el){el.inert=false;el.removeAttribute("aria-hidden")});
     if(opener)opener.focus({preventScroll:true});
