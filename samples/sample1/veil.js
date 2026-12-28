@@ -278,13 +278,19 @@
   }
   // Advance the pen only on visible frames. A webview can preload the page
   // or suspend painting for several seconds before the user sees it.
-  const strokes = Array.from(veil.querySelectorAll('.signature mask path'), path => ({
-    path,
-    letter: veil.querySelector('.ink [mask="url(#' + path.closest('mask').id + ')"]'),
-    begin: Number(path.dataset.start),
-    duration: Number(path.dataset.duration),
-    length: path.getTotalLength()
-  }));
+  // Keep the original start and finish, but move one pen at a constant speed
+  // across both names. A letter may have several strokes sharing its mask.
+  const penDelay = 240, writingTime = 3572;
+  const strokes = [];
+  let totalLength = 0;
+  for (const mask of veil.querySelectorAll('.signature mask')) {
+    const letter = veil.querySelector('.ink [mask="url(#' + mask.id + ')"]');
+    for (const path of mask.querySelectorAll('path')) {
+      const length = path.getTotalLength();
+      strokes.push({path, letter, begin: totalLength, length});
+      totalLength += length;
+    }
+  }
   let penTime = 0, previousFrame = null, strokeIndex = 0;
   function resetFrame() {
     previousFrame = null;
@@ -294,16 +300,17 @@
     if (document.hidden || strokeIndex === strokes.length) return;
     if (previousFrame !== null) penTime += Math.min(64, Math.max(0, time - previousFrame));
     previousFrame = time;
+    const distance = totalLength * clamp((penTime - penDelay) / writingTime);
     while (strokeIndex < strokes.length) {
-      const {path, letter, begin, duration, length} = strokes[strokeIndex];
-      if (penTime <= begin) return;
-      const fraction = Math.min(1, (penTime - begin) / duration);
-      path.setAttribute('stroke-dasharray', (length * fraction) + ' ' + (length + 1));
+      const {path, letter, begin, length} = strokes[strokeIndex];
+      if (distance <= begin) return;
+      const drawn = Math.min(length, distance - begin);
+      path.setAttribute('stroke-dasharray', drawn + ' ' + (length + 1));
       path.style.visibility = 'visible';
       letter.style.visibility = 'visible';
-      if (fraction < 1) return;
-      letter.removeAttribute('mask');
+      if (distance < begin + length) return;
       strokeIndex++;
+      if (strokes[strokeIndex]?.letter !== letter) letter.removeAttribute('mask');
     }
     veil.classList.add('signed', 'pen-complete');
   }
