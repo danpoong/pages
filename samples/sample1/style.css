@@ -72,6 +72,26 @@ main section[id]{scroll-margin-top:env(safe-area-inset-top)}
 .family small{font-size:.86em;text-align:center;color:var(--soft)}
 .family b{font-weight:500}
 
+/* The two small arches open the same portraits beside the couple's words. */
+.couple-link{display:grid;grid-template-columns:repeat(2,clamp(86px,24vw,108px));gap:22px 18px;margin-top:48px;padding:5px}
+.couple-label{grid-column:1/-1;justify-self:center;font-size:16px;line-height:1.6;padding:0 2px 6px;border-bottom:1px solid var(--gold)}
+.invite .portrait{display:block;aspect-ratio:3/4;overflow:hidden;border-radius:55% 55% 3px 3px / 41.25% 41.25% 3px 3px;outline:1px solid var(--gold);outline-offset:4px}
+.invite .portrait img{height:100%;object-fit:cover;object-position:56% 70%;transform:scale(1.19);transform-origin:86% 51%}
+.invite .portrait.groom img{transform:translateX(9%) scale(-1.22,1.22);transform-origin:50% 45%;object-position:50% 62%}
+#couple{width:min(466px,calc(100% - 24px))}
+.couple-top{position:sticky;top:0;z-index:1;background:var(--paper)}
+#couple .seal{margin-top:0}
+#couple .rsvp-content{padding:0 clamp(15px,5vw,28px) 22px}
+#couple-heading:focus{outline:none}
+.profile{display:grid;grid-template-columns:42% 1fr;align-items:center;column-gap:6%;font-size:clamp(14px,3.8vw,16px);line-height:1.75;text-wrap:pretty}
+.profile+.profile{grid-template-columns:1fr 42%;margin-top:38px;padding-top:38px;border-top:1px solid var(--hair)}
+.profile .portrait{width:100%}
+.profile h3{color:#80694a;font-size:13px;line-height:1.6}
+.profile strong{display:block;color:var(--ink);font:400 22px/1.35 "Invite Maru",serif;letter-spacing:.075em;margin:5px 0 16px}
+.profile p+p{margin-top:14px}
+.profile .credit{color:var(--soft);font-size:13px}
+#couple .link{margin-top:28px;color:var(--soft);font-size:14px}
+
 /* 예식 */
 .day{padding:var(--gap) var(--side);text-align:center}
 html:not(.compact) .day{padding-bottom:var(--mid)}

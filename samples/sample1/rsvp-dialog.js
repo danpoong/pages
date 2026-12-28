@@ -1,9 +1,41 @@
-// Enhance the shared inline form only on the invitation that supports the dialog.
+// The introductions and RSVP share a paper dialog and return focus to the invitation.
 (() => {
   const root = document.documentElement;
+  function setupDialog(panel, fallback) {
+    let opener;
+    const close = () => panel.close();
+    panel.addEventListener('close', () => {
+      root.classList.remove('rsvp-open');
+      const target = opener && opener !== document.body ? opener : fallback;
+      target.focus({ preventScroll: true });
+    });
+    panel.querySelectorAll('[data-dismiss]').forEach(button => button.addEventListener('click', close));
+    panel.addEventListener('click', event => {
+      if (event.target !== panel) return;
+      const r = panel.getBoundingClientRect();
+      if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) close();
+    });
+    return () => {
+      if (!panel.open) {
+        opener = document.activeElement;
+        root.classList.add('rsvp-open');
+        panel.showModal();
+      }
+      panel.scrollTop = 0;
+      panel.querySelector('h2').focus({ preventScroll: true });
+    };
+  }
+
+  const couple = document.querySelector('#couple');
+  if (!couple.showModal) return;
+  const read = document.querySelector('.couple-link');
+  read.addEventListener('click', setupDialog(couple, read));
+  read.hidden = false;
+
   const box = document.querySelector('#rsvp');
   const dialog = box.querySelector('dialog');
-  if (root.dataset.phase !== 'before' || !dialog.showModal) return;
+  if (root.dataset.phase !== 'before') return;
+  const openResponse = setupDialog(dialog, document.querySelector('#day-title'));
   const preview = invitationTime.rsvpPreview;
 
   const summary = box.querySelector('.rsvp-summary');
@@ -15,7 +47,7 @@
   const calendar = document.querySelector('.month');
   const skipKey = 'wedding-rsvp-skip-day';
   const today = () => String(invitationTime.koreanDay(invitationTime.now()));
-  let answered = false, opener, observer, timer;
+  let answered = false, observer, timer;
 
   dialog.querySelector('.rsvp-content').append(form);
   summary.hidden = false;
@@ -37,32 +69,14 @@
       panel === receipt ? (preview ? '응답 결과 미리보기' : '참석 여부를 전달했어요') :
       answered ? '참석 여부 수정' : '참석 여부 전달';
     dialog.classList.toggle('editing', panel === form);
-    if (!dialog.open) {
-      opener = document.activeElement;
-      root.classList.add('rsvp-open');
-      dialog.showModal();
-    }
-    dialog.scrollTop = 0;
-    heading.focus({ preventScroll: true });
+    openResponse();
   }
 
-  function close() { dialog.close(); }
-  dialog.addEventListener('close', () => {
-    root.classList.remove('rsvp-open');
-    const target = opener && opener !== document.body ? opener : document.querySelector('#day-title');
-    target.focus({ preventScroll: true });
-  });
-  dialog.querySelectorAll('[data-dismiss]').forEach(button => button.addEventListener('click', close));
-  dialog.addEventListener('click', event => {
-    if (event.target !== dialog) return;
-    const r = dialog.getBoundingClientRect();
-    if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) close();
-  });
   dialog.querySelector('[data-today]').addEventListener('click', () => {
     if (!preview) {
       try { localStorage.setItem(skipKey, today()); } catch {}
     }
-    close();
+    dialog.close();
   });
   dialog.querySelector('[data-start]').addEventListener('click', () => show(form));
   edit.addEventListener('click', () => show(form));
