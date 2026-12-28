@@ -17,11 +17,12 @@ const protections = {
   'Vercel-CDN-Cache-Control':'no-store', 'X-Robots-Tag':'noindex, nofollow, noarchive',
   'Referrer-Policy':'same-origin', 'X-Content-Type-Options':'nosniff', 'X-Frame-Options':'DENY',
 };
-const stamp = new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',month:'long',day:'numeric',hour:'numeric',minute:'2-digit'});
+const stamp = new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',year:'numeric',month:'long',day:'numeric',hour:'numeric',minute:'2-digit'});
+const received = row => `<time datetime="${escape(row.receivedAt)}">${stamp.format(new Date(row.receivedAt))}</time>`;
 // The look lives in admin/ and is served from /assets/admin/.
 function page(inner,{status=200,view='enter'}={}) {
   const photo=(size)=>'/assets/photos/lap-'+size+'.webp';
-  return new Response(`<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>우리에게 온 축하</title><meta name="theme-color" content="#ffffff"><link rel="stylesheet" href="/assets/admin/style.css"></head><body class="${view}">
+  return new Response(`<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>우리에게 온 축하</title><meta name="theme-color" content="#ffffff"><link rel="stylesheet" href="/assets/admin/style.css?v=2"></head><body class="${view}">
 <div class="photo"><img src="${photo(1080)}" srcset="${photo(640)} 640w, ${photo(1080)} 1080w, ${photo(1568)} 1568w" sizes="(min-width: 900px) ${view==='enter'?54:38}vw, 100vw" width="1568" height="2352" alt=""></div>
 <main>${inner}</main>
 <script src="/assets/admin/app.js"></script></body></html>`,{
@@ -97,7 +98,7 @@ const search = (id,hint) => `<div class="search" hidden><svg viewBox="0 0 18 18"
 const nothing = (rows,none) => `<p class="empty" role="status"${rows.length?' hidden':''}>${rows.length?'찾는 내용이 없어요.':none}</p>`;
 function words(found,several){
   return `<section id="words" aria-label="덕담">${found.rows.length?search('find','이름이나 내용 찾기'):''}${missing('덕담',found)}<ol class="notes">${found.rows.map(row=>
-    `<li data-edition="${edition(row)}"><p class="message">${escape(row.message)}</p><p class="from"><strong>${escape(row.name)}</strong>${several&&edition(row)!=='sample1'?'<span>'+EDITIONS[edition(row)]+'</span>':''}<time datetime="${escape(row.receivedAt)}">${stamp.format(new Date(row.receivedAt))}</time></p></li>`).join('')}</ol>${nothing(found.rows,found.failed?'덕담을 불러오지 못했어요.':'아직 도착한 덕담이 없어요.')}</section>`;
+    `<li data-edition="${edition(row)}"><p class="message">${escape(row.message)}</p><p class="from"><strong>${escape(row.name)}</strong>${several&&edition(row)!=='sample1'?'<span>'+EDITIONS[edition(row)]+'</span>':''}${received(row)}</p></li>`).join('')}</ol>${nothing(found.rows,found.failed?'덕담을 불러오지 못했어요.':'아직 도착한 덕담이 없어요.')}</section>`;
 }
 const total = (rows,side,key) => rows.reduce((n,r)=>n+(r.attend&&(side==='all'||(r.side??'none')===side)&&(key==='people'||r.meal)?r.people:0),0);
 function guests(found){
@@ -106,7 +107,7 @@ function guests(found){
   const sides=[...Object.entries(SIDES),...(rows.some(r=>!r.side)?[['none','이름 없음']]:[])];
   const list=(label,part)=>part.length?`<h2>${label} <span>${part.length}</span>건</h2><ul class="names">${part.map(r=>
     `<li data-edition="${edition(r)}" data-side="${r.side??'none'}" data-people="${r.attend?r.people:0}" data-meal="${r.meal?1:''}"><strong>${escape(r.name??'이름 없음')}</strong>${r.side?'<span>'+SIDES[r.side]+'</span>':''}<b>${
-      r.attend?r.people+'명'+(r.meal===undefined?'':r.meal?' · 식사':' · <i>식사 안 함</i>'):'<i>불참</i>'}</b></li>`).join('')}</ul>`:'';
+      r.attend?r.people+'명'+(r.meal===undefined?'':r.meal?' · 식사':' · <i>식사 안 함</i>'):'<i>불참</i>'}</b><small>최종 응답 · ${received(r)}</small></li>`).join('')}</ul>`:'';
   return `<section id="guests" aria-label="참석">${missing('참석 답',found)}<table><thead><tr><th><span class="sr">구분</span></th><th scope="col">참석</th><th scope="col">식사</th></tr></thead><tbody><tr class="all"><th scope="row">모두</th>${cell('all','people')}<small>명</small></td>${cell('all','meal')}<small>명</small></td></tr>${
     sides.map(([side,label])=>`<tr><th scope="row">${label}</th>${cell(side,'people')}명</td>${side==='none'?'<td>–</td>':cell(side,'meal')+'명</td>'}</tr>`).join('')}</tbody></table>${
     rows.length?`<div class="pick" role="radiogroup" aria-label="신랑측 또는 신부측" hidden>${[['all','전체'],...Object.entries(SIDES)].map(([side,label],i)=>`<label><input type="radio" name="side" value="${side}"${i?'':' checked'}><span>${label}</span></label>`).join('')}</div>${search('who','이름 찾기')}`:''
@@ -119,7 +120,7 @@ async function album(url,listFiles,readFile){
   const found=await stored('photo-notes',row=>typeof row.name==='string'&&validFile(row)&&
     photoPath.test(row.path)&&row.path.endsWith('.'+types[row.type]),listFiles,readFile,50,cursor);
   const list=found.rows.map(row=>`<li><div><strong>${escape(row.name)}</strong>
-    <p>${stamp.format(new Date(row.receivedAt))} · ${types[row.type].toUpperCase()} · ${fileSize(row.size)}</p></div>
+    <p>${received(row)}${types[row.type].toUpperCase()} · ${fileSize(row.size)}</p></div>
     <a href="${PAGE}?photo=${encodeURIComponent(row.path)}">원본 저장</a></li>`).join('');
   return page(`<h1 class="sr">게스트포토</h1><nav class="bar"><a href="${PAGE}#words">덕담</a><a href="${PAGE}#guests">참석</a><a aria-current="page" href="${PAGE}?photos">사진</a></nav>
     <section aria-label="게스트포토">${missing('파일',{failed:found.failed})}
