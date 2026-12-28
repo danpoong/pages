@@ -513,6 +513,7 @@ html.compact{--side:clamp(20px,6vw,32px);--gap:60px;scroll-behavior:auto}
 .compact:not([data-phase=thanks]) .open,
 .compact :is(.invite,.shades,.photos,.last,.day .caption,.month,.countdown,.day .link,#way-title,.district){display:none}
 .compact .bar{max-width:536px;margin:auto}
+.compact .bar a{flex:1 0 auto}
 .compact .bar :is(.back-guide,[href="#day"],[href="#photos"]),.compact[data-phase=thanks] .bar{display:none}
 .compact .guide-only{display:block}
 .compact .guestphoto{padding-top:54px}
@@ -538,9 +539,9 @@ html.compact{--side:clamp(20px,6vw,32px);--gap:60px;scroll-behavior:auto}
     linear-gradient(90deg,transparent,#c6af8c 40%,transparent 40% 60%,#c6af8c 60%,transparent) center/100px 1px no-repeat;
 }
 .compact .bar .photo-go{color:#82633d;font-weight:500}
-.compact[data-phase=started] .bar .photo-go{background:linear-gradient(currentColor,currentColor) center bottom/85% 2px no-repeat}
+.compact[data-phase=started] .bar .photo-go{background:linear-gradient(currentColor,currentColor) center bottom/3.5em 2px no-repeat}
 @media(max-width:380px){
-  .compact .bar a{padding:0 2px;font-size:13px;min-width:34px}
+  .compact .bar a{padding:0 2px;font-size:13px}
 }
 .compact #guide{display:grid;justify-items:center;text-align:center;padding:calc(30px + env(safe-area-inset-top)) 0 23px}
 #guide .seal{width:30px;height:40px;margin-bottom:10px}
