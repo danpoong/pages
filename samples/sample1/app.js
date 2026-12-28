@@ -252,6 +252,44 @@
   var viewer=$("#viewer"), reel=$("#reel"), count=$("#v-count"), prev=$("#v-prev"), next=$("#v-next");
   var behind=[$("main"),$(".last"),bar], at=0, opener=null, built=false;
 
+  // 창가 사진 한 장만 앨범과 확대 화면에서 같은 영상을 사용한다.
+  var lap=$("#album [data-photo='lap']"), replay=null, watchLap=null;
+  if(lap&&!still&&"IntersectionObserver" in window){
+    var film=document.createElement("video");
+    if(film.canPlayType("video/mp4")){
+      film.className="lap-film";
+      film.muted=film.defaultMuted=film.loop=film.playsInline=true;
+      film.disablePictureInPicture=true;
+      film.setAttribute("aria-hidden","true");
+      var inAlbum=false, inViewer=false, playingAt=null;
+      var syncLap=function(){
+        var target=viewer.hidden?(inAlbum?lap:null):(inViewer?replay:null);
+        if(document.hidden||root.matches(".rsvp-open,.veiled"))target=null;
+        if(target===playingAt)return;
+        playingAt=target;
+        film.pause();
+        film.hidden=true;
+        if(!target)return;
+        if(film.parentNode!==target)target.appendChild(film);
+        if(!film.src)film.src="/assets/sample1/gallery-lap-v6.mp4";
+        else film.currentTime=0;
+        film.play().catch(function(){ /* 정지 사진 유지 */ });
+      };
+      film.addEventListener("playing",function(){if(playingAt)film.hidden=false});
+      film.addEventListener("error",function(){film.hidden=true});
+      watchLap=new IntersectionObserver(function(entries){
+        entries.forEach(function(entry){
+          if(entry.target===lap)inAlbum=entry.intersectionRatio>=.45;
+          else inViewer=entry.intersectionRatio>=.85;
+        });
+        syncLap();
+      },{threshold:[.45,.85]});
+      watchLap.observe(lap);
+      document.addEventListener("visibilitychange",syncLap);
+      new MutationObserver(syncLap).observe(root,{attributes:true,attributeFilter:["class"]});
+    }
+  }
+
   function build(){
     built=true;
     var lastPhoto=$(".last-view").dataset.photo;
@@ -266,6 +304,19 @@
       img.dataset.srcset=source.srcset;
       img.dataset.src=source.src;
       fig.appendChild(img);
+      if(a===lap&&watchLap){
+        fig.className="lap-shot";
+        replay=document.createElement("button");
+        replay.type="button";
+        replay.setAttribute("aria-label","창가 사진 다시 재생");
+        replay.addEventListener("click",function(){
+          if(film.parentNode!==replay)return;
+          film.currentTime=0;
+          film.play().catch(function(){});
+        });
+        fig.appendChild(replay);
+        watchLap.observe(fig);
+      }
       if(a.dataset.photo===lastPhoto){
         fig.className="last-shot";
         fig.appendChild($("#farewell").content.cloneNode(true));
@@ -336,6 +387,7 @@
     else if(e.key==="ArrowRight"){e.preventDefault();go(at+1,true)}
     else if(e.key==="Tab"){
       var f=[prev,next,$("#v-close")].filter(function(b){return !b.disabled});
+      if(replay&&album[at]===lap)f.unshift(replay);
       var n=f.indexOf(document.activeElement);
       e.preventDefault(); f[(n+(e.shiftKey?-1:1)+f.length)%f.length].focus();
     }

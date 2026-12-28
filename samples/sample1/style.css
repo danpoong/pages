@@ -339,6 +339,11 @@ textarea{resize:none;min-height:128px}
 .reel::-webkit-scrollbar{display:none}
 .reel figure{flex:0 0 100%;min-width:0;overflow:hidden;height:100%;margin:0;padding:calc(58px + env(safe-area-inset-top)) 0 calc(66px + env(safe-area-inset-bottom));scroll-snap-align:center;scroll-snap-stop:always}
 .reel img{min-width:0;height:100%;object-fit:contain;color:transparent;font-size:0}
+.lap-film{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none}
+.album .lap-film{position:absolute;inset:0;object-fit:cover}
+.reel .lap-shot{display:grid;grid-template:100% / 100%}
+.lap-shot>*{grid-area:1/1;min-height:0;min-width:0}
+.lap-shot button{position:relative;outline-offset:-4px}
 .farewell{display:none}
 .from-ending .last-shot{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:clamp(12px,3vh,30px);padding-block:calc(64px + env(safe-area-inset-top)) calc(82px + env(safe-area-inset-bottom))}
 .from-ending .last-shot img{width:min(88%,760px);height:auto;min-height:0}
