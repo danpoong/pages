@@ -74,7 +74,9 @@ main section[id]{scroll-margin-top:env(safe-area-inset-top)}
 
 /* The two small arches open the same portraits beside the couple's words. */
 .couple-link{display:grid;grid-template-columns:repeat(2,clamp(86px,24vw,108px));gap:22px 18px;margin-top:48px;padding:5px}
-.couple-label{grid-column:1/-1;justify-self:center;font-size:16px;line-height:1.6;padding:0 2px 6px;border-bottom:1px solid var(--gold)}
+.couple-label{grid-column:1/-1;justify-self:center;display:flex;align-items:center;justify-content:center;gap:9px;width:180px;min-height:40px;padding:4px 12px;border:1px solid var(--gold);border-radius:6px;background:#fff6;font-size:15px;line-height:1.6}
+.couple-label svg{width:16px;height:16px;flex:none;fill:none;stroke:#886b40;stroke-width:1.5}
+.couple-link:active .couple-label{border-color:#756a5c;background:#ebe5db}
 .invite .portrait{display:block;aspect-ratio:3/4;overflow:hidden;border-radius:55% 55% 3px 3px / 41.25% 41.25% 3px 3px;outline:1px solid var(--gold);outline-offset:4px}
 .invite .portrait img{height:100%;object-fit:cover;object-position:56% 70%;transform:scale(1.19);transform-origin:86% 51%}
 .invite .portrait.groom img{transform:translateX(9%) scale(-1.22,1.22);transform-origin:50% 45%;object-position:50% 62%}
