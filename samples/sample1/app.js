@@ -61,7 +61,8 @@
       link.hidden=photos!=="open";
       link.href="/guestphoto"+invitationTime.previewQuery;
     });
-    $(".photo-period span").hidden=photos!=="closed";
+    $(".photo-early").hidden=photos!=="early";
+    $(".photo-closed").hidden=photos!=="closed";
     $(".guestphoto").classList.toggle("receiving",photos==="open");
     var current=root.dataset.phase;
     if(phase==="started"&&current==="today"){
@@ -167,7 +168,7 @@
     var visible=false, blocked=false, failed=false;
     function loadFilm(){
       if(!view.clientHeight)return;
-      var source=view.clientWidth/view.clientHeight>=.49?"/assets/sample1/wide-v8-dusk.mp4?v=plain":"/assets/sample1/dusk-v8.mp4?v=plain";
+      var source=view.clientWidth/view.clientHeight>=.49?"/assets/sample1/wide-v8-dusk.mp4?v=smooth":"/assets/sample1/dusk-v8.mp4?v=smooth";
       if(video.getAttribute("src")===source)return;
       view.classList.remove("film");
       play.hidden=true;

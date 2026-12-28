@@ -114,7 +114,21 @@
   // Do not interrupt shortcuts, including a smooth jump past the calendar.
   const shortcut = () => !['', '#top', '#invite', '#day'].includes(location.hash);
   function checkShortcut() { if (shortcut()) stopPrompt(); }
-  if (shortcut() || !window.IntersectionObserver) return;
+  // An existing reply may predate the name field or come from another tab.
+  // A device ID alone is also saved on failed submissions, so check the answer.
+  const replyKey = 'wedding-rsvp';
+  function hasReply() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(replyKey));
+      return typeof saved?.answer?.attend === 'boolean';
+    } catch { return false; }
+  }
+  if (shortcut() || !window.IntersectionObserver || hasReply()) return;
+  window.addEventListener('storage', event => {
+    if (event.key !== replyKey || !hasReply()) return;
+    stopPrompt();
+    if (dialog.open && !prompt.hidden) dialog.close();
+  });
   let visible = false;
   function schedule() {
     clearTimeout(timer);
@@ -123,6 +137,7 @@
       if (box.hidden || answered || shortcut() || document.hidden ||
           invitationTime.phaseAt(invitationTime.now()) !== 'before' ||
           document.querySelector('dialog[open], form:focus-within, #viewer:not([hidden])')) return;
+      if (hasReply()) return stopPrompt();
       try { if (localStorage.getItem(skipKey) === today()) return stopPrompt(); } catch {}
       show(prompt);
     }, 500);

@@ -141,7 +141,7 @@ main #shades{scroll-margin-top:calc(51px + env(safe-area-inset-top));text-align:
 
 /* 사진: 인물 쌍은 같은 줄, 가로 사진은 두 장을 쌓거나 넓게 배치한다. */
 .photos{padding:var(--gap) 20px 0}
-.photos h2{margin-bottom:var(--near)}
+.album-hint{margin:8px 0 var(--near);text-align:center;font-size:14px;color:var(--soft)}
 .album{--gutter:clamp(6px,1.8vw,12px);max-width:620px;margin:auto}
 .album,.album>div{display:grid;gap:var(--gutter);grid-template-columns:minmax(0,1fr)}
 .album>div{min-width:0}
@@ -195,6 +195,8 @@ main #shades{scroll-margin-top:calc(51px + env(safe-area-inset-top));text-align:
 .rides>div{margin-top:var(--mid)}
 .routes h3,.rides dt{font-weight:500;font-size:16px;line-height:1.6;letter-spacing:-.04em}
 .rides dd{margin-top:6px;text-wrap:pretty}
+.rides .stop,.rides .ride-key{font-weight:500}
+.rides .ride-key{color:#795a2e}
 .rides .soft{margin-top:8px;color:var(--soft)}
 
 /* 참석 여부 */
@@ -206,6 +208,7 @@ main #shades{scroll-margin-top:calc(51px + env(safe-area-inset-top));text-align:
 .prints img:nth-child(2){transform:translate(-9%,2%) rotate(10deg);order:3}
 .prints img:last-child{z-index:1;object-position:80% center;transform:translateY(-4%) rotate(-1deg)}
 .guestphoto .photo-period span{display:block;margin-bottom:5px}
+.guestphoto .photo-early{color:var(--soft);text-wrap:balance}
 .photo-intro,.sending .invitation{font-size:16px;line-height:1.75}
 .photo-period{margin-top:14px;font-size:14px;color:#846943}
 .guestphoto .send{margin-top:24px}
