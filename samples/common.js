@@ -26,7 +26,7 @@
   // 카카오 지도. 화면을 내리다 손가락이 걸리지 않게 단추를 누른 뒤에만 움직인다
   function drawMap(box) {
     var K = kakao.maps, view = box.querySelector('.map-view'), live = false;
-    var spots = [['빌라드지디 논현', 37.5140775104945, 127.037294911971, 'here'], ['셔틀 타는 곳', 37.516726, 127.040199, '']];
+    var spots = [['예식장', 37.5140775104945, 127.037294911971, 'here'], ['셔틀 타는 곳', 37.516726, 127.040199, '']];
     var map = new K.Map(view, { center: new K.LatLng(spots[0][1], spots[0][2]), level: 4 }), all = new K.LatLngBounds();
     spots.forEach(function (s) {
       var at = new K.LatLng(s[1], s[2]), e = document.createElement('p');

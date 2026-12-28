@@ -51,8 +51,9 @@ main section[id]{scroll-margin-top:env(safe-area-inset-top)}
 /* 표지 */
 .open{text-align:center}
 .open-date{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:14px;padding:22px var(--side) 16px;max-width:510px;margin:auto}
-.open-date img{width:clamp(126px,37vw,164px);height:auto;filter:brightness(.65) saturate(.55)}
-.open-date span{font-size:11px;letter-spacing:.16em;color:var(--soft);display:flex;align-items:center;gap:9px;white-space:nowrap}
+.open-date img{grid-column:2;width:clamp(126px,37vw,164px);height:auto;filter:brightness(.65) saturate(.55)}
+.open-date span{display:none}
+.compact[data-phase=thanks] .open-date span{font-size:11px;letter-spacing:.13em;color:var(--soft);display:flex;align-items:center;gap:6px;white-space:nowrap}
 .open-date span:first-child::after,.open-date span:last-child::before{content:"";height:1px;flex:1;background:var(--gold)}
 .open-photo{height:clamp(86vw,calc(var(--vh) - 268px),134vw);margin:0 20px;border-radius:50% 50% 2px 2px / 29% 29% 2px 2px;overflow:hidden;position:relative;background:#e9ebe0;outline:1px solid var(--gold);outline-offset:5px}
 .open-photo img{position:absolute;inset:0;height:100%;object-fit:cover;object-position:55% 40%}
@@ -73,10 +74,9 @@ main section[id]{scroll-margin-top:env(safe-area-inset-top)}
 
 /* 예식 */
 .day{padding:var(--gap) var(--side);text-align:center}
-.ready .day{padding-bottom:0}
+html:not(.compact) .day{padding-bottom:var(--mid)}
 .day h2{font-size:15px;line-height:1.5;font-weight:400}
 .day-date{display:block;margin:9px 0 10px;font:400 25px/1.35 "Invite Num",Georgia,serif;letter-spacing:.055em}
-.day-place{color:var(--soft);margin-top:3px}
 .month{table-layout:fixed;width:100%;max-width:380px;margin:26px auto 0;padding:10px 0 13px;border-spacing:0;border-block:1px solid #d2c4ad;font-size:14px;font-variant-numeric:tabular-nums;letter-spacing:0}
 .month th,.month td{height:40px;padding:0;font-weight:400}
 .month th{color:var(--soft);font-size:13px}
@@ -110,25 +110,12 @@ main section[id]{scroll-margin-top:env(safe-area-inset-top)}
   .countdown{margin-top:20px}
 }
 
-/* 도시 */
-.city{--H:max(var(--vh),71.1vw)}
-.ready .city{height:calc(var(--vh)*1.75)}
-.city-pin{position:-webkit-sticky;position:sticky;top:0;height:var(--vh);overflow:hidden}
-.city-view{position:absolute;inset:0;overflow:hidden}
-.city-view img{position:absolute;bottom:0;left:50%;max-width:none;height:var(--H);width:calc(var(--H)*1.458);margin-left:calc(var(--H)*-.7042);transform-origin:51% 80%}
-.city-view video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;visibility:hidden}
-.city-view.film{background:#080711}
-.city-view.film img{visibility:hidden}
-.city-view.film video{visibility:visible}
-.city-actions{position:absolute;bottom:calc(3% + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:24px;white-space:nowrap;color:#fff2da;text-shadow:0 1px 5px #080711;font-size:14px}
-.city-next{display:flex;align-items:center;gap:5px;min-height:46px;padding:0 8px}
-.city-next svg{width:16px;height:16px;transform:rotate(90deg);fill:none;stroke:currentColor;stroke-width:1.5;filter:drop-shadow(0 1px 3px #080711)}
-@media (min-aspect-ratio:72/100){
-  .city-view video{max-width:72vh;max-width:72svh;margin:auto;mask-image:linear-gradient(90deg,transparent,#000 13%,#000 87%,transparent)}
-}
-@media (max-height:460px) and (min-aspect-ratio:72/100){
-  .city-view video{top:calc(51px + env(safe-area-inset-top));height:calc(100% - 51px - env(safe-area-inset-top));width:auto;aspect-ratio:18/25;object-fit:contain}
-}
+/* 달력과 오시는 길 사이의 정지 사진 */
+main #shades{scroll-margin-top:calc(51px + env(safe-area-inset-top));text-align:center}
+.last-view{--photo-height:clamp(260px,min(162vw,calc(var(--vh) - 146px)),740px);max-width:min(1020px,calc(var(--photo-height)*1.56));height:var(--photo-height);margin:auto;overflow:hidden}
+.last-view img{height:100%;object-fit:cover;object-position:42% 30%}
+.city-next{display:inline-flex;margin-top:10px;color:var(--soft);font-size:14px;align-items:center;gap:5px;min-height:46px;padding:0 8px}
+.city-next svg{width:16px;height:16px;transform:rotate(90deg);fill:none;stroke:currentColor;stroke-width:1.5}
 
 /* 사진: 인물 쌍은 같은 줄, 가로 사진은 두 장을 쌓거나 넓게 배치한다. */
 .photos{padding:var(--gap) 20px 0}
@@ -261,7 +248,6 @@ html.rsvp-open{overflow:hidden}
 .rsvp-content .seal{display:block;height:42px;margin:-6px auto 18px}
 #rsvp-heading{font-size:21px;line-height:1.4;margin:0 0 18px}
 #rsvp-heading:focus,#day-title:focus{outline:none}
-.rsvp-prompt .rsvp-when,.rsvp-prompt .rsvp-where{line-height:1.8;font-size:16px}
 .rsvp-request{font-size:16px;line-height:1.7}
 .rsvp-request::before{content:"";display:block;height:1px;width:34px;margin:26px auto;background:var(--gold)}
 #rsvp .rsvp-dialog .send{margin-top:26px}
@@ -279,7 +265,7 @@ html.rsvp-open{overflow:hidden}
 @media(max-width:360px){
   .rsvp-dialog .pick span{font-size:13px}
   .rsvp-dialog .people button{width:44px;height:44px}
-  .rsvp-dialog .rsvp-when,.rsvp-dialog .rsvp-where,.rsvp-dialog .rsvp-request{font-size:15px}
+  .rsvp-dialog .rsvp-request{font-size:15px}
 }
 @media(prefers-reduced-motion:no-preference){
   .rsvp-dialog[open],.rsvp-dialog[open]::backdrop{animation:show .32s ease-out}
@@ -321,18 +307,22 @@ textarea{resize:none;min-height:128px}
 #guest-status:not(:empty){margin-top:18px}
 
 /* 마지막 장면 */
-.last{--H:max(var(--vh),74.2vw);margin-top:var(--gap)}
-.ready .last{height:calc(var(--vh)*1.8)}
-.last-pin{position:-webkit-sticky;position:sticky;top:0;height:var(--vh);min-height:480px;overflow:hidden}
-.last-view{position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;-webkit-clip-path:inset(14% 14% 30% 14%);clip-path:inset(14% 14% 30% 14%)}
-.last-view img{position:absolute;top:0;left:50%;max-width:none;height:var(--H);width:calc(var(--H)*1.5);margin-left:calc(var(--H)*-.675);transform-origin:45% 0;transform:translate3d(0,calc(var(--vh)*.14),0) scale(.7)}
-.last-text{position:absolute;top:73%;left:14%;right:14%;display:flex;justify-content:space-between;align-items:flex-end;gap:16px}
-.last-text p{line-height:1.5}
-.last-text .link{flex:none;line-height:44px;margin-bottom:-7px}
-@media (min-aspect-ratio:1/1){
-  .last-view{-webkit-clip-path:inset(14% 29% 25% 29%);clip-path:inset(14% 29% 25% 29%)}
-  .last-text{top:78%;left:29%;right:29%}
+.last{margin-top:var(--gap);display:flex;flex-direction:column;height:calc(var(--vh) - 51px - env(safe-area-inset-top));min-height:300px}
+.city{flex:1;position:relative}
+.city-pin,.city-view{position:absolute;inset:0;overflow:hidden}
+.city-view img,.city-view video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.city-view img{object-position:45% 80%}
+.city-view video{pointer-events:none;visibility:hidden}
+.city-view.film{background:#080711}
+.city-view.film img{visibility:hidden}
+.city-view.film video{visibility:visible}
+.city-actions{position:absolute;bottom:3%;left:50%;transform:translateX(-50%);white-space:nowrap;color:#fff2da;text-shadow:0 1px 5px #080711;font-size:14px}
+@media (min-aspect-ratio:72/100){
+  .city-view video{width:auto;aspect-ratio:18/25;margin:auto;mask-image:linear-gradient(90deg,transparent,#000 13%,#000 87%,transparent)}
 }
+.back-top{flex:none;align-self:center;display:grid;place-items:center;width:56px;height:56px;margin:10px 0 calc(10px + env(safe-area-inset-bottom));color:var(--soft)}
+.back-top:active{color:var(--ink)}
+#top:focus{outline:none}
 
 /* 크게 보기 */
 .viewer{position:fixed;z-index:20;inset:0;background:var(--paper);animation:show .45s var(--slow)}
@@ -373,8 +363,6 @@ textarea{resize:none;min-height:128px}
 @media (min-width:900px),(min-aspect-ratio:1/1){
   .open{display:grid;grid-template-columns:46fr 54fr;grid-template-rows:1fr 1fr;min-height:max(var(--vh),340px)}
   .open-date{align-self:end;margin:0 auto;padding-inline:14px;width:100%}
-  .open-date span{display:none}
-  .open-date img{grid-column:2}
   .open-photo{grid-area:1/2/3/3;height:auto;margin:24px;border-radius:50% 50% 2px 2px / 24% 24% 2px 2px}
   .open-text{padding-top:12px}
 
@@ -390,7 +378,7 @@ textarea{resize:none;min-height:128px}
   h2{font-size:21px}
   .open h1{font-size:25px}
   .day{max-width:500px;margin:auto;padding:var(--gap) 0}
-  .day h2,.day-place{font-size:16px}
+  .day h2{font-size:16px}
   .month,.countdown{font-size:15px}
   .way{display:grid;grid-template-columns:calc(46vw - var(--side)) 1fr}
   .way h2{grid-column:1/-1}
@@ -498,7 +486,7 @@ main:has(form:focus-within) #new-guide,.locked #new-guide{display:none}
 html.compact{--side:clamp(20px,6vw,32px);--gap:60px;scroll-behavior:auto}
 .compact main{max-width:536px;margin:0 auto;padding-bottom:calc(60px + env(safe-area-inset-bottom))}
 .compact:not([data-phase=thanks]) .open,
-.compact :is(.invite,.city,.photos,.last,.day-place,.day .caption,.month,.countdown,.day .link,#way-title,.district){display:none}
+.compact :is(.invite,.shades,.photos,.last,.day .caption,.month,.countdown,.day .link,#way-title,.district){display:none}
 .compact .bar{max-width:536px;margin:auto}
 .compact .bar :is(.back-guide,[href="#day"],[href="#photos"]),.compact[data-phase=thanks] .bar{display:none}
 .compact .guide-only{display:block}
@@ -576,7 +564,6 @@ html.compact{--side:clamp(20px,6vw,32px);--gap:60px;scroll-behavior:auto}
 .compact[data-phase=thanks] :is(#guide,.day,.way,.gift,.open .open-photo,.open-text){display:none}
 .compact[data-phase=thanks] .open{display:block;min-height:0;padding-top:env(safe-area-inset-top)}
 .compact[data-phase=thanks] .open-date{padding:40px var(--side) 34px;gap:clamp(6px,2.2vw,14px)}
-.compact[data-phase=thanks] .open-date span{display:flex;gap:6px;letter-spacing:.13em}
 .compact[data-phase=thanks] .open-date img{width:clamp(106px,calc(50vw - 50px),164px)}
 .compact[data-phase=thanks] .thanks{display:block;text-align:center}
 .thanks .open-photo{width:80%;max-width:380px;height:auto;aspect-ratio:1.04;margin:0 auto}

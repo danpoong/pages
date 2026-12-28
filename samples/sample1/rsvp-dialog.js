@@ -19,8 +19,6 @@
 
   dialog.querySelector('.rsvp-content').append(form);
   summary.hidden = false;
-  dialog.querySelector('.rsvp-when').textContent = document.querySelector('.open-when').textContent;
-  dialog.querySelector('.rsvp-where').textContent = document.querySelector('.open-where').textContent;
 
   function stopPrompt() {
     clearTimeout(timer);

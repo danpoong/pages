@@ -3,8 +3,6 @@
   var root=document.documentElement;
   var $=function(s){return document.querySelector(s)};
   var still=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var clamp=function(v){return v<0?0:v>1?1:v};
-  var ease=function(v){return v*v*(3-2*v)};
 
   /* ---------- 예식까지 남은 시간 ---------- */
   var ceremony=invitationTime.ceremony;
@@ -103,22 +101,13 @@
   /* ---------- 스크롤에 붙은 움직임 ---------- */
   var bar=$(".bar"), coverNames=$(".open-date");
   var tracks=[];
+  $(".back-top").addEventListener("click",function(){
+    $("#top").focus({preventScroll:true});
+    window.scrollTo({top:0,behavior:still?"instant":"smooth"});
+  });
 
   // el이 화면 근처에 있을 때만 fn(요소 위치, 화면 높이)을 부른다
   function track(el,fn){tracks.push({el:el,fn:fn,near:true})}
-
-  // 스크롤이 툭 멈춰도 그림은 같은 감속으로 따라와 멎는다
-  function glide(el,goal,draw){
-    var now=-1, at=0;
-    track(el,function(r,h){
-      var to=goal(r,h), time=performance.now(), gap=Math.min(50,time-at);
-      at=time;
-      now=now<0?to:now+(to-now)*(1-Math.exp(-gap/85));
-      if(Math.abs(to-now)<.0008)now=to;
-      draw(now,h);
-      if(now!==to)queue();
-    });
-  }
 
   if(!still&&!compact()){
     root.classList.add("ready");
@@ -127,17 +116,6 @@
     var firstImg=$(".open-photo img");
     track(firstImg.parentElement,function(r,h){
       firstImg.style.transform="translate3d(0,"+(Math.min(h,Math.max(0,-r.top))*.1).toFixed(1)+"px,0)";
-    });
-
-    // 마지막 사진은 거꾸로, 화면 전체에서 작은 한 장으로 돌아간다
-    var last=$(".last"), lastView=$(".last-view"), lastImg=$(".last-view img"), lastText=$(".last-text");
-    glide(last,function(r,h){return clamp(-r.top/Math.max(1,r.height-h))},function(t,h){
-      var p=ease(clamp(t/.86));
-      var wide=window.innerWidth>h, side=(wide?29:14)*p, foot=(wide?25:30)*p;
-      var c="inset("+(14*p).toFixed(2)+"% "+side.toFixed(2)+"% "+foot.toFixed(2)+"% "+side.toFixed(2)+"%)";
-      lastView.style.webkitClipPath=c; lastView.style.clipPath=c;
-      lastImg.style.transform="translate3d(0,"+(h*.14*p).toFixed(1)+"px,0) scale("+(1-.3*p).toFixed(4)+")";
-      lastText.style.opacity=ease(clamp((t-.55)/.35));
     });
   }
 
@@ -182,7 +160,7 @@
   refresh();
   frame();
 
-  /* 달력 아래에서만 재생한다. 로딩에 실패하면 기존 야경 사진을 유지한다. */
+  /* 맨 아래 노을 장면이 보일 때만 재생한다. 로딩에 실패하면 기존 야경 사진을 유지한다. */
   (function(){
     var view=$(".city-view"), video=view.querySelector("video"), play=$(".city-play");
     if(still||!("IntersectionObserver" in window)||!video.canPlayType("video/mp4"))return;
@@ -231,7 +209,7 @@
       view.classList.remove("film");
       play.hidden=true;
     });
-    // 표지와 달력을 먼저 불러오고, 영상이 가까워질 때만 한 가지 크기를 받는다.
+    // 영상이 가까워질 때만 한 가지 크기를 받는다.
     var preload=new IntersectionObserver(function(entries){
       if(!entries[0].isIntersecting)return;
       preload.disconnect();
