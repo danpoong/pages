@@ -195,7 +195,8 @@ main #shades{scroll-margin-top:calc(51px + env(safe-area-inset-top));text-align:
 .rides>div{margin-top:var(--mid)}
 .routes h3,.rides dt{font-weight:500;font-size:16px;line-height:1.6;letter-spacing:-.04em}
 .rides dd{margin-top:6px;text-wrap:pretty}
-.rides .parking-options{margin-bottom:14px}
+.rides .parking dd+dd{margin-top:18px}
+.rides .parking .stop{display:block;font-size:16px}
 .rides .stop,.rides .ride-key{font-weight:500}
 .rides .ride-key{color:#795a2e}
 .rides .soft{margin-top:8px;color:var(--soft)}
