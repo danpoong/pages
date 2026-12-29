@@ -195,6 +195,7 @@ main #shades{scroll-margin-top:calc(51px + env(safe-area-inset-top));text-align:
 .rides>div{margin-top:var(--mid)}
 .routes h3,.rides dt{font-weight:500;font-size:16px;line-height:1.6;letter-spacing:-.04em}
 .rides dd{margin-top:6px;text-wrap:pretty}
+.rides .parking-options{margin-bottom:14px}
 .rides .stop,.rides .ride-key{font-weight:500}
 .rides .ride-key{color:#795a2e}
 .rides .soft{margin-top:8px;color:var(--soft)}
@@ -511,7 +512,7 @@ main:has(form:focus-within) #new-guide,.locked #new-guide{display:none}
 html.compact{--side:clamp(20px,6vw,32px);--gap:60px;scroll-behavior:auto}
 .compact main{max-width:536px;margin:0 auto;padding-bottom:calc(60px + env(safe-area-inset-bottom))}
 .compact:not([data-phase=thanks]) .open,
-.compact :is(.invite,.shades,.photos,.last,.day .caption,.month,.countdown,.day .link,#way-title,.district){display:none}
+.compact :is(.invite,.shades,.last,.day .caption,.month,.countdown,.day .link,#way-title,.district){display:none}
 .compact .bar{max-width:536px;margin:auto}
 .compact .bar a{flex:1 0 auto}
 .compact .bar :is(.back-guide,[href="#day"],[href="#photos"]),.compact[data-phase=thanks] .bar{display:none}
@@ -587,7 +588,7 @@ html.compact{--side:clamp(20px,6vw,32px);--gap:60px;scroll-behavior:auto}
 
 /* 감사장도 표지의 손글씨와 날짜, 금선 아치, 초대글 서체를 그대로 쓴다. */
 .compact[data-phase=thanks]{--gap:88px}
-.compact[data-phase=thanks] :is(#guide,.day,.way,.gift,.open .open-photo,.open-text){display:none}
+.compact[data-phase=thanks] :is(#guide,.day,.way,.gift,.photos,.open .open-photo,.open-text){display:none}
 .compact[data-phase=thanks] .open{display:block;min-height:0;padding-top:env(safe-area-inset-top)}
 .compact[data-phase=thanks] .open-date{padding:40px var(--side) 34px;gap:clamp(6px,2.2vw,14px)}
 .compact[data-phase=thanks] .open-date img{width:clamp(106px,calc(50vw - 50px),164px)}
