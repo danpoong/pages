@@ -47,17 +47,18 @@ const escape = text => text.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;'
 const accountData = JSON.parse(await readFile(here('./accounts.json'), 'utf8'));
 // Only the live invitation receives these accounts. Keep the other sample unchanged.
 const homeAccounts = structuredClone(accountData);
-if (process.env.WEDDING_GROOM_PARENTS) {
+for (const [side, key] of [['신랑측', 'WEDDING_GROOM_PARENTS'], ['신부측', 'WEDDING_BRIDE_PARENTS']]) {
+  if (!process.env[key]) continue;
   let parents;
-  try { parents = JSON.parse(process.env.WEDDING_GROOM_PARENTS); }
-  catch { throw new Error('Invalid WEDDING_GROOM_PARENTS JSON'); }
-  if (!Array.isArray(parents) || parents.length !== 2) throw new Error('Expected two parent accounts');
+  try { parents = JSON.parse(process.env[key]); }
+  catch { throw new Error('Invalid JSON for ' + key); }
+  if (!Array.isArray(parents) || parents.length !== 2) throw new Error('Expected two parent accounts in ' + key);
   for (const who of ['아버지', '어머니']) {
-    const person = homeAccounts['신랑측'].find(p => p.who === who);
+    const person = homeAccounts[side].find(p => p.who === who);
     const entry = parents.find(p => p?.who === who && p.name === person?.name);
     if (!person || !entry || typeof entry.bank !== 'string' || !entry.bank.trim() ||
         typeof entry.number !== 'string' || !/^\d+(?:-\d+)*$/.test(entry.number)) {
-      throw new Error('Check the groom parent account for ' + who);
+      throw new Error('Check the parent account for ' + side + ' ' + who);
     }
     person.bank = entry.bank.trim();
     person.number = entry.number;
