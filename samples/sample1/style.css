@@ -412,10 +412,8 @@ textarea{resize:none;min-height:128px}
   .maps{max-width:380px}
   .map{margin:0 0 32px}
   .routes{margin-top:var(--near);max-width:560px}
-  .words{padding:var(--gap) var(--side) 0 46vw}
-  .rsvp{padding:var(--gap) var(--side) 0 46vw}
-  .gift{padding:var(--gap) var(--side) 0 46vw}
-  .words-body,.rsvp-body,.gift-body{max-width:560px}
+  .words-body,.rsvp-body,.gift-body{max-width:560px;margin-inline:auto}
+  .words-body>p{text-align:center}
 }
 
 @media (prefers-reduced-motion:reduce){
@@ -531,7 +529,7 @@ html.compact{--side:clamp(20px,6vw,32px);--gap:60px;scroll-behavior:auto}
 .compact[data-phase=thanks] .guestphoto{--half-gap:60px}
 :root:not(.compact) :is(.guestphoto,.rsvp,.gift,.words)::before,
 .compact[data-phase=thanks] .guestphoto::before{
-  content:"";display:block;height:5px;max-width:560px;margin-bottom:var(--half-gap);
+  content:"";display:block;height:5px;max-width:560px;margin-inline:auto;margin-bottom:var(--half-gap);
   background:
     radial-gradient(circle at center,var(--gold) 1.6px,transparent 2.4px) center/5px 5px no-repeat,
     linear-gradient(90deg,transparent,#c6af8c 40%,transparent 40% 60%,#c6af8c 60%,transparent) center/100px 1px no-repeat;
