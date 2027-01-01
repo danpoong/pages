@@ -33,4 +33,4 @@
 
 ## 계좌
 
-`accounts.json`에 은행과 번호를 적으면 두 샘플의 "마음 전하실 곳"에 함께 들어갑니다. 비워 둔 칸은 "준비 중"으로 나옵니다. 복사 버튼과 T맵 버튼의 동작은 `samples/common.js`에 있습니다.
+`accounts.json`은 공개 저장소에서 두 샘플이 공유하므로 새 계좌번호는 커밋하지 않습니다. 신랑 측 부모님 계좌는 Vercel Production의 `WEDDING_GROOM_PARENTS`에 `who`, `name`, `bank`, `number`가 모두 문자열인 두 객체의 JSON 배열로 저장합니다. 빌드하면 기본 청첩장(`/`, `/main`, `/sample1`)의 공개 HTML과 복사 버튼에 들어갑니다. 변수 변경 후 다시 배포하세요. 변수가 없는 로컬 환경과 `/sample2`에서는 빈 칸이 "준비 중"으로 나옵니다. 복사 버튼과 T맵 버튼의 동작은 `samples/common.js`에 있습니다.

@@ -44,7 +44,25 @@ await cp(here('./admin/'), here(out + 'assets/admin/'), { recursive: true });
 for (const file of ['rsvp.js', 'common.js']) await cp(here('./samples/' + file), here(out + 'assets/' + file));
 const escape = text => text.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const accountData = JSON.parse(await readFile(here('./accounts.json'), 'utf8'));
-const accounts = name => Object.entries(accountData).map(([side, people]) =>
+// Only the live invitation receives these accounts. Keep the other sample unchanged.
+const homeAccounts = structuredClone(accountData);
+if (process.env.WEDDING_GROOM_PARENTS) {
+  let parents;
+  try { parents = JSON.parse(process.env.WEDDING_GROOM_PARENTS); }
+  catch { throw new Error('Invalid WEDDING_GROOM_PARENTS JSON'); }
+  if (!Array.isArray(parents) || parents.length !== 2) throw new Error('Expected two parent accounts');
+  for (const who of ['아버지', '어머니']) {
+    const person = homeAccounts['신랑측'].find(p => p.who === who);
+    const entry = parents.find(p => p?.who === who && p.name === person?.name);
+    if (!person || !entry || typeof entry.bank !== 'string' || !entry.bank.trim() ||
+        typeof entry.number !== 'string' || !/^\d+(?:-\d+)*$/.test(entry.number)) {
+      throw new Error('Check the groom parent account for ' + who);
+    }
+    person.bank = entry.bank.trim();
+    person.number = entry.number;
+  }
+}
+const accounts = name => Object.entries(name === HOME ? homeAccounts : accountData).map(([side, people]) =>
   '<details><summary>' + escape(name === 'sample1' ? side.replace(/측$/, ' 측') + ' 계좌번호' : side) + '</summary><ul>' + people.map(({ who, name, bank, number }) => {
     if (!bank !== !number || (number && !/^[\d-]+$/.test(number))) throw new Error('Check the account of ' + name);
     const text = escape(bank + ' ' + number), person = escape(who + ' ' + name);
