@@ -59,7 +59,7 @@
     var photos=invitationTime.photoState();
     document.querySelectorAll(".photo-go").forEach(function(link){
       link.hidden=photos!=="open";
-      link.href="/guestphoto"+invitationTime.previewQuery;
+      link.search=invitationTime.previewQuery;
     });
     $(".photo-early").hidden=photos!=="early";
     $(".photo-closed").hidden=photos!=="closed";
@@ -416,7 +416,7 @@
     var hex=Array.from(bytes,function(b){return ("0"+b.toString(16)).slice(-2)}).join("");
     return [hex.slice(0,8),hex.slice(8,12),hex.slice(12,16),hex.slice(16,20),hex.slice(20)].join("-");
   }
-  var pendingGuest, edition="sample1";
+  var pendingGuest, edition=invitationTime.edition;
   if(invitationTime.preview){
     $("#guest-submit").disabled=true;
     $("#guest-submit").textContent="미리보기에서는 덕담이 전송되지 않아요";

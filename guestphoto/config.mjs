@@ -1,5 +1,11 @@
-export const opens = Date.parse('2027-03-13T00:00:00+09:00');
-export const closes = Date.parse('2027-03-21T00:00:00+09:00');
+// The eight calendar days of photo collection start at Korean midnight.
+function wedding(day) {
+  const date = '2027-03-' + day;
+  const opens = Date.parse(date + 'T00:00:00+09:00');
+  return { day, ceremony:date + 'T15:00:00+09:00', opens, closes:opens + 8*86400000 };
+}
+export const weddings = {sample1:wedding(13), march14:wedding(14)};
+export const { opens, closes } = weddings.sample1;
 export const count = 100, batchSize = 10, photoMB = 20, videoMB = 100;
 // Keep each request for upload grants within the API's 4 KB JSON limit.
 export function* batches(items) {
@@ -18,5 +24,5 @@ export function validFile(file) {
 const date = ms => new Intl.DateTimeFormat('ko-KR', {
   timeZone:'Asia/Seoul', month:'long', day:'numeric'
 }).format(ms);
-export const period = date(opens) + '부터 ' + date(closes-1) + '까지';
+export const period = ({opens, closes}) => date(opens) + '부터 ' + date(closes-1) + '까지';
 export const fileSize = bytes => bytes<1e6 ? Math.ceil(bytes/1000)+' KB' : (bytes/1e6).toFixed(1)+' MB';

@@ -1,5 +1,6 @@
 // Inlined before the body so even a slow connection opens on the right page.
 const invitationTime = (() => {
+  const edition = document.currentScript.dataset.edition;
   const ceremony = Date.parse(document.currentScript.dataset.ceremony);
   const day = 86400000, kst = 9 * 3600000;
   const koreanDay = ms => Math.floor((ms + kst) / day);
@@ -41,5 +42,5 @@ const invitationTime = (() => {
   root.classList.toggle('compact', phase !== 'before' && !full);
   const photoState = () => now()<midnight?'early':now()<close?'open':'closed';
   const previewQuery = previewTime !== undefined ? '?preview='+preview : '';
-  return { ceremony, koreanDay, now, phaseAt, midnight, tomorrow, close, photoState, previewQuery, preview: previewTime !== undefined, rsvpPreview: preview === 'rsvp' };
+  return { edition, ceremony, koreanDay, now, phaseAt, midnight, tomorrow, close, photoState, previewQuery, preview: previewTime !== undefined, rsvpPreview: preview === 'rsvp' };
 })();

@@ -45,7 +45,8 @@
   const prompt = dialog.querySelector('.rsvp-prompt');
   const receipt = dialog.querySelector('.rsvp-receipt');
   const calendar = document.querySelector('.month');
-  const skipKey = 'wedding-rsvp-skip-day';
+  const replyKey = box.dataset.replyKey || 'wedding-rsvp';
+  const skipKey = replyKey + '-skip-day';
   const today = () => String(invitationTime.koreanDay(invitationTime.now()));
   let answered = false, observer, timer;
 
@@ -116,7 +117,6 @@
   function checkShortcut() { if (shortcut()) stopPrompt(); }
   // An existing reply may predate the name field or come from another tab.
   // A device ID alone is also saved on failed submissions, so check the answer.
-  const replyKey = 'wedding-rsvp';
   function hasReply() {
     try {
       const saved = JSON.parse(localStorage.getItem(replyKey));

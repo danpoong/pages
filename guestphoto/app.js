@@ -1,13 +1,13 @@
 import { put } from '@vercel/blob/client';
-import { opens, closes, count, batches, types, validFile, fileSize } from './config.mjs';
+import { count, batches, types, validFile, fileSize } from './config.mjs';
 
 const $=s=>document.querySelector(s);
 const form=$('form'), sender=$('#sender'), picker=$('#picker'), choose=$('#choose');
 const send=$('.send'), summary=$('#summary'), warning=$('#warning');
-const {now,photoState,preview,previewQuery}=invitationTime;
+const {edition,midnight:opens,close:closes,now,photoState,preview,previewQuery}=invitationTime;
 const entries=[];
 let busy=false, timer, serverClosed=false;
-$('.return').href='/'+previewQuery;
+$('.return').search=previewQuery;
 picker.accept=Object.keys(types).join(',');
 function refresh() {
   clearTimeout(timer);
@@ -105,7 +105,7 @@ picker.onchange=()=>{
 
 async function api(action,items) {
   const response=await fetch('/api/guestphoto',{method:'POST',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({action,name:sender.value.trim(),files:items.map(e=>e.info)})});
+    body:JSON.stringify({action,edition,name:sender.value.trim(),files:items.map(e=>e.info)})});
   if(response.status===410)serverClosed=true;
   if(!response.ok)throw Object.assign(Error(),{status:response.status});
   return response.json();

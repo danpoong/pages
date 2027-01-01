@@ -25,7 +25,7 @@ export function makeHandler({ write = put } = {}) {
     // One file per phone and name: answering again replaces the earlier answer,
     // and one phone can still answer for several guests.
     const hash = text => createHash('sha256').update(text).digest('hex');
-    const phone = hash(id.toLowerCase());
+    const phone = hash((edition === 'march14' ? '0314:' : '') + id.toLowerCase());
     const path = 'rsvp/' + hash(phone + name.replaceAll(' ', '')) + '.json';
     const answer = coming ? { name, side, attend, people, meal } : { name, side, attend };
     const payload = JSON.stringify({ ...answer, edition, phone, receivedAt: new Date().toISOString() }, null, 2) + '\n';

@@ -4,7 +4,7 @@
   var $ = function (s) { return box.querySelector(s); }, form = $('form'), more = $('.rsvp-more'), yes = $('.rsvp-yes'), who = $('[name=name]'), send = $('[type=submit]'), note = form.querySelector('[role=status]');
   var inDialog = !!form.closest('dialog');
   var preview = typeof invitationTime !== 'undefined' && invitationTime.rsvpPreview;
-  var out = $('output'), less = $('[data-step="-1"]'), plus = $('[data-step="1"]'), KEY = 'wedding-rsvp', MAX = 10, people = 1, turn = 0, busy = false, mine = {};
+  var out = $('output'), less = $('[data-step="-1"]'), plus = $('[data-step="1"]'), KEY = box.dataset.replyKey || 'wedding-rsvp', MAX = 10, people = 1, turn = 0, busy = false, mine = {};
   if (preview) {
     send.textContent = '전송 결과 미리보기';
     $('.help').textContent = '미리보기에서는 실제 응답이 전송되거나 저장되지 않아요.';

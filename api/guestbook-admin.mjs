@@ -5,7 +5,7 @@ import { validFile, types, fileSize } from '../guestphoto/config.mjs';
 
 const PAGE = '/guestbook-admin', COOKIE = '__Host-wedding-notes', AGE = 8*60*60;
 // sample1 is the invitation at the bare domain; "main" is the page that was there before it.
-const EDITIONS = {sample1:'메인',sample2:'샘플 2',friend:'친구용',main:'예전 버전'};
+const EDITIONS = {sample1:'메인 · 3월 13일',march14:'3월 14일',sample2:'샘플 2',friend:'친구용',main:'예전 버전'};
 const LIMIT = 600;
 const escape = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const equal = (left,right) => timingSafeEqual(...[left,right].map(s=>createHash('sha256').update(s).digest()));
@@ -107,7 +107,7 @@ function guests(found){
   const sides=[...Object.entries(SIDES),...(rows.some(r=>!r.side)?[['none','이름 없음']]:[])];
   const list=(label,part)=>part.length?`<h2>${label} <span>${part.length}</span>건</h2><ul class="names">${part.map(r=>
     `<li data-edition="${edition(r)}" data-side="${r.side??'none'}" data-people="${r.attend?r.people:0}" data-meal="${r.meal?1:''}"><strong>${escape(r.name??'이름 없음')}</strong>${r.side?'<span>'+SIDES[r.side]+'</span>':''}<b>${
-      r.attend?r.people+'명'+(r.meal===undefined?'':r.meal?' · 식사':' · <i>식사 안 함</i>'):'<i>불참</i>'}</b><small>최종 응답 · ${received(r)}</small></li>`).join('')}</ul>`:'';
+      r.attend?r.people+'명'+(r.meal===undefined?'':r.meal?' · 식사':' · <i>식사 안 함</i>'):'<i>불참</i>'}</b><small>${r.edition==='march14'?'3월 14일 · ':''}최종 응답 · ${received(r)}</small></li>`).join('')}</ul>`:'';
   return `<section id="guests" aria-label="참석">${missing('참석 답',found)}<table><thead><tr><th><span class="sr">구분</span></th><th scope="col">참석</th><th scope="col">식사</th></tr></thead><tbody><tr class="all"><th scope="row">모두</th>${cell('all','people')}<small>명</small></td>${cell('all','meal')}<small>명</small></td></tr>${
     sides.map(([side,label])=>`<tr><th scope="row">${label}</th>${cell(side,'people')}명</td>${side==='none'?'<td>–</td>':cell(side,'meal')+'명</td>'}</tr>`).join('')}</tbody></table>${
     rows.length?`<div class="pick" role="radiogroup" aria-label="신랑측 또는 신부측" hidden>${[['all','전체'],...Object.entries(SIDES)].map(([side,label],i)=>`<label><input type="radio" name="side" value="${side}"${i?'':' checked'}><span>${label}</span></label>`).join('')}</div>${search('who','이름 찾기')}`:''
@@ -120,7 +120,7 @@ async function album(url,listFiles,readFile){
   const found=await stored('photo-notes',row=>typeof row.name==='string'&&validFile(row)&&
     photoPath.test(row.path)&&row.path.endsWith('.'+types[row.type]),listFiles,readFile,50,cursor);
   const list=found.rows.map(row=>`<li><div><strong>${escape(row.name)}</strong>
-    <p>${received(row)}${types[row.type].toUpperCase()} · ${fileSize(row.size)}</p></div>
+    <p>${row.edition==='march14'?'3월 14일 · ':''}${received(row)}${types[row.type].toUpperCase()} · ${fileSize(row.size)}</p></div>
     <a href="${PAGE}?photo=${encodeURIComponent(row.path)}">원본 저장</a></li>`).join('');
   return page(`<h1 class="sr">게스트포토</h1><nav class="bar"><a href="${PAGE}#words">덕담</a><a href="${PAGE}#guests">참석</a><a aria-current="page" href="${PAGE}?photos">사진</a></nav>
     <section aria-label="게스트포토">${missing('파일',{failed:found.failed})}

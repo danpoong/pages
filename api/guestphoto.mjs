@@ -2,12 +2,13 @@ import { createHmac } from 'node:crypto';
 import { get, put, del, head } from '@vercel/blob';
 import { generateClientTokenFromReadWriteToken } from '@vercel/blob/client';
 import { UUID, reply, readSmallJson } from './guestbook.mjs';
-import { opens, closes, batchSize, types, validFile } from '../guestphoto/config.mjs';
+import { weddings, batchSize, types, validFile } from '../guestphoto/config.mjs';
 
 // Original names and guest names never appear in a URL. A retry for the same
 // selection always targets the same immutable object, even after a lost reply.
-function address(key,name,{id,type,size}) {
-  const hash = createHmac('sha256',key).update(JSON.stringify(['guestphoto',name,id,type,size])).digest('hex');
+function address(key,name,{id,type,size},edition) {
+  const folder = edition === 'sample1' ? 'guestphoto' : 'guestphoto-' + edition;
+  const hash = createHmac('sha256',key).update(JSON.stringify([folder,name,id,type,size])).digest('hex');
   return { path:'guestphotos/'+hash+'.'+types[type], record:'photo-notes/'+hash+'.json' };
 }
 function signature(bytes,type) {
@@ -46,6 +47,9 @@ export function makePhotos({
     if(request.headers.get('content-type')?.split(';')[0].trim()!=='application/json')return reply(415,{});
     let body;
     try { body=await readSmallJson(request); } catch { return reply(400,{}); }
+    const {edition='sample1'}=body??{};
+    if(typeof edition!=='string'||!Object.hasOwn(weddings,edition))return reply(400,{});
+    const {opens,closes}=weddings[edition];
     const time=now();
     if(time<opens||time>=closes)return reply(410,{});
     const {action,files}=body??{};
@@ -59,7 +63,7 @@ export function makePhotos({
     try {
       if(action==='start') {
         const uploads=await Promise.all(files.map(async file=>{
-          const {path}=address(token,name,file);
+          const {path}=address(token,name,file,edition);
           const grant=await issue({token,pathname:path,allowedContentTypes:[file.type],
             maximumSizeInBytes:file.size,validUntil:Math.min(time+30*60000,closes),
             addRandomSuffix:false,allowOverwrite:false});
@@ -67,14 +71,14 @@ export function makePhotos({
         }));
         return reply(200,{uploads});
       }
-      const [file]=files, {path,record}=address(token,name,file);
+      const [file]=files, {path,record}=address(token,name,file,edition);
       const original=await read(path,{access:'private',useCache:false});
       if(!original?.stream)return reply(404,{});
       if(!await checkOriginal(original,file)){
         await remove(path);
         return reply(422,{});
       }
-      const data={name,path,size:file.size,type:file.type,receivedAt:new Date(time).toISOString()};
+      const data={edition,name,path,size:file.size,type:file.type,receivedAt:new Date(time).toISOString()};
       try {
         await write(record,JSON.stringify(data),{access:'private',contentType:'application/json',
           addRandomSuffix:false,allowOverwrite:false});

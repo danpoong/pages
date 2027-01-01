@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>안지홍 · 황유진 결혼식</title>
-<meta name="description" content="2027년 3월 13일 토요일 오후 3시, 빌라드지디 논현">
+<meta name="description" content="2027년 3월 {{day}}일 {{weekday}} 오후 3시, 빌라드지디 논현">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="format-detection" content="telephone=no,address=no,date=no">
@@ -12,7 +12,7 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://jihong-yoojin-wedding.vercel.app/sample1">
 <meta property="og:title" content="결혼식에 초대합니다">
-<meta property="og:description" content="2027년 3월 13일 토요일 오후 3시, 빌라드지디 논현">
+<meta property="og:description" content="2027년 3월 {{day}}일 {{weekday}} 오후 3시, 빌라드지디 논현">
 <meta property="og:image" content="https://jihong-yoojin-wedding.vercel.app/assets/sample1/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -33,7 +33,7 @@
     <span class="vow">
       <span class="promise" lang="en">We are getting married</span>
       <!-- signature -->
-      <small><span>2027. 03. 13</span></small>
+      <small><span>2027. 03. {{day}}</span></small>
     </span>
     <span class="touch"><span>터치해서 열기</span></span>
   </button>
@@ -72,7 +72,7 @@
 <nav class="bar" aria-label="바로가기">
   <a class="back-guide" href="#guide"><span class="on-day">당일 안내</span><span class="after-day">감사장</span></a>
   <a href="#invite">초대</a><a href="#day">예식</a><a href="#way">오시는 길</a>
-  <a class="guide-only" href="#rides">셔틀·주차</a><a class="guide-only photo-go" href="/guestphoto" hidden>사진 선물</a>
+  <a class="guide-only" href="#rides">셔틀·주차</a><a class="guide-only photo-go" href="/{{upload}}" hidden>사진 선물</a>
   <a href="#words">덕담</a><a href="#photos">사진</a><a class="guide-only" href="#full">청첩장</a>
 </nav>
 
@@ -89,14 +89,14 @@
 
 <header class="open" id="top" tabindex="-1">
   <div class="open-date" aria-hidden="true">
-    <span>MAR. 13</span>
+    <span>MAR. {{day}}</span>
     <img src="/assets/sample1/names.svg?v=2" width="680" height="430" alt="">
     <span>2027</span>
   </div>
   <div class="open-photo"><span class="print"><img src="/assets/photos/hero-salon-1080.webp" srcset="/assets/photos/hero-salon-640.webp 640w, /assets/photos/hero-salon-1080.webp 1080w, /assets/photos/hero-salon-1600.webp 1600w, /assets/photos/hero-salon-2400.webp 2400w, /assets/photos/hero-salon-3200.webp 3200w" sizes="(min-width: 900px) max(54vw, 150vh), (min-aspect-ratio: 1/1) max(54vw, 150vh), 225vw" width="3200" height="2149" loading="lazy" fetchpriority="high" alt="살롱의 소파에 앉은 신부와 그 뒤에 선 신랑"></span></div>
   <div class="open-text">
     <h1>안지홍 <span>·</span> 황유진</h1>
-    <p class="open-day">2027. 03. 13</p>
+    <p class="open-day">2027. 03. {{day}}</p>
   </div>
 </header>
 
@@ -162,8 +162,8 @@
 <section class="day" id="day" aria-labelledby="day-title">
   <h2 id="day-title" tabindex="-1">
     <span class="caption" lang="en" aria-hidden="true">Ceremony</span>
-    <time datetime="2027-03-13T15:00:00+09:00" aria-label="2027년 3월 13일 토요일 오후 3시">
-      <span class="day-date">2027. 03. 13</span> 토요일 <span class="hour">오후 3시</span>
+    <time datetime="{{ceremony}}" aria-label="2027년 3월 {{day}}일 {{weekday}} 오후 3시">
+      <span class="day-date">2027. 03. {{day}}</span> {{weekday}} <span class="hour">오후 3시</span>
     </time>
   </h2>
   <table class="month" aria-label="2027년 3월">
@@ -172,7 +172,7 @@
     </thead>
     <tbody>
       <tr><td></td><td class="holiday">1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td></tr>
-      <tr><td>7</td><td>8</td><td>9</td><td>10</td><td>11</td><td>12</td><td><b aria-label="13일 결혼식">13</b></td></tr>
+      <tr><td>7</td><td>8</td><td>9</td><td>10</td><td>11</td><td>12</td><td>13</td></tr>
       <tr><td>14</td><td>15</td><td>16</td><td>17</td><td>18</td><td>19</td><td>20</td></tr>
       <tr><td>21</td><td>22</td><td>23</td><td>24</td><td>25</td><td>26</td><td>27</td></tr>
       <tr><td>28</td><td>29</td><td>30</td><td>31</td><td></td><td></td><td></td></tr>
@@ -187,7 +187,7 @@
       <span><small lang="en">Sec</small><b></b></span>
     </div>
   </div>
-  <a class="link" href="/assets/sample1/wedding.ics" type="text/calendar">캘린더에 추가</a>
+  <a class="link" href="/assets/sample1/{{calendar}}" type="text/calendar">캘린더에 추가</a>
 </section>
 
 <section id="shades" class="shades" aria-label="선글라스를 쓴 두 사람">
@@ -239,11 +239,11 @@
     <img loading="lazy" src="/assets/photos/gallery-promise-640.webp" alt="">
   </div>
   <p class="photo-intro">저희가 미처 보지 못한 순간들을<br>여러분의 시선으로 담아 주세요.</p>
-  <a class="send photo-go" href="/guestphoto" hidden>사진과 영상 선물하기</a>
+  <a class="send photo-go" href="/{{upload}}" hidden>사진과 영상 선물하기</a>
   <p class="photo-period"><span class="photo-early" hidden>예식 당일부터 사진과 영상을 올릴 수 있어요.</span><span class="photo-closed" hidden>접수가 마감되었어요. </span><!-- period --></p>
 </section>
 
-<section class="rsvp" id="rsvp" data-edition="sample1" aria-labelledby="rsvp-title" hidden>
+<section class="rsvp" id="rsvp" data-edition="{{edition}}" data-reply-key="{{replyKey}}" aria-labelledby="rsvp-title" hidden>
   <div class="rsvp-body">
     <h2 id="rsvp-title"><span class="caption" lang="en" aria-hidden="true">RSVP</span>참석 여부</h2>
     <div class="rsvp-summary" hidden>

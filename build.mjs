@@ -2,7 +2,7 @@ import { cp, mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { domainToASCII, fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
-import { opens, closes, period, count, photoMB, videoMB } from './guestphoto/config.mjs';
+import { weddings, period, count, photoMB, videoMB } from './guestphoto/config.mjs';
 
 const here = (path) => new URL(path, import.meta.url);
 const page = await readFile(here('./index.html'), 'utf8');
@@ -26,6 +26,7 @@ const out = './dist/';
 const HOME = 'sample1';
 const basename = domainToASCII('지홍유진.love');
 if (!basename || !basename.startsWith('xn--')) throw new Error('Invalid IDN');
+const publicUrl = (html, path) => html.replace(/(<meta property="og:url" content=")[^"]*/, (_, tag) => tag + 'https://' + basename + '/' + path);
 
 await mkdir(here(out), { recursive: true });
 const write = (filename, content) => writeFile(here(out + filename), content, 'utf8');
@@ -83,13 +84,7 @@ for (const name of samples) {
   });
   // A cached subset can lack characters added to the invitation later.
   if (name === 'sample1') {
-    // Use the calendar's instant for the first paint as well as the countdown.
-    const [, ceremony] = html.match(/<time datetime="([^"]+)"/);
-    if (!Number.isFinite(Date.parse(ceremony))) throw new Error('Invalid ceremony time');
     const schedule = await readFile(new URL('schedule.js', source), 'utf8');
-    if (opens !== Date.parse(ceremony.slice(0,10)+'T00:00:00+09:00') || closes<=opens) throw Error('Check guest photo dates');
-    const clock = '<script data-ceremony="' + escape(ceremony) + '" data-close="' + closes + '">' + schedule + '</script>';
-    html = matchOnce(html, '<!-- schedule -->', clock).replaceAll('<!-- period -->', period);
     const version = data => createHash('sha256').update(data).digest('hex').slice(0, 12);
     const assets = 'assets/' + name + '/';
     let css = await readFile(new URL('style.css', source), 'utf8');
@@ -107,10 +102,9 @@ for (const name of samples) {
     await write('assets/guestphoto.js',js);
     const badge = html.match(/<svg class="seal" [^>]*>\s*<g id="jy">[\s\S]*?<\/svg>/)[0];
     let uploadPage = await readFile(here('./guestphoto/index.html'),'utf8');
-    uploadPage = matchOnce(matchOnce(uploadPage,'<!-- seal -->',badge),'<!-- schedule -->',clock);
-    await write('guestphoto.html',uploadPage.replaceAll('<!-- period -->',period)
+    uploadPage = matchOnce(uploadPage,'<!-- seal -->',badge)
       .replace('<!-- limits -->',`한 번에 ${count}개 · 사진 ${photoMB}MB · 영상 ${videoMB}MB 이하`)
-      .replace('style.css','style.css?v='+version(css)).replace('guestphoto.js','guestphoto.js?v='+version(js)));
+      .replace('style.css','style.css?v='+version(css)).replace('guestphoto.js','guestphoto.js?v='+version(js));
     // Inline the strokes so the curtain can pause the handwriting on touch.
     html = matchOnce(html, '<!-- signature -->', await readFile(new URL('signature.svg', source), 'utf8'));
     html = html.replace('/assets/rsvp.js', '/assets/rsvp.js?v=' + version(await readFile(here('./samples/rsvp.js'))));
@@ -118,10 +112,35 @@ for (const name of samples) {
       const script = '/' + assets + file;
       html = html.replace(script, script + '?v=' + version(await readFile(new URL(file, source))));
     }
+    // Render both invitations from the same content, including link previews for crawlers.
+    const ics = await readFile(new URL('wedding.ics', source), 'utf8');
+    const instant = ceremony => new Date(ceremony).toISOString().replace(/[-:]|\.000/g, '');
+    const original = instant(weddings.sample1.ceremony);
+    if (!ics.includes('DTSTART:' + original)) throw Error('Check the calendar start time');
+    for (const [edition, path] of [['sample1', ''], ['march14', '0314']]) {
+      const wedding = weddings[edition];
+      const { day, ceremony, closes } = wedding;
+      const weekday = new Intl.DateTimeFormat('ko-KR', {weekday:'long', timeZone:'Asia/Seoul'}).format(Date.parse(ceremony));
+      const suffix = path ? '-' + path : '';
+      const upload = 'guestphoto' + suffix, calendar = 'wedding' + suffix + '.ics';
+      const clock = `<script data-ceremony="${ceremony}" data-close="${closes}" data-edition="${edition}">${schedule}</script>`;
+      const render = template => matchOnce(template, '<!-- schedule -->', clock).replaceAll('<!-- period -->', period(wedding));
+      const fields = {day, weekday, ceremony, edition, upload, calendar, replyKey:'wedding-rsvp' + suffix};
+      const invite = render(html).replace(/\{\{(\w+)\}\}/g, (_, key) => {
+        if (!Object.hasOwn(fields, key)) throw Error('Unknown invitation field: ' + key);
+        return escape(String(fields[key]));
+      });
+      const dated = matchOnce(invite, `<td>${day}</td>`, `<td><b aria-label="${day}일 결혼식">${day}</b></td>`);
+      await write((path || name) + '.html', path ? publicUrl(dated, path) : dated);
+      await write(upload + '.html', matchOnce(render(uploadPage), 'class="return" href="/"', `class="return" href="/${path}"`));
+      // Both the UID and the start time carry the date.
+      if (path) await write(assets + calendar, ics.replaceAll(original, instant(ceremony)));
+    }
+    continue;
   }
   await write(name + '.html', html);
 }
 const home = await readFile(here(out + HOME + '.html'), 'utf8');
-const front = home.replace(/(<meta property="og:url" content=")[^"]*/, (_, tag) => tag + 'https://' + basename + '/');
+const front = publicUrl(home, '');
 await Promise.all([write('index.html', front), write('main.html', front)]);
-console.log('Built ' + ['main', 'friend', 'guestphoto', ...samples].map(name => '/' + name).join(', ') + ' for ' + basename + ', home is /' + HOME);
+console.log('Built ' + ['main', '0314', 'friend', 'guestphoto', 'guestphoto-0314', ...samples].map(name => '/' + name).join(', ') + ' for ' + basename + ', home is /' + HOME);

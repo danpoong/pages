@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { head, put } from '@vercel/blob';
 
 const MAX_BYTES = 4096;
-export const EDITIONS = ['main', 'friend', 'sample1', 'sample2'];
+export const EDITIONS = ['main', 'friend', 'sample1', 'sample2', 'march14'];
 export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 export const reply = (status, body, extra = {}) => Response.json(body, {
   status, headers: { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', ...extra },
