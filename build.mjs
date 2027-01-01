@@ -125,7 +125,7 @@ for (const name of samples) {
       const upload = 'guestphoto' + suffix, calendar = 'wedding' + suffix + '.ics';
       const clock = `<script data-ceremony="${ceremony}" data-close="${closes}" data-edition="${edition}">${schedule}</script>`;
       const render = template => matchOnce(template, '<!-- schedule -->', clock).replaceAll('<!-- period -->', period(wedding));
-      const fields = {day, weekday, ceremony, edition, upload, calendar, replyKey:'wedding-rsvp' + suffix};
+      const fields = {day, weekday, ceremony, edition, upload, calendar, card:'og' + suffix + '.jpg', replyKey:'wedding-rsvp' + suffix};
       const invite = render(html).replace(/\{\{(\w+)\}\}/g, (_, key) => {
         if (!Object.hasOwn(fields, key)) throw Error('Unknown invitation field: ' + key);
         return escape(String(fields[key]));
